@@ -1,0 +1,25 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage{amsmath}\renewcommand{\familydefault}{\sfdefault}
+\definecolor{exred}{HTML}{9B1C1C}\definecolor{exblue}{HTML}{1D5FA8}\definecolor{muted}{HTML}{5B6575}\definecolor{exgreen}{HTML}{1F7A4A}\definecolor{examber}{HTML}{A35A00}
+\begin{document}
+\begin{tikzpicture}[>=Stealth,font=\small,scale=1.7]
+\fill[examber!25] (-2,1) rectangle (-1,2);
+\fill[exblue!15] (1,-1) rectangle (2,0) ;
+\draw[step=1,black!45] (-2,-2) grid (2,2);
+\draw[very thick] (-2,-2) rectangle (2,2);
+\draw[->,muted] (-2.4,0) -- (2.5,0) node[right]{$x_s$};
+\draw[->,muted] (0,-2.4) -- (0,2.5) node[above]{$y_s$};
+\foreach \i in {0,1,2,3}{\node[exred,font=\scriptsize] at (-1.5+\i,-2.25) {$i=\i$};}
+\foreach \j in {0,1,2,3}{\node[exred,font=\scriptsize,anchor=east] at (-2.08,-1.5+\j) {$j=\j$};}
+\foreach \i in {0,...,3}\foreach \j in {0,...,3}{\fill[exred] (-1.5+\i,-1.5+\j) circle (1.6pt);}
+\node[font=\scriptsize,below=-1pt] at (-2,-2.45) {$-a=-1$}; \node[font=\scriptsize,below=-1pt] at (2,-2.45) {$a=1$};
+\node[font=\scriptsize,anchor=west] at (2.05,2.0) {$h=1$}; \node[font=\scriptsize,anchor=west] at (2.05,-2.0) {$-h=-1$};
+\node[font=\scriptsize,inner sep=1pt] at (-1.5,1.8) {pixel $(0,3)$};
+\node[font=\scriptsize,inner sep=1pt] at (-1.5,1.2) {$(-0.75,\,0.75)$};
+\node[font=\scriptsize,inner sep=1pt] at (1.5,-0.2) {pixel $(3,1)$};
+\node[font=\scriptsize,inner sep=1pt] at (1.5,-0.8) {$(0.75,\,-0.25)$};
+\draw[decorate,decoration={brace,amplitude=4pt}] (-2,2.05) -- (-1,2.05) node[midway,above=4pt,font=\scriptsize]{one pixel $=\frac{2a}{n_x}=0.5$};
+\node[font=\scriptsize,align=left,anchor=west] at (2.7,0.9) {red dot = pixel \textbf{centre}\\$(i,j)$ = which pixel\\$(x_s,y_s)$ = where its centre is,\\measured from the middle};
+\end{tikzpicture}
+\end{document}

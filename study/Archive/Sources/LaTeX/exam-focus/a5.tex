@@ -1,0 +1,170 @@
+\chap{2 · A5 Rasterizing a 3D model \hfill{\large\color{exred}prof: pay attention}}
+\markboth{2 · A5 Rasterizing a 3D model}{2 · A5 Rasterizing a 3D model}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{The program has three shaders.} \textbf{Vertex shader}: once per vertex, transforms it (and its normal). \textbf{Fragment shader}: once per covered pixel, computes its colour. \textbf{Blending shader}: once per fragment, decides how it is written into the framebuffer (depth test, alpha blend).
+\item \textbf{Transformation chain} (names only, applied right to left):\\ \centerline{$\mathbf{p}_{screen}=M_{vp}\,M_{proj}\,M_{cam}\,M_{model}\,\mathbf{p}$.} A5 rule: \textbf{all of it happens in the vertex shader.} You need to know what each matrix does, \textbf{not its entries}.
+\item \textbf{Inside test and interpolation (barycentric):} pixel centre $\mathbf{p}=\alpha\mathbf{a}+\beta\mathbf{b}+\gamma\mathbf{c}$, $\alpha+\beta+\gamma=1$. Inside $\iff\alpha,\beta,\gamma\ge0$. Any vertex value (colour, depth, normal) at $\mathbf{p}$: $\ v=\alpha v_a+\beta v_b+\gamma v_c$.
+\item \textbf{Depth test:} draw the fragment only if it is \textbf{closer} to the camera than what the depth buffer already holds; then store its depth.
+\item \textbf{Face normal} of triangle $\mathbf{a},\mathbf{b},\mathbf{c}$: $\ \mathbf{n}_f=\dfrac{(\mathbf{b}-\mathbf{a})\times(\mathbf{c}-\mathbf{a})}{\|(\mathbf{b}-\mathbf{a})\times(\mathbf{c}-\mathbf{a})\|}$.
+\item \textbf{Vertex normal:} average the face normals of all faces touching the vertex, then \textbf{normalise}: $\ \mathbf{n}_v=\dfrac{\sum\mathbf{n}_f}{\|\sum\mathbf{n}_f\|}$.
+\item \textbf{Lighting (same as the ray tracer):} $\ L=k_aI_a+k_dI\max(0,\mathbf{n}\cdot\mathbf{l})+k_sI\max(0,\mathbf{n}\cdot\mathbf{h})^{p}$, $\ \mathbf{h}=\dfrac{\mathbf{v}+\mathbf{l}}{\|\mathbf{v}+\mathbf{l}\|}$.
+\item \textbf{Rotate about the barycenter $\mathbf{c}$} (the average of all vertices): $\ M_{model}=T(\mathbf{c})\,R_y(\alpha)\,T(-\mathbf{c})$.
+\end{itemize}
+\end{formulabox}
+
+\section*{2.1 · What A5 builds}
+\begin{ideabox}
+A5 draws the same meshes as A4 (the bunny), but with \textbf{rasterization} instead of ray tracing: instead of asking ``what does each pixel see?'', it takes each triangle, moves its corners onto the screen, and fills the pixels it covers. Five pieces, in README order: Ex.\ 1 silhouette in one colour with an orthographic camera; Ex.\ 2 wireframe; Ex.\ 3 flat and per-vertex shading with a depth test; Ex.\ 3 (second one) object transformation: rotation about the barycenter as an animation; Ex.\ 4 a perspective camera.
+\end{ideabox}
+
+\begin{center}
+\begin{tikzpicture}[node distance=4mm,box/.style={draw,rounded corners,align=center,font=\scriptsize,minimum height=11mm,text width=22mm},>=Stealth]
+\node[box,fill=greybg] (in) {Vertex attributes\\(position, normal)\\+ uniforms};
+\node[box,fill=bluebg,right=of in] (vs) {\textbf{Vertex shader}\\transform each vertex\\(and light it, if\\per-vertex)};
+\node[box,fill=greybg,right=of vs] (ra) {\textbf{Rasterize}\\which pixels does each\\triangle cover?\\interpolate};
+\node[box,fill=bluebg,right=of ra] (fs) {\textbf{Fragment shader}\\colour of each\\covered pixel};
+\node[box,fill=bluebg,right=of fs] (bs) {\textbf{Blending shader}\\depth test, write\\to framebuffer};
+\draw[->,thick] (in)--(vs); \draw[->,thick] (vs)--(ra); \draw[->,thick] (ra)--(fs); \draw[->,thick] (fs)--(bs);
+\end{tikzpicture}\\[1mm]{\small\color{muted}Blue boxes are the parts you write in A5. The rasterizer itself is provided.}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Attributes} change per vertex: position, normal, colour.
+\item \textbf{Uniforms} are the same for the whole draw: the matrices, the light, the material, the camera position.
+\end{itemize}
+\begin{qcheck}
+Q2.1. Classify each as attribute or uniform: (a) the light position, (b) a vertex's normal, (c) the camera matrix, (d) the vertex position, (e) the rotation angle of the animation.
+\end{qcheck}
+
+\section*{2.2 · Ex.\ 1: the camera, the orthographic projection, the silhouette}
+\begin{ideabox}
+To draw the bunny we need each vertex's pixel position. The vertex shader multiplies the vertex by the chain of transformations. You are expected to know \textbf{what each one does}; the prof said the \textbf{formulas are not required}.
+\end{ideabox}
+\begin{tabularx}{\linewidth}{|p{0.20\linewidth}|p{0.22\linewidth}|X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Transformation}} & \textcolor{exred}{\textbf{From $\to$ to}} & \textcolor{exred}{\textbf{What it does, in words}} \\ \hline
+Model $M_{model}$ & object $\to$ world & Places the bunny in the scene (and, in the object-transformation exercise, rotates it). Identity if it does not move. \\ \hline
+Camera $M_{cam}$ & world $\to$ camera & Re-describes every point as seen from the camera: eye at the origin, looking down $-z$. Built from the camera frame $\mathbf{u},\mathbf{v},\mathbf{w}$ and the eye $\mathbf{e}$. \\ \hline
+Projection $M_{orth}$ (or $M_{per}$) & camera $\to$ canonical cube $[-1,1]^3$ & Squeezes the visible box (between left/right, bottom/top, near/far) into the standard cube. Perspective first squashes the pyramid into a box. \\ \hline
+Viewport $M_{vp}$ & canonical $\to$ screen & Stretches the square $[-1,1]^2$ onto the pixel grid. Keeps $z$ for the depth test. \\ \hline
+\end{tabularx}
+
+\textbf{The aspect ratio (README: ``properly adapting the aspect ratio'').} The canonical square is square, but the image is usually wider than tall. If you use the same extent for $x$ and $y$, the bunny is stretched sideways. Fix: make the visible box as wide as the image's shape: right $=$ top $\times\dfrac{\text{width}}{\text{height}}$ (as in A3, top $=$ near $\cdot\tan(\theta/2)$). Then a round object stays round in any window.
+
+Then the \textbf{fragment shader} returns one fixed colour (red), and every covered pixel is painted: the silhouette.
+\begin{qcheck}
+Q2.2. The image is $800\times400$ and top $=1$. What should right be? What would the bunny look like if you left right $=1$?
+\end{qcheck}
+
+\section*{2.3 · How one triangle becomes pixels}
+\begin{ideabox}
+After the vertex shader, each triangle is three points in pixel coordinates. The rasterizer looks at the pixels inside the triangle's bounding box, computes the barycentric coordinates of each pixel centre, and keeps the pixel if all three are $\ge 0$. The same three numbers interpolate every attribute (depth, colour, normal).
+\end{ideabox}
+\textbf{Worked example.} Triangle on screen $\mathbf{a}=(0,0)$, $\mathbf{b}=(4,0)$, $\mathbf{c}=(0,4)$, pixel centre $\mathbf{p}=(1,1)$.
+\step{1}{Barycentrics.} For this right triangle, $\beta=x/4=0.25$, $\gamma=y/4=0.25$, $\alpha=1-\beta-\gamma=0.5$.
+\step{2}{Inside?} All three $\ge0$: yes, the pixel is covered.
+\step{3}{Interpolate depth.} If the depths are $z_a=2$, $z_b=4$, $z_c=6$ (distance from the camera): $z=0.5(2)+0.25(4)+0.25(6)=1+1+1.5=3.5$.
+\begin{qcheck}
+Q2.3. Same triangle, pixel centre $(3,2)$. Compute $\alpha,\beta,\gamma$. Is it covered?
+\end{qcheck}
+
+\section*{2.4 · Ex.\ 2: wireframe}
+\begin{ideabox}
+Draw only the \textbf{edges}. Each triangle $(\mathbf{a},\mathbf{b},\mathbf{c})$ gives three line segments $\mathbf{ab}$, $\mathbf{bc}$, $\mathbf{ca}$. Send those as \textbf{lines} instead of triangles: two vertices per segment, so six vertex attributes per triangle. The same vertex shader transforms them; the rasterizer draws lines (as in the \texttt{lines} demo).
+\end{ideabox}
+Shared edges are drawn twice (once per neighbouring triangle). That is harmless for the picture.
+\begin{qcheck}
+Q2.4. A mesh has 1000 triangles. How many line segments and how many line vertices do you send?
+\end{qcheck}
+
+\section*{2.5 · The depth test (Ex.\ 3, task 2)}
+\begin{ideabox}
+Without a depth test, whichever triangle is drawn \textbf{last} wins, so the back of the bunny can show through the front. The \textbf{depth buffer} stores, for each pixel, the depth of the closest fragment drawn so far. A new fragment is written only if it is closer, and then its depth replaces the stored one. It works in any drawing order.
+\end{ideabox}
+\textbf{Trace.} One pixel, buffer starts at ``infinitely far''. Fragments arrive in this order: red at depth 5, blue at depth 3, green at depth 4 (smaller $=$ closer).
+\begin{center}\begin{tabular}{|c|c|c|c|}\hline
+\rowcolor{headbg} Fragment & Closer than stored? & Colour after & Depth after\\\hline
+red, 5 & $5<\infty$: yes & red & 5\\\hline
+blue, 3 & $3<5$: yes & blue & 3\\\hline
+green, 4 & $4<3$: no & blue & 3\\\hline
+\end{tabular}\end{center}
+In A5 this check goes in the \textbf{blending shader}, which sees both the new fragment and what is already in the framebuffer.
+\begin{warnbox}{Watch out}
+Which comparison means ``closer'' ($<$ or $>$) depends on whether the projection sends the near plane to $z=-1$ or $z=+1$. On the exam, say \textbf{``keep the fragment closer to the camera''} and you are safe.
+\end{warnbox}
+
+\section*{2.6 · Ex.\ 3: flat vs per-vertex shading}
+\begin{ideabox}
+Both use \textbf{the same lighting code}. The only difference is \textbf{which normal each vertex carries}. Flat: every vertex of a triangle carries that triangle's \textbf{face normal}, so the whole triangle gets one colour (faceted look). Per-vertex: each vertex carries the \textbf{average of the normals of the faces around it}, the colour is computed at the vertices and \textbf{interpolated} across the triangle (smooth look).
+\end{ideabox}
+\begin{center}
+\begin{tikzpicture}[scale=0.9,>=Stealth]
+\draw[thick] (0,0)--(2,1)--(4,0); \fill (2,1) circle (2pt) node[above=7mm,font=\scriptsize] {shared vertex};
+\draw[->,exred,thick] (1,0.5)--++(-0.45,0.9) node[left,font=\scriptsize]{$\mathbf{n}_1$};
+\draw[->,exred,thick] (3,0.5)--++(0.45,0.9) node[right,font=\scriptsize]{$\mathbf{n}_2$};
+\draw[->,exblue,very thick] (2,1)--++(0,1) node[above right,font=\scriptsize]{$\mathbf{n}_v$};
+\node[font=\scriptsize,align=center] at (2,-0.6) {flat: each face uses its own $\mathbf{n}_1$ or $\mathbf{n}_2$\\per-vertex: the shared vertex uses the average $\mathbf{n}_v$};
+\end{tikzpicture}
+\end{center}
+
+\textbf{The trick for flat shading (from the README).} The rasterizer only accepts \emph{per-vertex} attributes, but a vertex shared by 6 triangles would need 6 different face normals. Solution: \textbf{duplicate the vertices}. From $(V,F)$ build $(V',F')$ where every triangle has its \textbf{own three copies} of its corners; each copy carries that triangle's face normal. A mesh with $m$ triangles gets $3m$ vertices.
+
+\textbf{Worked example (face normal).} $\mathbf{a}=(0,0,0)$, $\mathbf{b}=(1,0,0)$, $\mathbf{c}=(0,1,0)$: $(\mathbf{b}-\mathbf{a})\times(\mathbf{c}-\mathbf{a})=(1,0,0)\times(0,1,0)=(0,0,1)$, length 1: $\mathbf{n}_f=(0,0,1)$.
+
+\textbf{Worked example (vertex normal).} A corner of a cube touches faces with normals $(1,0,0)$, $(0,1,0)$, $(0,0,1)$. Sum $=(1,1,1)$, length $\sqrt3$, so $\mathbf{n}_v=(1,1,1)/\sqrt3\approx(0.577,0.577,0.577)$. Forgetting to normalise leaves length $\sqrt3$, and the diffuse term $\mathbf{n}\cdot\mathbf{l}$ comes out too bright.
+\begin{qcheck}
+Q2.5. A vertex touches two faces with normals $(0,0,1)$ and $(1,0,0)$. Give its vertex normal.
+\end{qcheck}
+
+\section*{2.7 · Object transformation: rotating the bunny about its barycenter}
+\begin{ideabox}
+A rotation matrix turns things about the \textbf{origin}. The bunny is not at the origin, so a plain rotation would swing it around in a big circle. To spin it \textbf{in place}: move its barycenter to the origin, rotate, move it back. That is a \textbf{chain of three transformations}, combined by matrix multiplication (Chapter 4), and it becomes the model matrix, used in the vertex shader.
+\end{ideabox}
+\[M_{model}=T(\mathbf{c})\;R_y(\alpha)\;T(-\mathbf{c}),\qquad \mathbf{c}=\frac1n\sum_{i=1}^n\mathbf{v}_i\quad\text{(read right to left: move to origin, rotate, move back)}\]
+For the GIF: for each frame, increase $\alpha$ a little, rebuild $M_{model}$, render, and add the image as a frame. Normals rotate with the object too, so the light stays fixed while the bunny turns.
+\begin{qcheck}
+Q2.6. The bunny's vertices average to $\mathbf{c}=(0.1,\,0.2,\,0)$. Which point does $M_{model}$ leave fixed for every $\alpha$? Why?
+\end{qcheck}
+
+\section*{2.8 · Ex.\ 4 Camera: the perspective camera, and where to light}
+\begin{ideabox}
+Swap the orthographic projection for a perspective one: far parts of the bunny now look smaller. Everything else stays. But the README warns: \textbf{compute the lighting in camera space}, not after projection. In camera space the eye is at $(0,0,0)$, so $\mathbf{v}$ is easy to find, and angles are real. The perspective projection distorts the space (it is not a rigid motion), so normals and angles measured after it are wrong.
+\end{ideabox}
+So the vertex shader does two things: (1) compute the position and normal in \textbf{camera space} ($M_{cam}M_{model}$) and light the vertex there; (2) separately, apply the projection and viewport to the position to find where it lands on screen.
+\begin{qcheck}
+Q2.7. In camera space a vertex is at $(0,0,-4)$. What is the unit view vector $\mathbf{v}$ (towards the eye)?
+\end{qcheck}
+
+\section*{2.9 · Model answers}
+\begin{modelans}{Describe how A5 renders a shaded triangle mesh}
+\textbf{Goal.} Draw a triangle mesh into an image by rasterization. \textbf{Input:} vertices and triangles, camera, light, material. \textbf{Output:} an RGBA image.
+\begin{enumerate}[leftmargin=1.6em]
+\item Build the vertex attributes: for each triangle, its three vertices with position and normal (face normals for flat shading, averaged vertex normals for per-vertex shading).
+\item Set the uniforms: the model, camera, projection and viewport transformations, the light, the material.
+\item \textbf{Vertex shader}, for every vertex: transform the position by the chain of transformations into screen space; transform the normal to camera space; for per-vertex shading, compute the lighting here.
+\item \textbf{Rasterize} each triangle: for the pixels in its bounding box, compute barycentric coordinates of the pixel centre; keep the pixel if all are non-negative; interpolate depth, colour and normal.
+\item \textbf{Fragment shader}, for every covered pixel: output its colour (and its depth).
+\item \textbf{Blending shader}: compare the fragment's depth with the depth buffer; if it is closer, write its colour and depth, otherwise discard it.
+\end{enumerate}
+\textbf{Why the depth test:} triangles arrive in any order; without it the last triangle drawn wins and hidden surfaces show through.\\
+\textbf{Sketch:} the five-box pipeline of 2.1.
+\end{modelans}
+
+\begin{modelans}{Explain the difference between flat and per-vertex shading}
+\textbf{Same:} the same lighting equation and shader code.\\
+\textbf{Different:} the normals sent to the vertex shader. \textbf{Flat:} every vertex of a triangle carries the triangle's face normal, so the whole triangle gets one colour and the mesh looks faceted. Because the rasterizer only takes per-vertex attributes, vertices are duplicated so each triangle has its own three copies. \textbf{Per-vertex:} each vertex carries the normalised average of the face normals touching it; the colour is computed at the vertices and interpolated across each triangle, so the surface looks smooth.\\
+\textbf{When:} flat for hard-edged objects (a cube) or a quick preview; per-vertex for smooth surfaces (the bunny).
+\end{modelans}
+
+\begin{modelans}{Describe how to animate the bunny spinning about the y-axis}
+\begin{enumerate}[leftmargin=1.6em]
+\item Compute the barycenter $\mathbf{c}$: the average of all vertex positions.
+\item For each frame $k$, set the angle $\alpha_k=k\,\Delta\alpha$.
+\item Build the model transformation as a chain: translate by $-\mathbf{c}$ (barycenter to the origin), rotate by $\alpha_k$ about the $y$-axis, translate by $+\mathbf{c}$ (back). Multiply the three matrices once into one matrix.
+\item Pass it as a uniform; the vertex shader applies it (to positions and normals) before the camera, projection and viewport.
+\item Render the frame (wireframe, flat or per-vertex) and append it to the GIF.
+\end{enumerate}
+\textbf{Why the sandwich:} a rotation matrix turns about the origin; moving the barycenter there first makes the bunny spin in place.
+\end{modelans}

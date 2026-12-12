@@ -1,0 +1,78 @@
+\chap{Practice 1 · Ray--sphere intersection}
+\markboth{Practice 1 · Ray--sphere}{Practice 1 · Ray--sphere}
+
+\begin{practiceitem}\probnum{1.1 (compute).} Ray $\mathbf{e}=(0,0,0)$, $\mathbf{d}=(0,0,-1)$. Sphere $\mathbf{c}=(0,0,-10)$, $R=3$. Find $A,B,C$, the discriminant, both roots, the hit point and the normal.\end{practiceitem}
+\workspace{4.5cm}
+
+\begin{practiceitem}\probnum{1.2 (compute, the A2/A3 traps).} Ray $\mathbf{e}=(0,0,0)$, $\mathbf{d}=(0,0,-2)$ (not unit). Sphere $\mathbf{c}=(1,0,-6)$, $R=\sqrt5$.
+(a) Find both roots and the hit point. (b) Find the unit normal. (c) How far from the camera is the hit? (d) What would the wrong normal $\mathbf{p}/\|\mathbf{p}\|$ give, and why is it wrong?\end{practiceitem}
+\workspace{6cm}
+
+\begin{practiceitem}\probnum{1.3 (explain each case).} Sphere $\mathbf{c}=(0,0,-5)$, $R=1$, every ray with $\mathbf{d}$ given. For each, find the roots, say hit or miss, and give the $t$ you keep:
+(a) $\mathbf{e}=(0,0,-5)$, $\mathbf{d}=(1,0,0)$\quad (b) $\mathbf{e}=(0,3,0)$, $\mathbf{d}=(0,0,-1)$\quad (c) $\mathbf{e}=(0,1,0)$, $\mathbf{d}=(0,0,-1)$\quad (d) $\mathbf{e}=(0,0,-10)$, $\mathbf{d}=(0,0,-1)$.\end{practiceitem}
+\workspace{6.5cm}
+
+\begin{practiceitem}\probnum{1.4 (compute, shadow ray).} A floor point $\mathbf{p}=(2,0,0)$ with $\mathbf{n}=(0,1,0)$, point light at $\mathbf{l}=(2,6,0)$. Use the shadow ray $\mathbf{p}+\tau\mathbf{D}$ with $\mathbf{D}=\mathbf{l}-\mathbf{p}$.
+(a) A sphere $\mathbf{c}=(2,3,0)$, $R=1$ is in the scene. Is $\mathbf{p}$ in shadow? (b) Move the sphere to $\mathbf{c}=(2,8,0)$. Now?\end{practiceitem}
+\workspace{6cm}
+
+\begin{practiceitem}\probnum{1.5 (explain what goes wrong).} (a) A student's code keeps $t=\frac{-B+\sqrt\Delta}{2A}$. What does the render look like, and why? (b) Lit spheres are covered in black speckles once shadows are added. Cause and fix? (c) Why must \texttt{find\_nearest\_object} compare $t$ across all objects instead of returning the first object that is hit?\end{practiceitem}
+\workspace{5.5cm}
+
+\begin{practiceitem}\probnum{1.6 (light derivation).} Starting from $\|\mathbf{p}-\mathbf{c}\|^2=R^2$, derive $A$, $B$, $C$. Then explain in one sentence each: why $A=1$ for a unit direction, and what $\Delta=0$ means in a picture.\end{practiceitem}
+\workspace{5cm}
+
+%-------------------------------------------------------------
+\chap{Practice 2 · AABB trees}
+\markboth{Practice 2 · AABB trees}{Practice 2 · AABB trees}
+
+\begin{practiceitem}\probnum{2.1 (compute).} (a) Give the AABB and the centroid of the triangle $(1,4,0)$, $(3,1,2)$, $(5,2,-1)$. (b) Merge that AABB with the box $[(0,2,0),(2,6,1)]$ to get the parent box.\end{practiceitem}
+\workspace{4cm}
+
+\begin{practiceitem}\probnum{2.2 (build a tree).} Five triangles in the plane $z=0$ (work in 2D) have these boxes and centroids:
+\begin{center}\small\begin{tabular}{@{}cccccc@{}}\toprule
+& T1 & T2 & T3 & T4 & T5\\\midrule
+box & $[0,2]\times[0,2]$ & $[3,5]\times[1,3]$ & $[6,8]\times[0,2]$ & $[9,11]\times[2,4]$ & $[12,14]\times[0,2]$\\
+centroid & $(1,1)$ & $(4,2)$ & $(7,1)$ & $(10,3)$ & $(13,1)$\\\bottomrule\end{tabular}\end{center}
+Build the AABB tree top down (longest centroid axis, sort, split in half, extra one left). Give the split axis and groups at every node, every internal box, and draw the tree.\end{practiceitem}
+\workspace{7cm}
+
+\begin{practiceitem}\probnum{2.3 (trace a ray through the tree).} Use the tree from 2.2 and the ray $\mathbf{e}=(-2,2.5)$, $\mathbf{d}=(1,0)$. The exact triangle tests would give: T2 hit at $t=6$, T4 hit at $t=12$ (assume the others miss).
+(a) Run the slab test on every box the traversal reaches. Which boxes are hit, which subtrees are skipped? (b) Which leaves get an exact triangle test, and what is the answer? (c) How many exact triangle tests is that, compared to brute force? (d) With the optional ``skip if $t_{enter}>$ best'' rule, visiting left before right, what else is skipped?\end{practiceitem}
+\workspace{8cm}
+
+\begin{practiceitem}\probnum{2.4 (slab test in 3D).} Box $\mathbf{lo}=(1,1,1)$, $\mathbf{hi}=(3,4,3)$. For each ray give the three axis intervals, $t_{enter}$, $t_{exit}$ and the verdict.
+(a) $\mathbf{e}=(5,2,0)$, $\mathbf{d}=(-1,0.5,1)$; give the entry point. (b) $\mathbf{e}=(5,2,0)$, $\mathbf{d}=(1,0,1)$. (c) $\mathbf{e}=(5,5,1.5)$, $\mathbf{d}=(-1,0,0)$.\end{practiceitem}
+\workspace{6.5cm}
+
+\begin{practiceitem}\probnum{2.5 (explain the bugs).} (a) A student's traversal returns as soon as any leaf's triangle is hit. Draw a case where this gives the wrong triangle. (b) Another student builds each leaf box from the triangle's centroid. What does the image look like? (c) Why must a parent box contain both children's boxes completely?\end{practiceitem}
+\workspace{5.5cm}
+
+\begin{practiceitem}\probnum{2.6 (difference).} Compare brute force and the AABB tree for a mesh of $n$ triangles: work per ray, setup cost, whether the image changes, and a case where the tree helps little.\end{practiceitem}
+\workspace{4.5cm}
+
+%-------------------------------------------------------------
+\chap{Practice 3 · Shading and \texttt{shoot\_ray()}}
+\markboth{Practice 3 · Shading and recursion}{Practice 3 · Shading and recursion}
+
+\begin{practiceitem}\probnum{3.1 (compute Blinn--Phong).} Hit point $\mathbf{p}=(0,0,0)$, $\mathbf{n}=(0,1,0)$. Point light at $\mathbf{l}=(3,4,0)$ with $I=25$. Camera at $(0,5,0)$. $k_aI_a=0.1$, $k_d=0.5$, $k_s=0.4$, $p=10$. Use the formula box of Chapter 3 (with $I/r^2$).
+(a) Find $\mathbf{L}$, $\mathbf{V}$, $\mathbf{H}$ and the colour. (b) Where would you put the camera to make the specular term as large as possible, and what is the colour then? (c) Back to the original camera; move the light to $(6,8,0)$ with the same $I$. New colour?\end{practiceitem}
+\workspace{7.5cm}
+
+\begin{practiceitem}\probnum{3.2 (explain).} (a) When is the diffuse term largest, and does the viewer matter? (b) When is the specular term largest? (c) What happens to the highlight when $p$ goes from 10 to 100? (d) The light is below the surface, so $\mathbf{n}\cdot\mathbf{L}=-0.5$. What do diffuse and specular contribute, and what bug appears if you forget $\max(0,\cdot)$?\end{practiceitem}
+\workspace{5cm}
+
+\begin{practiceitem}\probnum{3.3 (shadow ray reasoning).} $\mathbf{p}=(0,0,0)$, $\mathbf{n}=(0,0,1)$, light at $(0,0,10)$, $\mathbf{D}=\mathbf{l}-\mathbf{p}$. Along the shadow ray the scene reports hits at $\tau=0.00001$ (the surface itself), $\tau=0.4$ (sphere A) and $\tau=1.2$ (sphere B).
+(a) Which hits block the light? (b) If you used the unit direction instead, what $t$ values would you get, and what would you compare them with? (c) The point is in shadow. What colour terms does it still get?\end{practiceitem}
+\workspace{5cm}
+
+\begin{practiceitem}\probnum{3.4 (compute reflection).} (a) $\mathbf{d}=(0,-1,0)$ hits a slanted mirror with $\mathbf{n}=(0.6,0.8,0)$. Find $\mathbf{r}$ and check its length. (b) $\mathbf{d}=\tfrac{1}{\sqrt2}(1,0,-1)$, $\mathbf{n}=(0,0,1)$. Find $\mathbf{r}$; which component flips?\end{practiceitem}
+\workspace{4.5cm}
+
+\begin{practiceitem}\probnum{3.5 (trace the recursion).} \texttt{shoot\_ray} starts with \texttt{max\_bounce}$=3$. The camera ray hits A (local $0.2$, $k_r=0.5$); A's reflected ray hits B (local $0.3$, $k_r=0.4$); B's hits C (local $0.5$, $k_r=0.5$); C's reflected ray hits nothing (background $0$).
+(a) List every call with its bounce budget and what it returns. (b) The pixel colour? (c) Same with \texttt{max\_bounce}$=1$. (d) Would \texttt{max\_bounce}$=2$ change (b)? Why? (e) With two lights, how many shadow rays are cast in (a)? (f) What happens with two facing mirrors if the code recurses with $b$ instead of $b-1$?\end{practiceitem}
+\workspace{7cm}
+
+\begin{practiceitem}\probnum{3.6 (one whole pixel: all three chapters).} Camera ray $\mathbf{e}=(0,0,0)$, $\mathbf{d}=(0,0,-1)$, \texttt{max\_bounce}$=1$. Scene: sphere $\mathbf{c}=(0,0,-6)$, $R=2$ ($k_aI_a=0.05$, $k_d=0.5$, $k_s=0.2$, $p=10$, $k_r=0.3$) and a wall, the plane $z=2$ behind the camera, whose local colour is $0.6$. Light at $(0,3,0)$, $I=25$.
+(a) Find the hit point and normal. (b) Is the hit point in shadow? Check both objects. (c) Local colour. (d) Reflected ray: direction, what it hits, what it returns. (e) Final pixel colour.\end{practiceitem}
+\workspace{9cm}

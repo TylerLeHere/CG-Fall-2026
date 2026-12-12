@@ -1,0 +1,49 @@
+\documentclass[11pt,openany]{book}
+\newcommand{\docshort}{Final Practice Book}
+\input{preamble}
+\usepackage{tikz}
+\usepackage{needspace}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,decorations.pathreplacing,patterns}
+
+\newtcolorbox{formulabox}[1][]{enhanced,breakable,colback=yellow!13,colframe=examber,boxrule=1.1pt,arc=2pt,
+  left=9pt,right=9pt,top=6pt,bottom=6pt,before skip=8pt,after skip=10pt,
+  title={\large Formulas you need to know},fonttitle=\sffamily\bfseries,
+  colbacktitle=examber,coltitle=white,#1}
+\newtcolorbox{ideabox}[1][]{base=exblue,colback=bluebg,borderline west={3pt}{0pt}{exblue},title={The idea in plain words},#1}
+\newtcolorbox{whybox}[1][]{base=exblue,colback=white,borderline west={3pt}{0pt}{exblue},title={Why does this work?},#1}
+\newtcolorbox{qcheck}[1][]{base=exgreen,colback=greenbg,borderline west={3pt}{0pt}{exgreen},title={Quick check (answer at the end of the chapter)},unbreakable,#1}
+\newtcolorbox{srcbox}[1][]{base=ink,colback=greybg,boxrule=0.5pt,colframe=black!15,title={Where this comes from},#1}
+\newtcolorbox{modelans}[2][]{enhanced,breakable,colback=white,colframe=exblue,boxrule=1.2pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,
+  before skip=8pt,after skip=10pt,title={\large Model exam answer \textperiodcentered\ #2},fonttitle=\sffamily\bfseries,colbacktitle=exblue,coltitle=white,#1}
+\newtcolorbox{workedbox}[2][]{enhanced,breakable,colback=white,colframe=exgreen,boxrule=1.1pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,
+  before skip=8pt,after skip=10pt,title={\large Worked example \textperiodcentered\ #2},fonttitle=\sffamily\bfseries,colbacktitle=exgreen,coltitle=white,#1}
+\newtcolorbox{scopebox}[1][]{enhanced,breakable,colback=red!4,colframe=exred,boxrule=1.1pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,
+  before skip=8pt,after skip=10pt,title={\large #1},fonttitle=\sffamily\bfseries,colbacktitle=exred,coltitle=white}
+\newcommand{\step}[2]{\par\smallskip\noindent{\color{exred}\bfseries Step #1\quad}{\bfseries #2}\par\nopagebreak}
+\newcommand{\ans}[1]{\par\noindent{\color{exgreen}\bfseries Answer:\ }#1\par}
+\newcommand{\chap}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}\markboth{#1}{#1}}
+\newcommand{\sect}[1]{\section*{#1}\addcontentsline{toc}{section}{#1}}
+\newcommand{\ok}{\text{\ding{51}}}
+\newcommand{\no}{\text{\ding{55}}}
+\newcommand{\prob}[1]{\par\needspace{11cm}\medskip\noindent{\color{exred}\bfseries #1}\quad}
+\newcommand{\sol}[1]{\par\medskip\noindent{\color{exgreen}\bfseries #1}\quad}
+\newcommand{\slide}[1]{{\color{muted}\small[#1]}}
+\setcounter{tocdepth}{1}
+\raggedbottom
+
+\begin{document}
+\frontmatter
+\input{title}
+\tableofcontents
+\mainmatter
+\input{ch0}
+\input{ch1}
+\input{ch2}
+\input{ch3}
+\input{ch4}
+\input{ch5}
+\input{ch6}
+\input{ch7}
+\input{ch8}
+\input{ch9}
+\end{document}

@@ -1,0 +1,367 @@
+\documentclass[11pt]{article}
+\newcommand{\docshort}{Q2 Implicit vs Explicit Walkthrough}
+\input{preamble}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing}
+\usepackage{needspace}
+\setcounter{secnumdepth}{0}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{#1}}
+
+\newcommand{\e}{\vec{e}}
+\newcommand{\dd}{\vec{d}}
+\newcommand{\p}{\vec{p}}
+\newcommand{\cc}{\vec{c}}
+\newcommand{\n}{\vec{n}}
+\newcommand{\step}[1]{\par\smallskip\noindent{\color{exred}\bfseries #1}\quad}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\sffamily\Huge\color{exred} Q2 · Implicit vs Explicit Surfaces}\\[3mm]
+{\Large\color{muted} A beginner's walkthrough with every step written out}\\[2mm]
+{\color{exred}\rule{7cm}{1.5pt}}
+\end{center}
+
+\begin{questionbox}{The exam question (mock Q2, [10 marks])}
+\textbf{(a)} Give one example of an implicit surface and an explicit (parametric) surface.\\
+\textbf{(b)} Give two advantages of each representation.\\
+\textbf{(c)} Why are implicit surfaces natural to render with ray tracing but difficult with rasterization?
+\end{questionbox}
+
+\begin{prepbox}{How to use this document}
+Read it top to bottom once. Every claim comes with a tiny example with real numbers, so you can see it is true rather than memorise it.
+Then cover the page and, on blank paper, write the two sphere formulas (Section~3), two advantages each (Section~4) and the ``plug the ray in'' argument (Section~5).
+Section~8 is the short answer you would actually write in the exam. Section~9 is a practice problem for you, with the solution after it.
+\end{prepbox}
+
+\begin{intuitionbox}{Where this is taught}
+\textbf{Lecture 05 Ray Tracing} (ray vs implicit sphere and plane; ray vs triangle, which is explicit; your 05 deck slides 12--18).
+\textbf{Lecture 06 Procedural Synthesis} (implicit surfaces, CSG with min/max, ray marching).
+\textbf{Lecture 14 Parametrization} (parametric surfaces and $(u,v)$ coordinates), and \textbf{Lecture 13 Texture Mapping}, which uses those $(u,v)$.
+In your study folder: the ``06, 08 and 14'' deck, slides 4--7 (it has this exact mock question), and the 05 deck.
+\end{intuitionbox}
+
+\setcounter{tocdepth}{1}\tableofcontents
+\vspace{4mm}
+
+%=====================================================================
+\section{0. The big picture: two ways to describe a shape}
+
+To draw a shape, the computer needs a description of it. There are two very different kinds:
+
+\begin{keybox}{The one idea everything follows from}
+\textbf{Implicit = a test.} A formula $f(x,y,z)$. Give it any point, and it tells you whether the point is on the surface ($f=0$), inside ($f<0$) or outside ($f>0$).\\[3pt]
+\textbf{Explicit (parametric) = a recipe.} A function $\p(u,v)$. Give it two numbers $(u,v)$, and it hands you a point that is on the surface.
+\end{keybox}
+
+\begin{intuitionbox}{Two analogies}
+\textbf{Implicit is a bouncer at a door.} You walk up with a point; the bouncer says ``in'', ``out'' or ``on the line''. But the bouncer will never hand you a list of who is inside.\\[2pt]
+\textbf{Explicit is a printer.} You feed it $(u,v)$, it prints a point on the surface. Sweep $u$ and $v$ and it prints the whole surface. But give it a random point and ask ``is this on you?'', and it has no quick answer.
+\end{intuitionbox}
+
+Hold onto that. Part (b) is ``what is each one good at?'' and part (c) is ``which question does each renderer ask?''.
+
+%=====================================================================
+\section{1. Implicit surfaces, step by step}
+
+\paragraph{Definition.} An implicit surface is the set of all points $\p=(x,y,z)$ that make a function equal to zero:
+\[
+S=\{\,\p \;:\; f(\p)=0\,\}.
+\]
+We never list the points. We only have the rule for checking one.
+
+\subsection{Example: the sphere}
+A sphere with centre $\cc$ and radius $r$ is ``all points at distance $r$ from $\cc$''.
+
+\step{1. Write the distance.} The distance from $\p$ to $\cc$ is $\|\p-\cc\|$.
+
+\step{2. Set it equal to $r$ and square.} $\|\p-\cc\|=r$. Both sides are $\ge0$, so squaring is safe: $\|\p-\cc\|^2=r^2$.
+
+\step{3. Move everything to one side.}
+\[
+\boxed{\;f(\p)=\|\p-\cc\|^2-r^2=0\;}
+\qquad\text{or, with }\cc=\vec 0:\qquad x^2+y^2+z^2-r^2=0 .
+\]
+(Here $\|\p-\cc\|^2=(p_x-c_x)^2+(p_y-c_y)^2+(p_z-c_z)^2$, the dot product $(\p-\cc)\cdot(\p-\cc)$.)
+
+\subsection{The sign tells you where you are}
+Take the unit sphere at the origin, $f(x,y,z)=x^2+y^2+z^2-1$. Test three points:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Point & $f$ & Verdict\\
+\midrule
+$(0,0,0)$ & $0+0+0-1=-1$ & $f<0$: \textbf{inside}\\
+$(1,0,0)$ & $1+0+0-1=0$ & $f=0$: \textbf{on} the surface\\
+$(2,1,0)$ & $4+1+0-1=4$ & $f>0$: \textbf{outside}\\
+\bottomrule
+\end{tabular}
+\end{center}
+One subtraction and one comparison per point. That is the superpower of implicit surfaces.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  \fill[bluebg] (0,0) circle (1.3);
+  \draw[thick,exblue] (0,0) circle (1.3);
+  \node[exblue] at (0,0.5) {\small $f<0$};
+  \node[exblue] at (0,-0.4) {\small inside};
+  \node[exblue] at (2.3,1.1) {\small $f>0$ outside};
+  \node[exblue] at (-2.1,-1.1) {\small $f=0$ on the surface};
+  \draw[exblue,thin] (-1.3,-0.9) -- (-0.92,-0.92);
+  \fill[exred] (0,0) circle (1.5pt);
+  \fill[exred] (1.3,0) circle (1.5pt);
+  \fill[exred] (2.6,0.3) circle (1.5pt);
+\end{tikzpicture}
+\end{center}
+
+\subsection{More implicit examples you already know}
+\begin{itemize}
+\item \textbf{Plane} through point $\vec a$ with normal $\n$: $f(\p)=(\p-\vec a)\cdot\n=0$. The sign says which side of the plane you are on.
+\item \textbf{Tube} along the $x$-axis (mock Q1): $f=y^2+z^2-r^2=0$.
+\item \textbf{Metaballs, signed distance fields, CSG shapes} from lecture 06: all implicit.
+\end{itemize}
+
+%=====================================================================
+\section{2. Explicit (parametric) surfaces, step by step}
+
+\paragraph{Definition.} An explicit surface is given by a function that \emph{produces} its points from two parameters:
+\[
+\p(u,v)=\bigl(x(u,v),\;y(u,v),\;z(u,v)\bigr),\qquad (u,v)\text{ in some range}.
+\]
+Why two parameters? A surface is two-dimensional (you can walk ``along'' and ``across'' it), so two numbers are enough to say where you are on it, like latitude and longitude on Earth.
+
+\subsection{Example: the sphere again, as a recipe}
+Use two angles: $\theta$ (down from the north pole, $0$ to $\pi$) and $\varphi$ (around the equator, $0$ to $2\pi$):
+\[
+\boxed{\;\p(\theta,\varphi)=\bigl(r\sin\theta\cos\varphi,\;\; r\sin\theta\sin\varphi,\;\; r\cos\theta\bigr)\;}
+\]
+\step{Make a point.} $r=1$, $\theta=90^\circ$ (equator), $\varphi=0^\circ$:
+$\p=(1\cdot1\cdot1,\ 1\cdot1\cdot0,\ 1\cdot0)=(1,0,0)$. No test needed: it is on the sphere by construction.
+
+\step{Check that it really is the sphere.} Square and add the components:
+\begin{align*}
+x^2+y^2&=r^2\sin^2\theta\cos^2\varphi+r^2\sin^2\theta\sin^2\varphi=r^2\sin^2\theta\,(\cos^2\varphi+\sin^2\varphi)=r^2\sin^2\theta\\
+x^2+y^2+z^2&=r^2\sin^2\theta+r^2\cos^2\theta=r^2(\sin^2\theta+\cos^2\theta)=r^2 \quad\text{\ding{51}}
+\end{align*}
+(using $\sin^2+\cos^2=1$ twice). So every point the recipe makes satisfies the implicit equation. Same sphere, two descriptions.
+
+\subsection{Example: the triangle (the one GPUs use)}
+A triangle with corners $\vec a,\vec b,\vec c$:
+\[
+\boxed{\;\p(u,v)=\vec a+u\,(\vec b-\vec a)+v\,(\vec c-\vec a),\qquad u\ge0,\ v\ge0,\ u+v\le1\;}
+\]
+Start at corner $\vec a$, walk a fraction $u$ toward $\vec b$ and a fraction $v$ toward $\vec c$.
+
+\step{Make points.} $\vec a=(0,0,0)$, $\vec b=(2,0,0)$, $\vec c=(0,2,0)$:
+\begin{itemize}
+\item $(u,v)=(0,0)$: $\p=\vec a=(0,0,0)$, a corner.
+\item $(u,v)=(1,0)$: $\p=\vec a+(\vec b-\vec a)=\vec b=(2,0,0)$, another corner.
+\item $(u,v)=(0.25,0.25)$: $\p=(0,0,0)+0.25(2,0,0)+0.25(0,2,0)=(0.5,\,0.5,\,0)$, inside the triangle.
+\end{itemize}
+A \textbf{triangle mesh} is explicit too: it lists its vertices outright, and each triangle is this recipe.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.2]
+  \fill[greenbg] (0,0) -- (2,0) -- (0,2) -- cycle;
+  \draw[thick,exgreen] (0,0) -- (2,0) -- (0,2) -- cycle;
+  \fill (0,0) circle (1.5pt) node[below left]{$\vec a$ $(u,v)=(0,0)$};
+  \fill (2,0) circle (1.5pt) node[below right]{$\vec b$ $(1,0)$};
+  \fill (0,2) circle (1.5pt) node[above left]{$\vec c$ $(0,1)$};
+  \fill[exred] (0.5,0.5) circle (1.8pt); \draw[exred,thin] (0.5,0.5) -- (2.2,1.3) node[right]{\small $(u,v)=(0.25,0.25)\mapsto(0.5,0.5,0)$};
+\end{tikzpicture}
+\end{center}
+
+%=====================================================================
+\needspace{10\baselineskip}
+\section{3. Part (a): the answer}
+
+\begin{keybox}{Part (a)}
+\textbf{Implicit:} sphere $f(\p)=\|\p-\cc\|^2-r^2=0$ (e.g.\ $x^2+y^2+z^2-1=0$). Also fine: a plane $(\p-\vec a)\cdot\n=0$.\\[2pt]
+\textbf{Explicit:} sphere $\p(\theta,\varphi)=(r\sin\theta\cos\varphi,\ r\sin\theta\sin\varphi,\ r\cos\theta)$, or a triangle $\p(u,v)=\vec a+u(\vec b-\vec a)+v(\vec c-\vec a)$ with $u,v\ge0$, $u+v\le1$.
+\end{keybox}
+
+\begin{warnbox}{Common errors}
+\begin{itemize}
+\item Calling $z=x^2+y^2$ ``implicit''. It solves for $z$, so it is a \emph{height field}, which is explicit ($\p(x,y)=(x,y,x^2+y^2)$). Its implicit form is $x^2+y^2-z=0$.
+\item Giving a formula without saying which kind it is. Write ``implicit: $f(\p)=0$'' or ``explicit: $\p(u,v)=\dots$''.
+\item Forgetting the range of the parameters for the triangle ($u,v\ge0$, $u+v\le1$). Without it you get the whole plane.
+\end{itemize}
+\end{warnbox}
+
+%=====================================================================
+\section{4. Part (b): two advantages of each, with proof by example}
+
+\subsection{Implicit advantages}
+
+\step{1. Inside/outside test is trivial.} Just evaluate $f$ and check the sign (Section~1's table). For an explicit triangle mesh, deciding whether a point is inside a closed mesh needs something like shooting a ray and counting crossings, which is much more work.
+
+\step{2. Ray intersection is easy.} Plug the ray $\p(t)=\e+t\dd$ into $f$ and you get one equation in one unknown, $t$. For a sphere it is a quadratic (worked out in Section~5). This is the main one for part (c).
+
+\step{3. (Bonus) Combining shapes (CSG) is one line.} With $f<0$ inside (lecture 06):
+\[
+\text{union } A\cup B:\ \min(f_A,f_B),\qquad
+\text{intersection } A\cap B:\ \max(f_A,f_B),\qquad
+\text{difference } A-B:\ \max(f_A,-f_B).
+\]
+\emph{Check with numbers:} a point inside $A$ but outside $B$ has, say, $f_A=-1$, $f_B=3$. Union: $\min(-1,3)=-1<0$, inside \ding{51}. Intersection: $\max(-1,3)=3>0$, outside \ding{51}.
+
+\step{4. (Bonus) Compact and watertight.} A whole sphere is four numbers ($\cc$ and $r$), and the surface has no gaps or cracks by construction.
+
+\subsection{Explicit advantages}
+
+\step{1. Generating points is trivial.} Plug in $(u,v)$ and you have a point (Section~2). Sweep a grid of $(u,v)$ values and you have points to connect into triangles for drawing. With an implicit $f$ you would have to \emph{search} for points where $f=0$.
+
+\step{2. Natural texture coordinates.} The $(u,v)$ you used to make the point are exactly the coordinates to look up a texture (lectures 13 and 14). For the sphere, $(\varphi/2\pi,\ \theta/\pi)$ maps a world map image straight onto a globe.
+
+\step{3. (Bonus) The GPU draws it directly.} Graphics hardware rasterizes triangles. A triangle mesh goes straight in.
+
+\step{4. (Bonus) Walking along the surface is easy.} Change $u$ a little and you move a little along the surface. Tangent directions are $\partial\p/\partial u$ and $\partial\p/\partial v$.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{3.4cm}XX}
+\toprule
+ & Implicit $f(\p)=0$ & Explicit $\p(u,v)$\\
+\midrule
+Is $\p$ on/in it? & easy: sign of $f$ & hard\\
+Give me points on it & hard: search for $f=0$ & easy: plug in $(u,v)$\\
+Ray intersection & easy: solve $f(\e+t\dd)=0$ & per triangle: a $3\times3$ system\\
+Texture coordinates & none built in & $(u,v)$ for free\\
+Combine shapes & $\min$ / $\max$ & hard (cut and stitch meshes)\\
+GPU rasterization & must convert to triangles first & triangles go straight in\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+%=====================================================================
+\section{5. Part (c): why ray tracing likes implicit and rasterization does not}
+
+\subsection{What question does each renderer ask?}
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{3.0cm}XX}
+\toprule
+ & Ray tracing & Rasterization\\
+\midrule
+Outer loop & over pixels & over triangles\\
+Question & ``Where does this ray hit the surface?'' & ``Which pixels does this triangle cover?''\\
+Needs & a way to solve for the hit $t$ & actual vertices to project onto the screen\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Ray tracing: substitute and solve}
+A point on the ray is $\p(t)=\e+t\dd$. The ray hits the surface when that point passes the implicit test, $f(\p(t))=0$. That is one equation, and the only unknown is $t$. Take the smallest positive solution.
+
+\step{Worked example.} Unit sphere at the origin, $f=x^2+y^2+z^2-1$. Ray from $\e=(0,0,5)$ toward $\dd=(0,0,-1)$, so $\p(t)=(0,\,0,\,5-t)$.
+\begin{align*}
+f(\p(t))&=0^2+0^2+(5-t)^2-1=0\\
+(5-t)^2&=1\\
+5-t&=\pm1\quad\Longrightarrow\quad t=4\ \text{ or }\ t=6 .
+\end{align*}
+Smallest positive: $t=4$, so the hit is $\p(4)=(0,0,1)$, the top of the sphere. Check: $0+0+1-1=0$ \ding{51}. The normal comes for free too: $\n=\nabla f/\|\nabla f\|=(2x,2y,2z)/2=(0,0,1)$.
+
+In general, for a sphere, substituting gives $At^2+Bt+C=0$ with $A=\dd\cdot\dd$, $B=2\dd\cdot(\e-\cc)$, $C=(\e-\cc)\cdot(\e-\cc)-r^2$: just the quadratic formula. For an implicit surface with no closed-form solution, you can still \emph{march} along the ray and stop when the sign of $f$ changes (ray marching, lecture 06): the sign test tells you when you crossed the surface.
+
+\begin{intuitionbox}{Why it fits so well}
+The ray gives you points one value of $t$ at a time, and the implicit surface is exactly a machine that tests points. Ray tracing asks the bouncer's question. Compare an explicit triangle: there you must solve a $3\times3$ linear system for $(u,v,t)$ and then check $u,v\ge0$, $u+v\le1$, and repeat for every triangle in the mesh.
+\end{intuitionbox}
+
+\subsection{Rasterization: needs points it can project}
+Rasterization works the other way round. It starts from the geometry: take each triangle's three vertices, project them onto the screen (lectures 09 to 12), then fill in the pixels between them.
+
+An implicit formula has \textbf{no vertices}. $x^2+y^2+z^2-1=0$ does not hand you a single point to project, only a test. So before rasterizing you must first \textbf{convert it into a triangle mesh}, for example with \textbf{marching cubes}:
+\begin{enumerate}
+\item Put a 3D grid of small cubes around the shape.
+\item Evaluate $f$ at every grid corner.
+\item In each cube where the corner signs differ (some $f<0$, some $f>0$), the surface passes through. Place triangle vertices on those edges, where $f$ crosses zero.
+\end{enumerate}
+That is extra work, and the result only \emph{approximates} the true shape (a sphere becomes a faceted ball, and fine details smaller than the grid are lost).
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  \node[draw,thick,exblue,fill=bluebg,rounded corners,align=center] (I) at (0,0) {implicit\\$f(\p)=0$};
+  \node[draw,thick,exgreen,fill=greenbg,rounded corners,align=center] (R) at (5,1.0) {ray tracer\\solve $f(\e+t\dd)=0$};
+  \node[draw,thick,examber,fill=amberbg,rounded corners,align=center] (M) at (4,-1.2) {triangle mesh\\(approximate)};
+  \node[draw,thick,exgreen,fill=greenbg,rounded corners,align=center] (G) at (8.2,-1.2) {rasterizer};
+  \draw[-{Stealth},thick] (I) -- (R) node[midway,above left=-2pt]{\small directly};
+  \draw[-{Stealth},thick] (I) -- (M) node[midway,below left=-2pt]{\small marching cubes};
+  \draw[-{Stealth},thick] (M) -- (G);
+\end{tikzpicture}
+\end{center}
+
+\begin{keybox}{Memory hook}
+Implicit answers ``is this point on it?''. Explicit answers ``give me points on it''.
+Ray tracing asks the first question. Rasterization needs the second.
+\end{keybox}
+
+%=====================================================================
+\section{6. Worked example: one point, both descriptions}
+
+Sphere centre $\cc=(1,2,0)$, radius $r=3$.
+
+\step{Implicit.} $f(\p)=(x-1)^2+(y-2)^2+z^2-9$.
+Is $(1,5,0)$ on it? $f=0+9+0-9=0$: yes. Is $(2,2,2)$? $f=1+0+4-9=-4<0$: inside.
+
+\step{Explicit.} Shift the recipe by the centre: $\p(\theta,\varphi)=\cc+r(\sin\theta\cos\varphi,\ \sin\theta\sin\varphi,\ \cos\theta)$.
+At $\theta=90^\circ$, $\varphi=90^\circ$: $\p=(1,2,0)+3(1\cdot0,\ 1\cdot1,\ 0)=(1,5,0)$. The recipe produces the same point the test accepted \ding{51}.
+
+\step{Ray.} From $\e=(1,2,10)$ along $\dd=(0,0,-1)$: $\p(t)=(1,\,2,\,10-t)$. Substitute: $0+0+(10-t)^2-9=0$, so $10-t=\pm3$ and $t=7$ or $13$. Hit at $t=7$: $\p=(1,2,3)$, the top of the sphere. Check: $0+0+9-9=0$ \ding{51}.
+
+%=====================================================================
+\section{7. A note on ``which is better?''}
+Neither. They are good at opposite things, and real systems convert between them: implicit to explicit with marching cubes (to rasterize), explicit to implicit by computing a signed distance field (for collision tests or CSG). In the exam, always tie the advantage to the \emph{operation}: ``implicit is good for inside tests \emph{because} you just check the sign''.
+
+%=====================================================================
+\clearpage
+\section{8. What to write in the exam (model answer)}
+
+\begin{keybox}[unbreakable]{Model answer (about 10 lines)}
+\textbf{(a)} Implicit: sphere $f(\p)=\|\p-\cc\|^2-r^2=0$ (a point is on the surface when $f=0$, inside when $f<0$). Explicit: sphere $\p(\theta,\varphi)=(r\sin\theta\cos\varphi,\ r\sin\theta\sin\varphi,\ r\cos\theta)$, or triangle $\p(u,v)=\vec a+u(\vec b-\vec a)+v(\vec c-\vec a)$, $u,v\ge0$, $u+v\le1$.
+
+\textbf{(b)} Implicit: (1) inside/outside test is just the sign of $f$; (2) ray intersection is easy, substitute the ray and solve for $t$ (also: CSG by min/max, compact, watertight).
+Explicit: (1) points on the surface are generated directly by plugging in $(u,v)$, so it is easy to tessellate and draw; (2) the parameters give texture coordinates for free (also: triangles go straight to the GPU).
+
+\textbf{(c)} A ray tracer asks where the ray $\p(t)=\e+t\dd$ meets the surface. With an implicit surface this is just $f(\e+t\dd)=0$, one equation in $t$ (a quadratic for a sphere; otherwise march until $f$ changes sign); take the smallest $t>0$. Rasterization starts from the geometry: it projects vertices of triangles onto the screen and fills pixels, so it needs explicit points. An implicit $f$ only tests points and gives none to project, so it must first be converted to a mesh (e.g.\ marching cubes), which is extra work and only approximate.
+\end{keybox}
+
+%=====================================================================
+\clearpage
+\section{9. Practice}
+
+\begin{questionbox}{Your turn}
+\begin{enumerate}[label=\textbf{(\alph*)}]
+\item Is the plane $z=2$ given as $f(x,y,z)=z-2$ implicit or explicit? Write it in the other form too.
+\item For the sphere $f=x^2+y^2+z^2-4$, classify the points $(0,0,2)$, $(1,1,1)$ and $(0,3,0)$.
+\item Two spheres: $f_A=x^2+y^2+z^2-1$ and $f_B=(x-1)^2+y^2+z^2-1$. Using $\min$/$\max$, is the point $(0.5,0,0)$ in $A\cup B$? In $A\cap B$? Is $(-0.9,0,0)$ in $A\cap B$?
+\item Triangle $\vec a=(1,0,0)$, $\vec b=(3,0,0)$, $\vec c=(1,4,0)$. Find $\p(0.5,0.25)$. Is $(u,v)=(0.7,0.5)$ allowed?
+\item Ray $\e=(0,-5,0)$, $\dd=(0,1,0)$ against the sphere in (b). Find the hit point and normal.
+\item In one or two sentences: why can't a GPU rasterizer draw $f=x^2+y^2+z^2-4$ directly, and what would you do?
+\end{enumerate}
+\end{questionbox}
+\workspace{9cm}
+
+\clearpage
+\section{10. Practice solutions}
+
+\solh{(a)} Implicit: it is a test, a point is on the plane when $z-2=0$. Explicit form: $\p(u,v)=(u,\,v,\,2)$ for any $u,v$. Check: every such point has $z=2$ \ding{51}.
+
+\solh{(b)} $(0,0,2)$: $0+0+4-4=0$, \textbf{on}. $(1,1,1)$: $1+1+1-4=-1<0$, \textbf{inside}. $(0,3,0)$: $0+9+0-4=5>0$, \textbf{outside}.
+
+\solh{(c)} At $(0.5,0,0)$: $f_A=0.25-1=-0.75$, $f_B=(-0.5)^2-1=-0.75$.
+Union: $\min(-0.75,-0.75)=-0.75<0$, inside. Intersection: $\max(-0.75,-0.75)=-0.75<0$, inside (it is in the overlap of both spheres).
+At $(-0.9,0,0)$: $f_A=0.81-1=-0.19$, $f_B=(-1.9)^2-1=3.61-1=2.61$. Intersection: $\max(-0.19,2.61)=2.61>0$, \textbf{outside} $A\cap B$ (it is in $A$ only).
+
+\solh{(d)} $\vec b-\vec a=(2,0,0)$, $\vec c-\vec a=(0,4,0)$.
+$\p(0.5,0.25)=(1,0,0)+0.5(2,0,0)+0.25(0,4,0)=(1+1+0,\ 0+0+1,\ 0)=(2,\,1,\,0)$.
+$(0.7,0.5)$: $u+v=1.2>1$, \textbf{not allowed}: that point is on the plane but outside the triangle.
+
+\solh{(e)} $\p(t)=(0,\,-5+t,\,0)$. Substitute: $(t-5)^2-4=0$, so $t-5=\pm2$ and $t=3$ or $7$. Smallest positive: $t=3$, hit $\p=(0,-2,0)$. Check: $0+4+0-4=0$ \ding{51}.
+Normal: $\nabla f=(2x,2y,2z)=(0,-4,0)$, length $4$, so $\n=(0,-1,0)$, pointing back toward the ray's origin \ding{51}.
+
+\solh{(f)} The rasterizer projects triangle vertices and fills pixels, but $f$ is only a test and provides no vertices to project. Convert it to a triangle mesh first, e.g.\ with marching cubes (or a $(\theta,\varphi)$ grid on the parametric sphere), then rasterize the mesh, or render it with a ray tracer instead.
+
+\vfill
+\begin{tipbox}{One-line summary}
+Implicit tests points (sign of $f$), so a ray just substitutes and solves for $t$. Explicit makes points (plug in $(u,v)$), which is what a rasterizer needs, and gives texture coordinates for free.
+\end{tipbox}
+
+\end{document}

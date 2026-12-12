@@ -1,0 +1,146 @@
+\chap{3 · A2, A3 and A4 in words}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{Ray:} $\mathbf{p}(t)=\mathbf{e}+t\mathbf{d}$, $t\ge0$. Orthographic: origin moves with the pixel, direction fixed. Perspective: origin fixed at the eye, direction through the pixel.
+\item \textbf{Field of view (A3):} $h=f\tan(\theta/2)$ (half-height of the image plane at distance $f$); half-width $=h\cdot\dfrac{\text{width}}{\text{height}}$.
+\item \textbf{Ray--sphere:} substitute the ray into $\|\mathbf{p}-\mathbf{c}\|^2=R^2$; quadratic in $t$; keep the smallest $t\ge0$; $\mathbf{n}=(\mathbf{p}-\mathbf{c})/R$.
+\item \textbf{Ray--parallelogram / ray--triangle:} solve $\mathbf{e}+t\mathbf{d}=\mathbf{a}+u\,\mathbf{s}_1+v\,\mathbf{s}_2$ (three equations, unknowns $u,v,t$). Parallelogram hit: $0\le u,v\le1$, $t\ge0$. Triangle hit ($\mathbf{s}_1=\mathbf{b}-\mathbf{a}$, $\mathbf{s}_2=\mathbf{c}-\mathbf{a}$): $u,v\ge0$, $u+v\le1$, $t\ge0$. Normal: $\mathbf{s}_1\times\mathbf{s}_2$, normalised.
+\item \textbf{Shading:} $L=k_aI_a+\sum_{\text{visible lights}}\big(k_dI\max(0,\mathbf{n}\cdot\mathbf{l})+k_sI\max(0,\mathbf{n}\cdot\mathbf{h})^p\big)$.
+\item \textbf{Shadow ray:} from $\mathbf{p}+\varepsilon\mathbf{n}$ toward the light; blocked before reaching the light $\Rightarrow$ skip that light.
+\item \textbf{Reflection:} $\mathbf{r}=\mathbf{d}-2(\mathbf{n}\cdot\mathbf{d})\mathbf{n}$ for the incoming ray direction $\mathbf{d}$ (equivalently $2\mathbf{n}(\mathbf{n}\cdot\mathbf{v})-\mathbf{v}$ with $\mathbf{v}=-\mathbf{d}$); recurse with one fewer bounce.
+\item \textbf{Perlin noise:} 4 corner gradients, dot with $\mathbf{p}-\mathbf{c}_i$, interpolate (linear, or cubic $(a_1-a_0)(3-2w)w^2+a_0$).
+\item \textbf{Slab test:} per axis $t=\frac{lo-e}{d},\ \frac{hi-e}{d}$; $t_{enter}=$ max of the small ones, $t_{exit}=$ min of the big ones; hit iff $t_{enter}\le t_{exit}$ and $t_{exit}\ge0$.
+\end{itemize}
+The full math and computed examples for ray--sphere, the AABB tree and \texttt{shoot\_ray()} are in \emph{Assignment Topics}. This chapter is about \textbf{saying} each algorithm.
+\end{formulabox}
+
+\section*{3.1 · A2 · The ray tracing loop and the two cameras}
+\begin{modelans}{Describe basic ray tracing (A2)}
+\textbf{Goal.} Compute the colour of every pixel by following a ray from the camera into the scene. \textbf{Input:} camera, scene objects, lights. \textbf{Output:} an image.
+\begin{enumerate}[leftmargin=1.6em]
+\item For each pixel $(i,j)$, find the centre of the pixel on the image plane.
+\item \textbf{Generate the ray.} Orthographic: start at the pixel centre and go straight along the viewing direction (all rays parallel). Perspective: start at the eye and go through the pixel centre (all rays share one origin).
+\item \textbf{Intersect} the ray with every object and keep the closest hit with $t\ge0$.
+\item If nothing is hit, use the background colour.
+\item Otherwise, at the hit point compute the normal and \textbf{shade} it (ambient + diffuse + specular for each light).
+\item Write the colour into pixel $(i,j)$.
+\end{enumerate}
+\textbf{Sketch:} parallel arrows from a row of pixels (orthographic) next to a fan of arrows from one eye (perspective).
+\end{modelans}
+\begin{center}
+\begin{tikzpicture}[scale=0.8,>=Stealth]
+\draw[thick] (0,-1)--(0,1) node[above,font=\scriptsize]{image plane};
+\foreach \y in {-0.75,-0.25,0.25,0.75} \draw[->,exblue] (0,\y)--(2.6,\y);
+\node[font=\scriptsize] at (1.3,-1.5) {orthographic: parallel};
+\begin{scope}[xshift=5cm]
+\fill (-1.2,0) circle (2pt) node[left,font=\scriptsize]{eye};
+\draw[thick] (0,-1)--(0,1);
+\foreach \y in {-0.75,-0.25,0.25,0.75} \draw[->,exred] (-1.2,0)--($(-1.2,0)!2.6!(0,\y)$);
+\node[font=\scriptsize] at (1,-1.5) {perspective: one origin};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{modelans}{Describe the ray--parallelogram intersection (A2)}
+\textbf{Input:} ray $\mathbf{e}+t\mathbf{d}$; parallelogram given by a corner $\mathbf{a}$ and two side vectors $\mathbf{s}_1,\mathbf{s}_2$. \textbf{Output:} hit or miss, and $t$, point, normal.
+\begin{enumerate}[leftmargin=1.6em]
+\item Every point of the parallelogram's plane is $\mathbf{a}+u\mathbf{s}_1+v\mathbf{s}_2$.
+\item Set the ray equal to it: $\mathbf{e}+t\mathbf{d}=\mathbf{a}+u\mathbf{s}_1+v\mathbf{s}_2$. That is three equations (x, y, z) in three unknowns $u,v,t$: solve the $3\times3$ linear system.
+\item It is a hit only if $0\le u\le1$ and $0\le v\le1$ (inside the parallelogram, not just its plane) and $t\ge0$ (in front of the ray).
+\item The hit point is $\mathbf{e}+t\mathbf{d}$; the normal is $\mathbf{s}_1\times\mathbf{s}_2$, normalised (flip it to face the ray if needed).
+\end{enumerate}
+\textbf{Why the range test:} solving the system finds where the ray meets the infinite plane; $u,v$ tell you whether that point is inside the shape.
+\end{modelans}
+
+\section*{3.2 · A3 · Field of view, shadows, reflection, Perlin noise, depth of field}
+\begin{modelans}{Describe how the field of view sets the image plane (A3 Ex.\ 1)}
+The image plane sits at distance $f$ from the camera centre. The vertical field of view $\theta$ is the angle the plane covers as seen from the eye. Half of it makes a right triangle with the half-height $h$: $\tan(\theta/2)=h/f$, so $h=f\tan(\theta/2)$. The half-width is $h$ times the aspect ratio (width/height). The pixel grid is spread over $[-w,w]\times[-h,h]$. A larger $\theta$ gives a bigger plane, so more of the scene fits in the image (wide angle).
+\end{modelans}
+
+\begin{modelans}{Describe shadow rays (A3 Ex.\ 2, \texttt{is\_light\_visible})}
+\begin{enumerate}[leftmargin=1.6em]
+\item At the hit point $\mathbf{p}$, for each light, make a ray from $\mathbf{p}$ toward the light.
+\item Start it slightly off the surface, at $\mathbf{p}+\varepsilon\mathbf{n}$ (or at $t=\varepsilon$), so it does not hit its own surface because of rounding (``shadow acne'').
+\item Intersect it with the scene. If something is hit \textbf{before reaching the light} (closer than the light's distance), the light is blocked.
+\item A blocked light adds no diffuse or specular term; a visible one adds both. Ambient is added once regardless.
+\end{enumerate}
+\textbf{Sketch:} a sphere between a floor point and the light: the floor point's shadow ray hits the sphere, so the point is dark.
+\end{modelans}
+
+\begin{modelans}{Describe mirror reflection (A3 Ex.\ 3)}
+\begin{enumerate}[leftmargin=1.6em]
+\item Shade the hit point as usual (local colour).
+\item If the material is reflective and the bounce counter is above zero, build the reflected direction $\mathbf{r}=\mathbf{d}-2(\mathbf{n}\cdot\mathbf{d})\mathbf{n}$ (mirror the incoming direction about the normal).
+\item Shoot a new ray from the hit point (offset by $\varepsilon$) along $\mathbf{r}$, calling the same ray-shooting function with the counter decreased by one.
+\item Add the returned colour times the reflection coefficient to the local colour.
+\end{enumerate}
+\textbf{Why the counter:} two facing mirrors would bounce forever; the counter stops the recursion.
+\end{modelans}
+
+\begin{modelans}{Describe Perlin noise (A3 Ex.\ 4)}
+\begin{enumerate}[leftmargin=1.6em]
+\item Put a regular grid over the plane and store a random unit gradient vector at every grid corner.
+\item For a point $\mathbf{p}$, find the grid cell containing it and its four corners $\mathbf{c}_1..\mathbf{c}_4$ (floor of $x$ and $y$, plus one).
+\item For each corner, take the dot product of its gradient with the offset $\mathbf{p}-\mathbf{c}_i$.
+\item Interpolate the four values: first along $x$ (two pairs), then along $y$, using the fractional position in the cell as weight. Linear interpolation shows grid artefacts; the cubic fade $(a_1-a_0)(3-2w)w^2+a_0$ gives smooth results.
+\end{enumerate}
+\textbf{Why it looks natural:} it is continuous, random but not white-noise, and has a controlled feature size (the grid spacing).
+\end{modelans}
+
+\begin{modelans}{Describe depth of field (A3 bonus)}
+\begin{enumerate}[leftmargin=1.6em]
+\item Give the camera a lens (aperture) of non-zero size instead of a pinhole.
+\item For each pixel, shoot several rays instead of one: each starts at a random point of the aperture and goes through the same point on the focal plane (the pixel grid at distance $f$).
+\item Average the colours of all those rays.
+\end{enumerate}
+\textbf{Why it blurs:} objects on the focal plane are hit at the same point by all rays (sharp); objects farther away are hit at different points by different rays, so their colours mix (blurry). A bigger aperture means more blur.
+\end{modelans}
+
+\begin{modelans}{Describe refraction (A3 bonus 2)}
+At a hit on a transparent object, compute the refracted direction from Snell's law $\eta_1\sin\theta_1=\eta_2\sin\theta_2$. If $\frac{\eta_1}{\eta_2}\sin\theta_1>1$ there is no refracted ray (total internal reflection): use only the reflection. Otherwise shoot a new ray along the refracted direction (from just inside the surface), recurse with one fewer bounce, and add its colour weighted by the transparency.
+\end{modelans}
+
+\section*{3.3 · A4 · Triangle meshes and AABB trees}
+\begin{modelans}{Describe ray tracing a triangle mesh without acceleration (A4 Ex.\ 1)}
+\begin{enumerate}[leftmargin=1.6em]
+\item For each triangle $\mathbf{a},\mathbf{b},\mathbf{c}$, solve $\mathbf{e}+t\mathbf{d}=\mathbf{a}+u(\mathbf{b}-\mathbf{a})+v(\mathbf{c}-\mathbf{a})$ for $u,v,t$.
+\item It is a hit if $u\ge0$, $v\ge0$, $u+v\le1$ (inside the triangle) and $t\ge0$.
+\item Over all triangles, keep the hit with the smallest $t$, and return \textbf{true/false} for ``hit something'' plus that hit's point and normal (the README: return a boolean, not the index).
+\end{enumerate}
+\textbf{Cost:} every ray tests every triangle: $O(m)$ per ray. That is why it is slow and why the AABB tree exists.
+\end{modelans}
+
+\begin{modelans}{Describe the top-down AABB tree construction (A4 Ex.\ 2)}
+\textbf{Goal.} Build a binary tree of boxes over the triangles so a ray can skip most of them. \textbf{Input:} a set of triangles. \textbf{Output:} the root node.
+\begin{enumerate}[leftmargin=1.6em]
+\item If the set has one triangle, make a leaf: store the triangle and its bounding box. Return it.
+\item Otherwise compute each triangle's centroid, take the box around the centroids and find its longest axis.
+\item Sort the triangles by centroid coordinate along that axis; put the first half (rounded up) in $S_1$ and the rest in $S_2$.
+\item Recursively build the subtree $T_1$ for $S_1$ and $T_2$ for $S_2$.
+\item Make a node with children $T_1,T_2$; its box is the merge of their two boxes (smallest box containing both).
+\item Return that node.
+\end{enumerate}
+\textbf{Why the longest axis:} the two halves are spread apart, so their boxes overlap little and a ray usually enters only one.\\
+\textbf{Sketch:} five triangles in a row, the root box around all of them, two child boxes, and the tree drawn beside it.
+\end{modelans}
+
+\begin{modelans}{Describe the ray--box (slab) test (A4 task 1)}
+\begin{enumerate}[leftmargin=1.6em]
+\item For each axis, compute the two values of $t$ where the ray crosses the box's two planes on that axis; order them as entry and exit.
+\item The ray is inside the box only while it is inside all three slabs: take the latest entry ($t_{enter}$, the largest entry) and the earliest exit ($t_{exit}$, the smallest exit).
+\item Hit if $t_{enter}\le t_{exit}$ and $t_{exit}\ge0$; otherwise miss.
+\end{enumerate}
+No linear system is needed, only one subtraction and one division per plane.
+\end{modelans}
+
+\begin{modelans}{Describe intersecting a ray with the mesh using the tree (A4 task 3)}
+\begin{enumerate}[leftmargin=1.6em]
+\item Start at the root. If the ray misses the node's box, skip the node and everything below it.
+\item If it hits the box and the node is internal, visit both children.
+\item If it hits the box and the node is a leaf, run the exact ray--triangle test on its triangle.
+\item Keep the closest hit found over all visited leaves.
+\end{enumerate}
+\textbf{Why visit both children:} boxes can overlap, and the first box hit does not necessarily contain the nearest triangle.\\
+\textbf{Why it is fast:} most boxes are missed, so a ray tests roughly $O(\log m)$ boxes and only a handful of triangles; the README reports a 200--500$\times$ speed-up.
+\end{modelans}

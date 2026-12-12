@@ -1,0 +1,63 @@
+\chap{0 \textperiodcentered\ How to use this book}
+
+\sect{0.1 What the final looks like}
+\begin{scopebox}{What the prof said (Dec 7 guidance and office hours)}
+\begin{itemize}
+\item \textbf{6 questions, 6 concepts, 3 hours.} Four have sub-questions (a), (b), (c); two are single questions.
+\item \textbf{No code.} No C++, no pseudocode. But you must \textbf{describe algorithms in words}, in the style of the A4 README ``Top-Down Construction'': numbered steps, drawings allowed.
+\item \textbf{No calculator.} Only light hand computation, for example the smallest $t$ of a ray--sphere intersection, or multiplying $3\times3$ matrices.
+\item \textbf{Pay attention to the assignments}, especially \textbf{A1} (point in polygon) and \textbf{A5} (rasterization). A4 (AABB tree) and \texttt{shoot\_ray} (A2, A3) count as algorithms too.
+\item \textbf{Ray--sphere / ray--object intersection is ``very important''.}
+\item \textbf{Transformations:} know scale, rotate and translate matrices and how to \textbf{chain} them by multiplication. For viewing, know \textbf{what} the model, camera, projection and viewport transformations do, \textbf{not their formulas}.
+\item \textbf{Shading: no formula memorisation.} Conceptual questions (move the light, is the point brighter or darker?). Know the \textbf{shadow ray procedure}. Mirror reflection: describe the procedure, no derivation.
+\item \textbf{Not on the final:} depth of field, path tracing (05 Ray Tracing II), meshes (07 Meshes), anything labelled ``Extra''.
+\end{itemize}
+\end{scopebox}
+
+\sect{0.2 How each chapter is built}
+\begin{enumerate}
+\item \textbf{Formulas you need to know} (yellow box). Everything you need for the chapter, in one place. Some are marked ``for reference'' when the prof said you do not need to memorise them.
+\item \textbf{Where this comes from} (grey box). The slide deck and PDF page numbers (the page number your PDF viewer shows) and the assignment.
+\item \textbf{Learn.} One idea per section: the idea in plain words (blue), a picture, a small worked example (green), then a \textbf{quick check}. Do the quick check before reading on. Answers are at the end of the chapter.
+\item \textbf{Model exam answers} (blue frame). What a full-mark answer looks like. Copy this style.
+\item \textbf{Practice} with work boxes. Cover the solutions and write your answer in full sentences.
+\item \textbf{Solutions}, step by step.
+\end{enumerate}
+
+\sect{0.3 How to write an ``algorithm in words'' answer}
+The prof pointed to the A4 README. This is what it says, word for word, about building the AABB tree:
+
+\begin{prepbox}{A4 README, ``Top-Down Construction''}
+In this approach, the input triangles are split into groups of roughly equal size starting from the top node. This can be described as a recursive function that does the following:
+\begin{enumerate}
+\item Split the input set of triangles into two sets S1 and S2.
+\item Recursively build the subtree T1 corresponding to S1.
+\item Recursively build the subtree T2 corresponding to S2.
+\item Update the box of the current node by merging boxes of the root of T1 and T2.
+\item Return the new root node R.
+\end{enumerate}
+\end{prepbox}
+
+Notice what makes it a good answer, and do the same in every ``describe'' question:
+\begin{tipbox}{The 6-part recipe for a full-mark ``describe the algorithm'' answer}
+\begin{enumerate}
+\item \textbf{Input and output} in one line each. (``Input: a point $Q$ and a polygon $P$ given as a list of edges. Output: inside or outside.'')
+\item \textbf{Numbered steps}, one action per step, in the order they happen. Name every quantity you compute.
+\item \textbf{The rule for each decision} (``if the count is odd, $Q$ is inside'').
+\item \textbf{Loops and recursion said explicitly} (``repeat steps 3--4 for every edge''; ``stop when the set has one triangle'').
+\item \textbf{Why it works} in one or two sentences.
+\item \textbf{A small labelled sketch} and \textbf{one edge case} (what can go wrong and how you handle it).
+\end{enumerate}
+\end{tipbox}
+
+\sect{0.4 A 3-day plan}
+\begin{center}
+\begin{tabularx}{\linewidth}{|p{0.16\linewidth}|X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{When}} & \textcolor{exred}{\textbf{What to do}}\\\hline
+Day 1 & Chapters 1, 2, 3 (A1 and everything about rays). Do every quick check and every practice problem without looking.\\\hline
+Day 2 & Chapters 4, 5, 6 (\texttt{shoot\_ray}, AABB trees, transformations). Write the model answers from memory once.\\\hline
+Day 3 & Chapters 7, 8 (viewing and rasterization, A5). Then do the mock final in Chapter 9 in 3 hours, closed book, and mark it with the solutions.\\\hline
+Night before & Re-read only the yellow formula boxes and the model answers.\\\hline
+\end{tabularx}
+\end{center}

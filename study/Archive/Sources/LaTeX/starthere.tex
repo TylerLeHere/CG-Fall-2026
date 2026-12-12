@@ -1,0 +1,32 @@
+\documentclass[11pt]{article}
+\newcommand{\docshort}{Final: Start Here}
+\input{preamble}
+\usepackage{longtable,calc}
+\providecommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{0}
+\titleformat{\section}{\sffamily\LARGE\color{exred}}{}{0pt}{}[{\color{exred}\titlerule[0.8pt]}]
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titleformat{\subsection}{\sffamily\Large\color{exred}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+\fancyhead[L]{\small\color{muted}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\setlength{\LTpre}{6pt}\setlength{\LTpost}{6pt}
+\begin{document}
+\begin{titlepage}
+\color{ink}\sffamily
+\null\vspace{2.5cm}
+{\small\color{muted}CSC 305 \textperiodcentered\ Introduction to Computer Graphics \textperiodcentered\ UVic \textperiodcentered\ Fall 2026}\\[6mm]
+{\color{exred}\rule{6cm}{2pt}}\\[10mm]
+{\fontsize{38}{44}\selectfont\color{exred}CSC 305 Final:\\[2mm]Start Here}\\[10mm]
+{\Large\color{muted}One guide, in the order of the Final recap lecture (15 -- Final.pdf)}\\[14mm]
+\begin{minipage}{0.85\linewidth}\large
+This is the \textbf{only guide you need to open first}. It walks through the Final recap lecture topic by topic. For every topic it tells you what the idea is, explains it from scratch, says which exam question it feeds, and points to the exact deck and slides to study.
+\end{minipage}
+\vfill
+{\small\color{muted}Typeset with \LaTeX. Practise every question in the \emph{Final Exam Practice Book} (Part II), with full solutions in its Part III.}
+\end{titlepage}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+\input{sh_body}
+\end{document}

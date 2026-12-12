@@ -1,0 +1,114 @@
+\chap{2 · AABB trees (A4)}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{AABB of a triangle} $\mathbf{a},\mathbf{b},\mathbf{c}$: per axis, $\ \min=\min(a_k,b_k,c_k)$, $\ \max=\max(a_k,b_k,c_k)$.
+\item \textbf{Merge two boxes} (parent of two children): per axis, min of the mins and max of the maxes.
+\item \textbf{Centroid} (used only to \emph{choose the split}): $\ \mathbf{g}=\tfrac13(\mathbf{a}+\mathbf{b}+\mathbf{c})$.
+\item \textbf{Top-down build:} box all centroids, pick the axis where they spread the most, sort along it, split into two halves (odd count: the extra one goes left), recurse until one triangle per leaf. Each node's box = merge of its children's boxes.
+\item \textbf{Slab test} (ray $\mathbf{e}+t\mathbf{d}$ vs box $[\mathbf{lo},\mathbf{hi}]$), for each axis $k$ with $d_k\ne0$:
+\[t_a=\frac{lo_k-e_k}{d_k},\quad t_b=\frac{hi_k-e_k}{d_k},\qquad [t_{0}^{(k)},t_{1}^{(k)}]=[\min(t_a,t_b),\max(t_a,t_b)] .\]
+If $d_k=0$: miss right away when $e_k\notin[lo_k,hi_k]$, otherwise that axis gives no limit.
+\[t_{enter}=\max_k t_{0}^{(k)},\qquad t_{exit}=\min_k t_{1}^{(k)},\qquad\text{hit}\iff t_{enter}\le t_{exit}\ \text{and}\ t_{exit}\ge0 .\]
+\item \textbf{Traversal:} box missed $\Rightarrow$ skip the whole subtree. Box hit $\Rightarrow$ visit both children. Leaf $\Rightarrow$ run the exact ray--triangle test. Keep the \textbf{nearest} triangle hit over everything visited.
+\end{itemize}
+\end{formulabox}
+
+\section*{2.1 · A box is a cheap promise}
+\begin{ideabox}
+Testing a ray against a box costs a few divisions. Testing it against thousands of triangles costs thousands of exact tests. A box around a group of triangles makes a promise: \emph{if the ray misses the box, it misses every triangle inside}. A box hit promises nothing; it only says ``look inside''.
+\end{ideabox}
+The box must hold the \textbf{whole} triangle, so it is built from the three vertices, never from the centroid. A box built from centroids is a single point and misses rays that really hit the triangle: holes in the render, a classic A4 deduction.
+\begin{qcheck}
+Q2.1. Triangle $(0,0,0)$, $(4,1,0)$, $(1,3,2)$. Give its AABB and its centroid.
+\end{qcheck}
+
+\section*{2.2 · Building the tree, top down}
+\begin{ideabox}
+Recursively cut the list of triangles in half so that each half is spatially compact. Cutting along the axis where the centroids spread the most gives two halves that are far apart, so their boxes overlap little and a ray usually only needs one of them.
+\end{ideabox}
+\begin{center}
+\begin{tikzpicture}[scale=0.56,>=Stealth]
+\draw[step=1,black!8] (-0.5,-0.5) grid (14.5,4.5);
+\draw[->,black!40] (-0.5,0)--(14.8,0) node[right,font=\tiny]{$x$}; \draw[->,black!40] (0,-0.5)--(0,4.8) node[above,font=\tiny]{$y$};
+\draw[exred,very thick] (-0.15,-0.15) rectangle (14.15,4.15); \node[exred,font=\scriptsize,anchor=south east] at (14.15,4.15) {root};
+\draw[examber,thick,dashed] (-0.08,-0.08) rectangle (8.08,3.08); \node[examber,font=\scriptsize] at (6.6,3.35) {$N_{123}$};
+\draw[exgreen,thick,dashed] (8.92,-0.08) rectangle (14.08,4.08); \node[exgreen,font=\scriptsize] at (12.2,3.6) {$N_{45}$};
+\draw[exblue,thick,dotted] (0,0) rectangle (5,3); \node[exblue,font=\scriptsize] at (4.3,2.65) {$N_{12}$};
+\foreach \a/\b/\c/\d/\n in {0/0/2/2/T1,3/1/5/3/T2,6/0/8/2/T3,9/2/11/4/T4,12/0/14/2/T5}{
+  \fill[black!12] (\a,\b) -- (\c,\b) -- (\a,\d) -- cycle; \draw[black!60] (\a,\b) rectangle (\c,\d);
+  \node[font=\scriptsize\bfseries] at ({(\a+\c)/2},{(\b+\d)/2}) {\n};}
+\end{tikzpicture}
+\hspace{4mm}
+\begin{tikzpicture}[level distance=11mm,sibling distance=24mm,every node/.style={draw,rounded corners,font=\scriptsize,inner sep=2pt},
+  level 2/.style={sibling distance=15mm},level 3/.style={sibling distance=10mm}]
+\node[exred] {root}
+  child {node[examber] {$N_{123}$} child {node[exblue] {$N_{12}$} child {node {T1}} child {node {T2}}} child {node {T3}}}
+  child {node[exgreen] {$N_{45}$} child {node {T4}} child {node {T5}}};
+\end{tikzpicture}
+\end{center}
+Five triangles with boxes $x\in[0,2],[3,5],[6,8],[9,11],[12,14]$. Centroids spread 12 in $x$ but only about 2 in $y$, so split on $x$. Five is odd, so the left gets three: $\{T1,T2,T3\}$ and $\{T4,T5\}$. Repeat inside each half. Then fill boxes in \textbf{bottom up}: each parent is the merge of its two children. (Practice 2.2 builds exactly this tree with numbers.)
+\begin{qcheck}
+Q2.2. Centroids $(1,5)$, $(2,1)$, $(3,9)$, $(2,4)$. Which axis do you split on, and what are the two halves?
+\end{qcheck}
+
+\section*{2.3 · The slab test, one axis at a time}
+\begin{ideabox}
+A box is the overlap of three slabs: $lo_x\le x\le hi_x$, and the same for $y$ and $z$. On each axis the ray is inside the slab during one time interval. The ray is inside the box only when it is inside \textbf{all three at the same time}, so intersect the intervals: latest entry, earliest exit.
+\end{ideabox}
+\begin{center}
+\begin{tikzpicture}[scale=0.8,>=Stealth]
+\fill[bluebg] (1,-0.3) rectangle (3,2.8); \fill[amberbg,opacity=0.8] (-0.5,1) rectangle (5,2);
+\draw[exblue] (1,-0.3)--(1,2.8) (3,-0.3)--(3,2.8); \node[exblue,font=\scriptsize] at (2,-0.6) {$x$ slab};
+\draw[examber] (-0.5,1)--(5,1) (-0.5,2)--(5,2); \node[examber,font=\scriptsize,anchor=west] at (5,1.5) {$y$ slab};
+\draw[thick] (1,1) rectangle (3,2);
+\draw[->,thick] (0,0)--(4.4,2.2); \fill (0,0) circle (2pt) node[below left,font=\scriptsize]{$\mathbf{e}$};
+\fill[exblue] (1,0.5) circle (2pt); \fill[exblue] (3,1.5) circle (2pt);
+\fill[examber] (2,1) circle (2pt); \fill[examber] (4,2) circle (2pt);
+\node[font=\scriptsize,align=left,anchor=west] at (5.8,0.4) {$x$: $[1,3]$ \quad $y$: $[2,4]$\\ enter $=\max(1,2)=2$\\ exit $=\min(3,4)=3$\\ $2\le3$: \textbf{hit}};
+\end{tikzpicture}
+\end{center}
+Here $\mathbf{e}=(0,0)$, $\mathbf{d}=(1,0.5)$, box $[1,3]\times[1,2]$. $x$: $t=1$ and $3$. $y$: $t=\frac{1}{0.5}=2$ and $\frac{2}{0.5}=4$. Enter 2, exit 3: hit, entering at $(2,1)$.
+\begin{warnbox}{The three slab-test traps}
+\textbf{Negative $d_k$}: $t_a$ comes out bigger than $t_b$; always sort the pair. \textbf{Zero $d_k$}: do not divide; check if $e_k$ is between $lo_k$ and $hi_k$. \textbf{Box behind}: both $t_{enter}\le t_{exit}$ but $t_{exit}<0$ means the box is behind the origin: miss.
+\end{warnbox}
+\begin{qcheck}
+Q2.3. Same box $[1,3]\times[1,2]$, $\mathbf{e}=(0,0)$, $\mathbf{d}=(1,1)$. Hit or miss?
+\end{qcheck}
+
+\section*{2.4 · Walking a ray through the tree}
+\begin{ideabox}
+Start at the root. Box missed: skip that whole subtree (this is where the speed comes from). Box hit: go into both children. At a leaf, run the exact ray--triangle test, and if it hits closer than the best so far, keep it. You are done when no branch is left.
+\end{ideabox}
+Two rules students break:
+\begin{enumerate}
+\item \textbf{Do not stop at the first hit.} Sibling boxes can overlap, and a hit in the first leaf you visit may be farther than a hit in another leaf. Always keep the minimum $t$.
+\item \textbf{A box hit is not a triangle hit.} A ray can cross the empty corner of a triangle's box. Only the exact test at the leaf decides.
+\end{enumerate}
+Optional speed-up (not required in A4): if a box's $t_{enter}$ is already larger than the best hit found, skip it; nothing inside can be closer.
+\begin{qcheck}
+Q2.4. A ray hits leaf box T2 and T2's exact triangle test fails. Is the ray finished?
+\end{qcheck}
+
+\section*{2.5 · Why bother: tree vs brute force}
+\begin{center}\small
+\begin{tabular}{@{}p{3.6cm}p{5.2cm}p{5.2cm}@{}}\toprule
+& Brute force & AABB tree \\\midrule
+Work per ray & test all $n$ triangles & about $\log_2 n$ box tests per path + a few triangles\\
+Setup & none & build once: sort and split, about $n\log n$\\
+Correct answer? & yes & yes, the same nearest hit\\
+When worse & never wrong, just slow & long thin overlapping triangles: many boxes hit\\\bottomrule
+\end{tabular}
+\end{center}
+For a 100{,}000-triangle mesh, $\log_2 n\approx17$: a ray does a few dozen box tests instead of 100{,}000 triangle tests. The tree changes \textbf{how much work} the search does, never \textbf{which} triangle wins.
+
+\begin{exambox}
+Build: ``For each triangle compute its AABB and centroid. Recursively split the list along the longest axis of the centroid spread (sort, cut in half), one triangle per leaf; each internal box is the union of its children.'' Traverse: ``If the ray misses a node's box, skip its subtree; otherwise visit both children; at a leaf run the exact triangle test; return the closest hit over all leaves visited.''
+\end{exambox}
+
+\begin{tipbox}{Quick check answers}
+Q2.1: AABB $[0,4]\times[0,3]\times[0,2]$; centroid $(\tfrac53,\tfrac43,\tfrac23)$.\quad
+Q2.2: $x$ spread $3-1=2$, $y$ spread $9-1=8$: split on $y$. Sorted by $y$: $(2,1),(2,4)\,|\,(1,5),(3,9)$.\quad
+Q2.3: $x$: $[1,3]$, $y$: $[1,2]$; enter $1$, exit $2$: \textbf{hit} at $(1,1)$, the corner.\quad
+Q2.4: No. Other boxes that the ray hits must still be visited; only an exact triangle hit counts.
+\end{tipbox}

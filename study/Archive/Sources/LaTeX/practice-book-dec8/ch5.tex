@@ -1,0 +1,180 @@
+\chap{5 \textperiodcentered\ AABB trees: slab test, top-down build, traversal (A4)}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{AABB} (axis-aligned bounding box; 07 p.\,128): three intervals $[x_{\min},x_{\max}]\times[y_{\min},y_{\max}]\times[z_{\min},z_{\max}]$.
+\item \textbf{Box of a triangle} $\mathbf{a},\mathbf{b},\mathbf{c}$: the min and max of the three vertices, coordinate by coordinate.
+\item \textbf{Union (merge) of two boxes:} min of the mins, max of the maxes, per coordinate.
+\item \textbf{Centroid} of a triangle: $\ \dfrac{\mathbf{a}+\mathbf{b}+\mathbf{c}}{3}$.
+\item \textbf{Slab test} (07 p.\,136--137): for each axis, the ray $\mathbf{o}+t\mathbf{d}$ is between the two planes for
+\[t\in\Big[\tfrac{x_{\min}-o_x}{d_x},\ \tfrac{x_{\max}-o_x}{d_x}\Big]\quad(\text{swap the ends if } d_x<0).\]
+\[t_{enter}=\max(t_x^{in},t_y^{in},t_z^{in}),\qquad t_{exit}=\min(t_x^{out},t_y^{out},t_z^{out}).\]
+\textbf{Hit} $\iff t_{enter}\le t_{exit}$ and $t_{exit}\ge0$.
+\item \textbf{Split rule} (A4 README ``Sorting Criteria''): sort the triangles by their centroid's coordinate along the \textbf{longest axis of the box spanned by the centroids}; $S_1$ = left half (rounded up), $S_2$ = right half (rounded down).
+\end{itemize}
+\end{formulabox}
+\begin{srcbox}
+Slides: \textbf{07 Spatial Data Structures} p.\,24--30 (two main ideas: index space vs sort primitives), p.\,103--111 (bounding volume hierarchies; ``a BV of a node bounds all objects in the subtree''; top-down visit may follow several children), p.\,115--117 (proxies give cheap ``early rejects''), p.\,128 (AABB), p.\,129--137 (ray--AABB, slab test); \textbf{05 Ray Tracing} p.\,47 (``use a spatial data structure to prune the number of collisions'').\\
+Assignment: \textbf{A4} Ex.\,2 (AABB tree, tasks 1--3), README ``Top-Down Construction'' and ``Sorting Criteria''.
+\end{srcbox}
+
+\sect{5.1 Why we need it}
+\begin{ideabox}
+A mesh like the bunny has tens of thousands of triangles. Without help, \textbf{every} ray tests \textbf{every} triangle: (pixels) $\times$ (triangles) tests, which is why A4 Ex.\,1 is ``very slow''. But a ray only passes near a handful of triangles. If we wrap groups of triangles in boxes, a ray that misses a box can \textbf{skip every triangle inside it} with one cheap test (an ``early reject'', 07 p.\,115). Nest boxes inside boxes and a ray only walks down the branches it actually touches. The README promises a 200--500$\times$ speedup.
+\end{ideabox}
+
+\sect{5.2 What the tree looks like}
+\begin{ideabox}
+The A4 tree is \textbf{binary}. Each \textbf{leaf} holds \textbf{one triangle} and the box of that triangle. Each \textbf{internal node} has two children and stores the box that is the \textbf{union of its two children's boxes}. So a node's box contains every triangle below it (07 p.\,111).
+\end{ideabox}
+
+\sect{5.3 The ray--box (slab) test, from scratch (A4 task 1)}
+\begin{ideabox}
+A box is the overlap of three ``slabs'': the region between the two $x$-planes, between the two $y$-planes, and between the two $z$-planes. For each slab, find the interval of $t$ where the ray is inside it (one division per plane, no linear system: the README says this ``should be very simple''). The ray is inside the box when it is inside \textbf{all three slabs at once}, so intersect the intervals: it \textbf{enters} at the latest entry and \textbf{exits} at the earliest exit. If it enters before it exits, it hits the box.
+\end{ideabox}
+\begin{center}
+\begin{tikzpicture}[scale=1.1,>=Stealth]
+\fill[exblue!6] (1,-0.6) rectangle (3,3.2); \fill[exred!6] (-0.6,1) rectangle (4.2,2);
+\fill[exgreen!20] (1,1) rectangle (3,2); \draw[thick,exgreen!60!black] (1,1) rectangle (3,2);
+\draw[exblue,dashed] (1,-0.6)--(1,3.2) node[above,font=\scriptsize]{$x=1$}; \draw[exblue,dashed] (3,-0.6)--(3,3.2) node[above,font=\scriptsize]{$x=3$};
+\draw[exred,dashed] (-0.6,1)--(4.2,1) node[right,font=\scriptsize]{$y=1$}; \draw[exred,dashed] (-0.6,2)--(4.2,2) node[right,font=\scriptsize]{$y=2$};
+\fill (0,0) circle(2pt) node[below left]{$\mathbf{o}$};
+\draw[->,thick] (0,0)--(3.1,3.1) node[right=4pt,font=\small]{direction $\mathbf{d}=(1,1)$};
+\fill[exblue] (1,1) circle(1.8pt); \fill[exred] (2,2) circle(1.8pt);
+\node[font=\scriptsize,align=left,right] at (5.4,0.6) {$x$-slab: $t\in[1,3]$\\$y$-slab: $t\in[1,2]$\\enter $=\max(1,1)=1$\\exit $=\min(3,2)=2$\\$1\le2$: \textbf{hit}};
+\end{tikzpicture}
+\end{center}
+\begin{workedbox}{slab test, hit and miss (2D box $[1,3]\times[1,2]$, $\mathbf{o}=(0,0)$)}
+\textbf{Ray $\mathbf{d}=(1,1)$.} $x$: $t=\frac{1-0}{1}=1$ to $\frac{3-0}{1}=3$. $\ y$: $t=\frac{1-0}{1}=1$ to $\frac{2-0}{1}=2$. Enter $=\max(1,1)=1$, exit $=\min(3,2)=2$. $1\le2$ and $2\ge0$: \textbf{hit}, entering at $t=1$ (point $(1,1)$).\\[1mm]
+\textbf{Ray $\mathbf{d}=(1,3)$.} $x$: $[1,3]$. $\ y$: $\frac{1}{3}$ to $\frac{2}{3}$. Enter $=\max(1,\tfrac13)=1$, exit $=\min(3,\tfrac23)=\tfrac23$. $1>\tfrac23$: \textbf{miss}. In words: the ray has already left the $y$-slab (at $t=\frac23$) before it reaches the $x$-slab (at $t=1$); it is never in both.
+\end{workedbox}
+\begin{warnbox}{Special cases}
+\begin{itemize}
+\item \textbf{$d_x<0$:} the ray reaches $x_{\max}$ first, so the two values come out reversed. Always take the smaller one as entry.
+\item \textbf{$d_x=0$:} the ray is parallel to the $x$-planes. If $o_x$ is between $x_{\min}$ and $x_{\max}$, the $x$-slab gives $(-\infty,\infty)$ (no constraint); otherwise it is a miss.
+\item \textbf{$t_{exit}<0$:} the box is behind the ray: miss. If $t_{enter}<0\le t_{exit}$, the ray starts inside the box: hit.
+\end{itemize}
+\end{warnbox}
+\begin{qcheck}
+Box $[2,4]\times[0,2]$, $\mathbf{o}=(0,1)$. (a) $\mathbf{d}=(1,0)$. (b) $\mathbf{d}=(1,1)$. Hit or miss? Give $t_{enter}$ and $t_{exit}$.
+\end{qcheck}
+
+\sect{5.4 Building the tree top-down (A4 task 2), step by step}
+\begin{ideabox}
+Start with all triangles at the root. \textbf{Split them into two halves} by position: compute the centroids, find the axis along which the centroids are most spread out (the longest side of their bounding box), sort along that axis, and cut the sorted list in the middle. Build each half the same way (recursion) until a group has one triangle (a leaf). On the way back up, each node's box is the union of its two children's boxes.
+\end{ideabox}
+\begin{workedbox}{build the tree for six triangles}
+To keep the numbers simple, each triangle $T_i$ is described by its centroid $\mathbf{c}_i$, and its bounding box is the square of half-size 1 around the centroid.
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline\rowcolor{headbg} & $T_1$ & $T_2$ & $T_3$ & $T_4$ & $T_5$ & $T_6$\\\hline
+centroid & $(1,1)$ & $(2,4)$ & $(5,2)$ & $(6,5)$ & $(8,1)$ & $(9,4)$\\\hline
+box & $[0,2]\!\times\![0,2]$ & $[1,3]\!\times\![3,5]$ & $[4,6]\!\times\![1,3]$ & $[5,7]\!\times\![4,6]$ & $[7,9]\!\times\![0,2]$ & $[8,10]\!\times\![3,5]$\\\hline
+\end{tabular}
+\end{center}
+\step{1}{Root, set $\{T_1,\dots,T_6\}$.} Box of the centroids: $x\in[1,9]$ (length 8), $y\in[1,5]$ (length 4). Longest axis: $x$. Sorted by $x$: $T_1,T_2,T_3,T_4,T_5,T_6$. Six triangles, left half (rounded up) $=3$: $S_1=\{T_1,T_2,T_3\}$, $S_2=\{T_4,T_5,T_6\}$.
+\step{2}{Recurse on $S_1=\{T_1,T_2,T_3\}$.} Centroids $(1,1),(2,4),(5,2)$: $x$-length $4$, $y$-length $3$. Axis $x$. Sorted: $T_1,T_2,T_3$. Three triangles, left half rounded up $=2$: $\{T_1,T_2\}$ and $\{T_3\}$.
+\step{3}{Recurse on $\{T_1,T_2\}$.} Centroids $(1,1),(2,4)$: $x$-length 1, $y$-length 3. Axis $y$. Sorted: $T_1,T_2$. Split $\{T_1\}$, $\{T_2\}$: both leaves. This node's box $=[0,2]\times[0,2]\ \cup\ [1,3]\times[3,5]=[0,3]\times[0,5]$.
+\step{4}{Back in $S_1$.} $\{T_3\}$ is a leaf. Box of $S_1$ $=[0,3]\times[0,5]\ \cup\ [4,6]\times[1,3]=[0,6]\times[0,5]$.
+\step{5}{Recurse on $S_2=\{T_4,T_5,T_6\}$.} Centroids $(6,5),(8,1),(9,4)$: $x$-length 3, $y$-length 4. Axis $y$. Sorted by $y$: $T_5\,(1),\ T_6\,(4),\ T_4\,(5)$. Split $\{T_5,T_6\}$ and $\{T_4\}$.
+\step{6}{Recurse on $\{T_5,T_6\}$.} $x$-length 1, $y$-length 3: axis $y$, leaves $T_5$, $T_6$. Box $=[7,9]\times[0,2]\cup[8,10]\times[3,5]=[7,10]\times[0,5]$.
+\step{7}{Back in $S_2$.} Box $=[7,10]\times[0,5]\cup[5,7]\times[4,6]=[5,10]\times[0,6]$.
+\step{8}{Root box.} $[0,6]\times[0,5]\cup[5,10]\times[0,6]=[0,10]\times[0,6]$. Return the root.
+\end{workedbox}
+\begin{center}
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[level distance=13mm,
+  level 1/.style={sibling distance=72mm},level 2/.style={sibling distance=34mm},level 3/.style={sibling distance=15mm},
+  every node/.style={draw,rounded corners,font=\scriptsize,align=center,fill=greybg}]
+\node {root\\$[0,10]\!\times\![0,6]$}
+  child {node {$\{T_1,T_2,T_3\}$\\$[0,6]\!\times\![0,5]$}
+     child {node {$\{T_1,T_2\}$\\$[0,3]\!\times\![0,5]$} child {node[fill=bluebg] {$T_1$}} child {node[fill=bluebg] {$T_2$}}}
+     child {node[fill=bluebg] {$T_3$}}}
+  child {node {$\{T_4,T_5,T_6\}$\\$[5,10]\!\times\![0,6]$}
+     child {node {$\{T_5,T_6\}$\\$[7,10]\!\times\![0,5]$} child {node[fill=bluebg] {$T_5$}} child {node[fill=bluebg] {$T_6$}}}
+     child {node[fill=bluebg] {$T_4$}}};
+\end{tikzpicture}}\\
+{\small\color{muted}The finished tree. Leaves (blue) hold one triangle each. Note that sibling boxes may overlap ($[0,6]$ and $[5,10]$ share $x\in[5,6]$); that is allowed in a BVH.}
+\end{center}
+\begin{whybox}
+\textbf{Why split at the median of the longest axis?} Splitting at the middle of the sorted list gives two halves of equal size, so the tree has depth about $\log_2 n$. Choosing the axis where the centroids are most spread out makes the two halves far apart in space, so their boxes overlap little and a ray usually has to enter only one of them.\\
+\textbf{Why split by centroids but box the whole triangle?} The centroid is one point per triangle, easy to sort. But a triangle sticks out of its centroid, so the box must cover all three vertices, or rays would miss triangles that poke out.
+\end{whybox}
+\begin{modelans}{top-down construction of the AABB tree (A4)}
+\textbf{Input:} a set $S$ of triangles.\quad\textbf{Output:} the root node of a binary tree in which every node stores a box containing all triangles below it.
+\begin{enumerate}
+\item \textbf{Base case.} If $S$ contains one triangle, create a leaf that stores that triangle and its bounding box (min and max of its three vertices per coordinate), and return it.
+\item \textbf{Choose the axis.} Compute the centroid $(\mathbf{a}+\mathbf{b}+\mathbf{c})/3$ of every triangle in $S$ and the bounding box of these centroids. The split axis is the longest side of that box.
+\item \textbf{Split.} Sort the triangles by their centroid coordinate along that axis. $S_1$ = the first half (rounded up), $S_2$ = the rest.
+\item \textbf{Recurse.} Build the subtree $T_1$ from $S_1$ and the subtree $T_2$ from $S_2$ with this same procedure.
+\item \textbf{Box.} Create a node $R$ with children $T_1$ and $T_2$; its box is the merge of their boxes (min of mins, max of maxes).
+\item \textbf{Return} $R$.
+\end{enumerate}
+\textbf{Sketch:} a few triangles with their centroids, the cut line, and the resulting tree with boxes.\\
+\textbf{Cost:} sorting at every level gives about $O(n\log^2 n)$ build time, done once; afterwards every ray is fast.
+\end{modelans}
+\begin{qcheck}
+Five triangles with centroids $(0,0)$, $(1,6)$, $(2,1)$, $(3,5)$, $(4,2)$. Which axis does the root split on, and what are $S_1$ and $S_2$?
+\end{qcheck}
+
+\sect{5.5 Using the tree for a ray (A4 task 3)}
+\begin{ideabox}
+Start at the root. If the ray misses a node's box, \textbf{skip the whole subtree}. If it hits, go into \textbf{both} children (boxes can overlap, so the closest triangle could be in either; 07 p.\,111: ``not a single root-to-leaf path''). At a leaf, run the real ray--triangle test and keep the closest hit so far.
+\end{ideabox}
+\begin{workedbox}{traverse the tree above with the ray $\mathbf{o}=(-1,1.5)$, $\mathbf{d}=(1,0)$ (horizontal line $y=1.5$)}
+A horizontal ray hits a box exactly when $1.5$ is inside the box's $y$-interval (and the box is to the right of $\mathbf{o}$).
+\begin{center}
+\begin{tabular}{|l|c|l|}
+\hline\rowcolor{headbg} Node & $y$-interval & Result\\\hline
+root & $[0,6]$ & hit $\to$ visit both children\\
+$\{T_1,T_2,T_3\}$ & $[0,5]$ & hit $\to$ visit both\\
+\quad$\{T_1,T_2\}$ & $[0,5]$ & hit $\to$ visit both\\
+\qquad $T_1$ & $[0,2]$ & hit $\to$ \textbf{test triangle $T_1$}\\
+\qquad $T_2$ & $[3,5]$ & \textbf{miss: skip}\\
+\quad $T_3$ & $[1,3]$ & hit $\to$ \textbf{test triangle $T_3$}\\
+$\{T_4,T_5,T_6\}$ & $[0,6]$ & hit $\to$ visit both\\
+\quad$\{T_5,T_6\}$ & $[0,5]$ & hit $\to$ visit both\\
+\qquad $T_5$ & $[0,2]$ & hit $\to$ \textbf{test triangle $T_5$}\\
+\qquad $T_6$ & $[3,5]$ & \textbf{miss: skip}\\
+\quad $T_4$ & $[4,6]$ & \textbf{miss: skip}\\\hline
+\end{tabular}
+\end{center}
+Only 3 of the 6 real triangle tests are done. With 100{,}000 triangles the tree has depth about 17, and a typical ray tests only a few dozen boxes and a few triangles.
+\end{workedbox}
+\begin{modelans}{ray--mesh intersection with the AABB tree}
+\textbf{Input:} a ray; the root of the tree.\quad\textbf{Output:} the closest hit (smallest $t\ge0$), or no hit.
+\begin{enumerate}
+\item Set $t_{best}=+\infty$ and start a search at the root (with a stack, or recursively).
+\item \textbf{Visit a node:} run the slab test between the ray and the node's box. If it misses (or it enters the box farther than $t_{best}$), \textbf{skip this node and everything below it}.
+\item \textbf{Leaf:} if the node is a leaf, intersect the ray with its triangle (solve for $u,v,t$, Chapter 3). If it is a hit with $0\le t<t_{best}$, store it as the new best.
+\item \textbf{Internal node:} visit both children (repeat steps 2--4 for each).
+\item When no nodes are left, return the best hit (or ``no hit'' if $t_{best}=\infty$).
+\end{enumerate}
+\textbf{Why it is correct:} a node's box contains every triangle below it, so if the ray misses the box it misses all of them; we only skip triangles that cannot be hit. \textbf{Why it is fast:} most boxes are missed near the top, so a ray tests about $O(\log n)$ boxes instead of $n$ triangles.\\
+\textbf{Shadow rays} can stop at the first hit closer than the light, since they only need yes/no.
+\end{modelans}
+
+\clearpage
+\sect{Practice \textperiodcentered\ Chapter 5}
+\prob{P5.1}Triangle $\mathbf{a}=(1,4,0)$, $\mathbf{b}=(3,-1,2)$, $\mathbf{c}=(0,2,5)$. Give its AABB and its centroid. Then merge its box with the box $[2,6]\times[0,3]\times[-1,1]$.
+\workspace{4cm}
+\prob{P5.2}Slab test in 2D, box $[2,6]\times[1,3]$. (a) $\mathbf{o}=(0,0)$, $\mathbf{d}=(2,1)$. (b) $\mathbf{o}=(0,0)$, $\mathbf{d}=(1,2)$. (c) $\mathbf{o}=(8,2)$, $\mathbf{d}=(-1,0)$. Show the intervals, $t_{enter}$, $t_{exit}$, and the verdict.
+\workspace{6cm}
+\prob{P5.3}Build the A4 tree (show every split and every box) for eight triangles whose centroids are $(0,0),(1,7),(2,2),(3,5),(5,1),(6,6),(7,3),(8,8)$. Each triangle's box is the centroid $\pm1$ in each coordinate.
+\workspace{9cm}
+\prob{P5.4 (exam style)}(a) Describe the top-down construction of an AABB tree as in A4. (b) Describe how a ray is intersected with a mesh using the tree. (c) Why can the traversal not simply follow one path from the root to a leaf?
+\workspace{9cm}
+
+\clearpage
+\sect{Solutions \textperiodcentered\ Chapter 5}
+\textbf{Quick checks.}
+\begin{itemize}
+\item \textbf{5.3:} (a) $x$: $[\frac{2}{1},\frac41]=[2,4]$. $y$: $d_y=0$ and $o_y=1\in[0,2]$, so no constraint. Enter 2, exit 4: \textbf{hit}. (b) $x$: $[2,4]$. $y$: $[\frac{0-1}{1},\frac{2-1}{1}]=[-1,1]$. Enter $\max(2,-1)=2$, exit $\min(4,1)=1$. $2>1$: \textbf{miss} (it leaves the top of the $y$-slab at $t=1$ before reaching $x=2$).
+\item \textbf{5.4:} Centroid box $x\in[0,4]$ (length 4), $y\in[0,6]$ (length 6): split on $y$. Sorted by $y$: $(0,0)$, $(2,1)$, $(4,2)$, $(3,5)$, $(1,6)$. Five, left half rounded up $=3$: $S_1=\{(0,0),\allowbreak(2,1),\allowbreak(4,2)\}$, $S_2=\{(3,5),\allowbreak(1,6)\}$.
+\end{itemize}
+\sol{P5.1}Box: $x\in[0,3]$, $y\in[-1,4]$, $z\in[0,5]$. Centroid $=\frac{(4,5,7)}{3}=(\tfrac43,\tfrac53,\tfrac73)$. Merge: $x\in[\min(0,2),\max(3,6)]=[0,6]$, $y\in[-1,4]$, $z\in[-1,5]$.
+\sol{P5.2}(a) $x$: $[1,3]$; $y$: $[1,3]$. Enter 1, exit 3: \textbf{hit} at $t=1$, point $(2,1)$. (b) $x$: $[2,6]$; $y$: $[0.5,1.5]$. Enter 2, exit 1.5: \textbf{miss}. (c) $x$: $\frac{2-8}{-1}=6$ and $\frac{6-8}{-1}=2$, reversed, so $[2,6]$; $y$: $d_y=0$, $o_y=2\in[1,3]$: no constraint. Enter 2, exit 6: \textbf{hit} at $(6,2)$.
+\sol{P5.3}Root: centroid box $x\in[0,8]$, $y\in[0,8]$, equal; pick $x$ (either is acceptable if you say the tie rule). Sorted by $x$: $(0,0),(1,7),(2,2),(3,5)\ |\ (5,1),(6,6),(7,3),(8,8)$.\\
+Left $\{(0,0),(1,7),(2,2),(3,5)\}$: $x$-length 3, $y$-length 7: axis $y$. Sorted: $(0,0),(2,2)\ |\ (3,5),(1,7)$. Pairs: $\{(0,0),(2,2)\}$: lengths 2 and 2, take $x$: leaves. Box $[-1,1]\!\times\![-1,1]\cup[1,3]\!\times\![1,3]=[-1,3]\times[-1,3]$. $\{(3,5),(1,7)\}$: box $[0,4]\times[4,8]$. Left node box $=[-1,4]\times[-1,8]$.\\
+Right $\{(5,1),(6,6),(7,3),(8,8)\}$: $x$-length 3, $y$-length 7: axis $y$. Sorted: $(5,1),(7,3)\ |\ (6,6),(8,8)$. Boxes: $[4,8]\times[0,4]$ and $[5,9]\times[5,9]$. Right node box $=[4,9]\times[0,9]$.\\
+Root box $=[-1,9]\times[-1,9]$. Depth 3, 8 leaves.
+\sol{P5.4}(a) Model answer in 5.4. (b) Model answer in 5.5. (c) Sibling boxes can overlap, and a ray can pass through both; the closest triangle could be in either, so every child whose box is hit must be visited (07 p.\,111).

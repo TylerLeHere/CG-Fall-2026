@@ -1,0 +1,53 @@
+\chap{How to use this book}
+
+\begin{keybox}{New (Dec 7) · the instructor's own guidance}
+\begin{itemize}
+\item The 15 -- Final recap deck is a \textbf{superset} of the exam concepts.
+\item \textbf{Assignments, especially A1 and A5.} No code, but be ready to \textbf{describe an algorithm in words}, like the A4 README's ``Top-Down Construction'', with illustrations if you like. See \emph{Exam Focus from the Prof's Guidance.pdf}.
+\item \textbf{Transformations:} 08 scale/rotate/translate and chaining by matrix multiplication, and the 09 spaces and transformations are \textbf{in}. The exact formulas of the model, camera, projection and viewport matrices are \textbf{out}: know what each does. The Q6 solutions in Part III were rewritten to match.
+\end{itemize}
+\end{keybox}
+
+\begin{ideabox}[title={What the final probably looks like}]
+A student who took this course's final with the same slides and assignments remembers it as \textbf{conceptual, with no code, and shorter than expected}. They were asked to:
+\begin{itemize}
+\item name all the stages of the \textbf{rasterization pipeline};
+\item explain \textbf{how ray tracing works}, including \textbf{drawing} perspective rays next to fixed parallel (orthographic) rays;
+\item \textbf{compare} ray tracing and rasterization, and say \textbf{when you would use each};
+\item answer questions on \textbf{shadow rays} and \textbf{depth of field};
+\item explain \textbf{ambient, diffuse and specular} lighting, and \textbf{when one of them is at its maximum}.
+\end{itemize}
+Their advice: the assignments cover every exam concept, so know \textbf{when and why} each step of each assignment happens.
+\end{ideabox}
+
+\section*{The plan}
+\begin{enumerate}
+\item \textbf{Part I, one concept at a time.} Read the \emph{Main idea}, then the yellow \emph{Formulas you need to know} box. Cover the page and say the formulas out loud. Then do the practice under it in the grid box, closed-book.
+\item \textbf{Part II} has the answers to Part I, written as full exam answers with every step. Mark what you missed.
+\item \textbf{Part III} re-solves every question of the \emph{Final Exam Practice Book} (Q1 to Q8, the Concept round C, and the backup topics) in much more detail. Each chapter opens with a yellow formula box. Do the question in the Practice Book first, then check here.
+\end{enumerate}
+
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.33\linewidth}|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{If you only have\ldots}} & \textcolor{exred}{\textbf{Do this}} \\ \hline
+1 hour & Part I concepts 1 to 7 (read + say the formulas), then Part III chapter C. \\ \hline
+3 hours & Part I with all practice, Part II answers, then Part III chapters C and Q5. \\ \hline
+A full day & Everything, in order. Then redo the questions you got wrong. \\ \hline
+\end{tabularx}
+
+\section*{Notation used everywhere}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.22\linewidth}|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Symbol}} & \textcolor{exred}{\textbf{Meaning}} \\ \hline
+$\mathbf{e}$, $\mathbf{d}$, $t$ & ray origin (eye), ray direction, distance parameter: $\mathbf{p}(t)=\mathbf{e}+t\,\mathbf{d}$ \\ \hline
+$\mathbf{u},\mathbf{v},\mathbf{w}$ & camera axes: right, up, and \textbf{backwards} (the camera looks along $-\mathbf{w}$) \\ \hline
+$n_x, n_y$, $(i,j)$ & image width and height in pixels; pixel column $i$, row $j$ (row 0 at the bottom) \\ \hline
+$\mathbf{n},\mathbf{l},\mathbf{v},\mathbf{h},\mathbf{r}$ & at a surface point: unit normal, unit vector to the light, unit vector to the viewer, half vector, mirror direction \\ \hline
+$k_a,k_d,k_s,p$ & ambient, diffuse, specular coefficients and the shininess exponent \\ \hline
+$\varepsilon$ & a tiny number such as $10^{-4}$, used to avoid a surface hitting itself \\ \hline
+bold letters & vectors and points; plain italic letters are numbers \\ \hline
+\end{tabularx}
+
+\begin{tipbox}{Two dot-product facts you use all the time}
+For unit vectors, $\mathbf{a}\cdot\mathbf{b}=\cos\theta$, where $\theta$ is the angle between them. So $\mathbf{a}\cdot\mathbf{b}=1$ means ``pointing the same way'', $0$ means ``perpendicular'' and $-1$ means ``opposite''. To make a vector unit length, divide it by its length: $\hat{\mathbf{a}}=\mathbf{a}/\|\mathbf{a}\|$ with $\|\mathbf{a}\|=\sqrt{a_x^2+a_y^2+a_z^2}$.
+\end{tipbox}

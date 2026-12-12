@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mug's journey to the screen</title>
+<meta name="claude:search" content="A step-through lesson that follows one point on a mug through the five spaces of the viewing pipeline: object, world, camera, canonical view volume and screen. Each step shows a grid picture with the point's coordinates, a plain-words explanation, why the space exists, and a quick check with a reveal button. Like an interactive textbook figure for computer graphics.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm tutor, one idea per screen, numbers you can check by hand
+   IDEA: a travel passport for one point: each space is a stamp
+   PICTURE: big grid with the mug, the tracked handle tip, axes of the current space
+   COLOUR and TYPE: sky field #4fb3e8, white, ink #10223a, orange #ff7a1a for the tracked point; Outfit + Inter
+   LAYOUT: formula strip, step tabs, picture + explanation side by side, stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f0f8);--sky:#4fb3e8;--soft:light-dark(#eaf5fc,#12263d);--line:light-dark(#c9dbe8,#2a4560);--or:#ff7a1a;--mut:light-dark(#4b6077,#9fb4c8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1240px;margin:auto}
+.top{background:var(--sky);color:#10223a}
+h1{font:600 clamp(30px,4vw,44px)/1.05 Outfit,sans-serif;margin:0 0 8px;text-wrap:balance}
+h2{font:600 26px/1.15 Outfit,sans-serif;margin:0 0 6px}
+.formula{background:#fff7d6;color:#10223a;border:2px solid #e0a800;border-radius:6px;padding:12px 16px;margin-top:14px}
+.formula b{display:block;margin-bottom:4px}
+.formula ol{margin:0;padding-left:20px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.tabs button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible,.nav button:focus-visible,.chk button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;aspect-ratio:1/1;background:var(--soft);border-radius:8px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.coord{font:600 18px Inter,sans-serif;color:var(--or);margin:10px 0 0}
+.box{border-left:4px solid var(--sky);padding:6px 12px;margin:12px 0;background:var(--soft);border-radius:0 6px 6px 0}
+.box.why{border-color:var(--or)}
+.chk{border:2px solid #3aa76d;border-radius:6px;padding:10px 14px;margin-top:14px}
+.chk button,.nav button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;margin-top:6px}
+.ans{display:none;margin-top:8px}.ans.on{display:block}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.nav button[disabled]{opacity:.35;cursor:default}
+.wrong{margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wrong label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.wrong input{width:20px;height:20px}
+.note{font-size:13px;color:var(--mut)}
+dfn{font-style:normal;font-weight:600;border-bottom:2px dotted var(--or);cursor:pointer}
+dfn:focus-visible{outline:3px solid var(--or)}
+.term{display:none;border:2px solid var(--or);border-radius:6px;padding:10px 14px;margin:10px 0;background:light-dark(#fff4ea,#2a1c10)}
+.term.on{display:block}
+.exam{border:2px solid var(--ink);border-radius:6px;padding:10px 14px;margin-top:14px}
+.exam summary{font-weight:600;cursor:pointer;min-height:32px}
+ul{padding-left:20px;margin:6px 0}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 22px;margin-top:10px}
+.gl div{border-top:1px solid var(--line);padding-top:8px}
+.gl b{display:block}
+</style></head><body>
+<div class="top"><div class="band">
+<h1>Follow one point of a mug all the way to a pixel</h1>
+<p style="margin:0;max-width:70ch">Lecture 09 in one picture. We track the <b>tip of the mug's handle</b> (orange dot) through the five spaces. Click the steps, read the numbers, tap any underlined word for its meaning, and try the quick check before moving on. Every word is also explained at the bottom of the page.</p>
+<div class="formula"><b>Formulas you need to know (names and jobs only, no matrices on the final)</b>
+<ol><li><b>Spaces in order:</b> object → world → camera → canonical view volume [−1,1]³ → screen (pixels)</li>
+<li><b>Transformations between them:</b> model, camera, projection (orthographic or perspective), viewport</li>
+<li><b>Chain:</b> p<sub>screen</sub> = M<sub>vp</sub> · M<sub>proj</sub> · M<sub>cam</sub> · M<sub>model</sub> · p<sub>object</sub> (read right to left: the rightmost happens first)</li>
+<li><b>Placing an object:</b> scale first, then rotate, then translate (M<sub>model</sub> = T·R·S)</li></ol></div>
+</div></div>
+<div class="band">
+<div class="tabs" id="tabs" role="tablist"></div>
+<div class="grid">
+<div><div class="fig"><svg id="s" viewBox="0 0 400 400" role="img" aria-label="Grid picture of the current space"></svg></div>
+<p class="coord" id="coord"></p><div id="wrongWrap"></div></div>
+<div><h2 id="title"></h2><p class="note" style="margin:0 0 6px">Words with an orange dotted underline: tap them for a plain-words meaning.</p><div class="term" id="term" aria-live="polite"></div><div id="body"></div>
+<div class="chk"><b>Quick check</b><p id="q" style="margin:4px 0"></p><button id="rev" type="button">Show answer</button><div class="ans" id="a"></div></div>
+<details class="exam"><summary>If the exam asks (model answer)</summary><div id="ex" style="margin-top:6px"></div></details>
+<div class="nav"><button id="prev" type="button">← Back</button><button id="next" type="button">Next →</button></div></div>
+</div>
+<h2 style="margin-top:28px">Every word in this lesson, in plain words</h2><div class="gl" id="gl"></div>
+<p class="note" style="margin-top:18px">Numbers are made up to be easy by hand. 2D instead of 3D so you can see everything; the ideas are the same. Camera looks straight at the page (an orthographic camera), so the projection is just a rescale.</p>
+</div>
+<script>
+{
+const mugObj=[[-1,0],[1,0],[1,2],[-1,2]], H=[1.5,1];
+const S=2,T=[3,1],E=[4,2],HALF=4,N=8;
+const mdl=p=>[p[0]*S+T[0],p[1]*S+T[1]], bad=p=>[(p[0]+T[0])*S,(p[1]+T[1])*S];
+const cam=p=>[p[0]-E[0],p[1]-E[1]], can=p=>[p[0]/HALF,p[1]/HALF], vp=p=>[(p[0]+1)*N/2,(p[1]+1)*N/2];
+const f=x=>Number.isInteger(x)?String(x):String(+x.toFixed(2));
+const P=p=>'('+f(p[0])+', '+f(p[1])+')';
+let wrong=false;
+const G={
+'space':['Space (coordinate system)','A choice of where (0, 0) is and which directions count as x and y. Like giving directions "from the front door" or "from where I sit": same room, different numbers.'],
+'origin':['Origin','The point (0, 0) of a space. All measuring starts there.'],
+'axes':['Axes','The directions we measure along. x points right, y points up (in 3D, z is the third direction, depth). One axis = one direction.'],
+'coordinates':['Coordinates','The numbers (x, y) that say how far a point is from the origin along each axis. (1.5, 1) means 1.5 to the right and 1 up. The same point has different coordinates in different spaces.'],
+'vertex':['Vertex (plural: vertices)','A corner point of a shape. A 3D model is stored as a list of vertices joined into triangles. Moving a model means moving each of its vertices.'],
+'transformation':['Transformation','A rule that moves every point to a new point: for example "make everything 2 times bigger" or "move everything 3 to the right". Applying it to all vertices moves the whole object.'],
+'scale':['Scale','Multiply every coordinate by a number. ×2 makes the object twice as big. It works from the origin, so anything not at the origin also moves away from it.'],
+'translate':['Translate','Add the same offset to every point, e.g. +(3, 1) moves everything 3 right and 1 up. It slides the object without turning it or changing its size.'],
+'rotate':['Rotate','Turn every point around the origin by an angle.'],
+'offset':['Offset','How far something is from a reference point, written as (right, up). "The mug is at offset (3, 1) from the origin."'],
+'object space':['Object space','The object\'s own coordinates. The model is built around its own origin, e.g. the middle of the mug\'s base is (0, 0).'],
+'world space':['World space','One shared coordinate system for the whole scene (the "room"). All objects, the camera and the lights are placed in it.'],
+'instancing':['Instancing (reuse)','Using one stored model many times, each copy with its own model transformation: 1 mug file, 10 mugs on the shelf.'],
+'model transformation':['Model transformation','Moves an object from object space into world space: it sets its size (scale), how it is turned (rotate) and where it is (translate).'],
+'eye':['Eye e','Where the camera is, in world coordinates. Here e = (4, 2).'],
+'camera space':['Camera space','Coordinates measured from the camera: the eye is the origin, x is the camera\'s right, y is its up (and in 3D it looks down −z).'],
+'camera transformation':['Camera transformation','Moves from world space to camera space: it re-describes every point as "how far right, up and in front of the eye". The objects do not really move; only the reference point changes.'],
+'view volume':['View volume','The region the camera can see. Orthographic camera: a box. Perspective camera: a pyramid with the top cut off (a frustum). Anything outside is not drawn.'],
+'projection':['Projection','Squeezes everything in the view volume into the canonical view volume. It is the step that turns "what the camera sees in 3D" into something that can be laid flat on the image.'],
+'orthographic':['Orthographic projection','Keeps sizes: an object far away looks as big as a near one. It only shifts and rescales the view box. (Like all rays parallel in ray tracing.)'],
+'perspective':['Perspective projection','Far things look smaller: x and y are divided by the depth. Twice as far = half as big. (Like all rays through the eye in ray tracing.)'],
+'canonical view volume':['Canonical view volume','The standard cube from −1 to 1 in x, y and z, written [−1, 1]³. "Canonical" means "the standard, agreed form". Also called normalized device coordinates (NDC).'],
+'interval':['[−1, 1]','All numbers from −1 to 1. [−1, 1]² is the square with x and y both between −1 and 1; [−1, 1]³ is the cube (x, y, z).'],
+'convention':['Convention','A choice everybody agrees to use. Nothing in maths forces it; it just makes things simpler and the same for everyone.'],
+'decouple':['Decouple','Make two things independent, so changing one does not affect the other. Here: the camera settings and the image size.'],
+'resolution':['Resolution','How many pixels the image has: width × height, e.g. 800 × 600 or 8 × 8.'],
+'framebuffer':['Framebuffer','The image in memory that we draw into, one colour (and one depth) per pixel.'],
+'pixel':['Pixel','One small square of the image. An 8 × 8 image has 64 pixels.'],
+'viewport transformation':['Viewport transformation','Stretches the canonical square [−1, 1]² onto the pixel grid: −1 goes to the left/bottom edge, +1 to the right/top edge. It is the only step that knows the image size.'],
+'screen space':['Screen space','Coordinates in pixels: x from 0 to the image width, y from 0 to the height, origin at the bottom-left.'],
+'depth':['Depth (z)','How far in front of the camera a point is. It is carried to screen space so the depth test (z-buffer) can decide which surface is in front.'],
+'rasterization':['Rasterization','Finding which pixels each triangle covers, then colouring them. This needs the triangle\'s corners in pixel coordinates.'],
+'matrix':['Matrix (M)','A table of numbers that performs a transformation when you multiply a point by it. M_model, M_cam, M_proj, M_vp are just names for the four steps. You do NOT need their entries on the final.'],
+'chain':['Chain (composition)','Doing transformations one after another. Written right to left: in M_vp · M_proj · M_cam · M_model · p, the model step happens first, because it is next to the point p.']
+};
+const steps=[
+{tab:'1 Object',sp:'object',title:'Step 1. Object space: the mug on its own',
+ view:[-4,4,-4,4],pts:()=>[mugObj,H],axes:'object origin',
+ body:`<div class="box"><b>In plain words.</b> Before the mug is in any scene, an artist builds it on its own. They pick a <dfn data-g="origin">origin</dfn> that is handy for the mug (the middle of its base) and measure every <dfn data-g="vertex">vertex</dfn> from there. This private measuring system is the mug's <dfn data-g="object space">object space</dfn>.</div>
+ <p><b>The numbers in the picture.</b></p><ul>
+ <li>The body is a box with corners (−1, 0), (1, 0), (1, 2), (−1, 2): 1 to the left and right of the origin, 2 tall.</li>
+ <li>The handle tip H = (1.5, 1) means "1.5 to the right of the base centre, 1 up". These two numbers are H's <dfn data-g="coordinates">coordinates</dfn> in object space.</li></ul>
+ <div class="box why"><b>Why this space exists.</b> <dfn data-g="rotate">Rotating</dfn> and <dfn data-g="scale">scaling</dfn> always happen around the origin. With the mug sitting on its own origin, it turns and grows <b>in place</b>. If it had been built at (50, 20), turning it would swing it around (0, 0) in a big circle: it "flies away". Also, one mug file can be reused for many mugs (<dfn data-g="instancing">instancing</dfn>).</div>`,
+ q:'Why is it easier to model the mug with its centre at (0, 0) than at (50, 20)?',
+ a:'Rotation and scaling are always about the origin (0, 0). If the mug is centred on (0, 0), rotating turns it in place and scaling makes it grow in place. If it were at (50, 20), rotating would move it around the origin on a big circle, and scaling ×2 would also push it to (100, 40). You would need extra moves to fix that every time.',
+ exam:'<b>Q: What is object space and why do we use it?</b><br>Object space is the coordinate system of one object, with the object built around its own origin. We use it because modelling is easier: rotations and scalings act about the origin, so the object turns and grows in place, and one model can be reused many times, each copy with its own model transformation.'},
+{tab:'2 World',sp:'world',title:'Step 2. Model transformation: object → world',
+ view:[-1,10,-1,10],pts:()=>[mugObj.map(wrong?bad:mdl),(wrong?bad:mdl)(H)],axes:'world origin',
+ body:`<div class="box"><b>In plain words.</b> Now we put the mug into the scene. <dfn data-g="world space">World space</dfn> is the room: one shared origin (say a corner of the room) for every object, the camera and the lights. The <dfn data-g="model transformation">model transformation</dfn> takes the mug from its own coordinates to room coordinates by choosing its size, its turn and its position.</div>
+ <p><b>The numbers, line by line.</b> Our order: first make it 2 times bigger, then move it by (3, 1).</p><ul>
+ <li><b>Scale ×2:</b> multiply both coordinates by 2. H = (1.5, 1) → (1.5×2, 1×2) = (3, 2).</li>
+ <li><b>Translate by (3, 1):</b> add 3 to x and 1 to y. (3, 2) → (3+3, 2+1) = <b>(6, 3)</b>.</li>
+ <li>The base centre: (0, 0) → scale → (0, 0) (0 × 2 is still 0) → translate → (3, 1). So the mug now stands at (3, 1), twice as big. ✓</li></ul>
+ <div class="box why"><b>Why the order matters (the prof's "mug" question).</b> Tick the box under the picture. If we <dfn data-g="translate">translate</dfn> first, the mug is already at (3, 1) when we scale, and scaling multiplies <b>everything</b> by 2, including that <dfn data-g="offset">offset</dfn>: (3, 1) → (6, 2). H goes (1.5, 1) → (4.5, 2) → (9, 4). The mug is the right size but twice as far away. Rule: <b>scale (and rotate) first, translate last.</b></div>`,
+ q:'You want the mug 3 times bigger with its base centre at (1, 1). Where does the centre land if you translate first, then scale?',
+ a:'Follow the centre (0, 0). Translate by (1, 1): (0, 0) → (1, 1). Then scale ×3: (1, 1) → (3, 3). It lands at (3, 3), three times too far, because the offset (1, 1) was scaled too. The right order is scale first: (0, 0) → ×3 → (0, 0) → +(1, 1) → (1, 1). ✓',
+ exam:'<b>Q: Make the mug twice as large and move it to (3, 1). Which order, and why?</b><br>Scale first, then translate (M = T(3, 1) · S(2), read right to left). Scaling is about the origin, so it must happen while the mug is still centred on the origin. If we translated first, the scaling would also double the offset and the mug would end up at (6, 2) instead of (3, 1).'},
+{tab:'3 Camera',sp:'camera',title:'Step 3. Camera transformation: world → camera',
+ view:[-5,5,-5,5],pts:()=>[mugObj.map(p=>cam(mdl(p))),cam(mdl(H))],axes:'the eye e',
+ body:`<div class="box"><b>In plain words.</b> The camera stands somewhere in the room; its position is the <dfn data-g="eye">eye</dfn> e = (4, 2). <dfn data-g="camera space">Camera space</dfn> measures everything <b>from the eye</b> instead of from the room's corner. The <dfn data-g="camera transformation">camera transformation</dfn> does that re-measuring. Nothing in the room moves; only our reference point changes.</div>
+ <p><b>The numbers, line by line.</b> Our camera is not turned, so "measure from the eye" just means subtract the eye's position.</p><ul>
+ <li>H in the world = (6, 3). Eye = (4, 2).</li>
+ <li>H − e = (6 − 4, 3 − 2) = <b>(2, 1)</b>: H is 2 to the camera's right and 1 above it.</li>
+ <li>The dashed square in the picture is what this camera can see, from −4 to 4 in both directions. This region is called the <dfn data-g="view volume">view volume</dfn>.</li></ul>
+ <div class="box why"><b>Why this space exists.</b> To draw the picture the camera takes, we need to know where things are <b>relative to the camera</b>. The prof's example: the world origin is the corner of the room, but to draw the monitor I need where it is relative to <i>me</i>. In camera space, "is it in front of me, how far left or right" is just reading off the coordinates.</div>
+ <p class="note">If the camera is also turned, the camera's frame is built by "rotate first, then move the origin to e". On the final you only need that idea, not the calculation.</p>`,
+ q:'A lamp is at world (4, 5). What are its camera coordinates with this camera?',
+ a:'Subtract the eye: (4 − 4, 5 − 2) = (0, 3). The lamp is straight above the camera (0 to the right), 3 units up.',
+ exam:'<b>Q: What does the camera transformation do and why do we need it?</b><br>It converts world coordinates into camera coordinates, where the eye is the origin and the axes are the camera\'s right, up and viewing direction. We need it because projection is only simple relative to the camera: we must know where each point is with respect to the eye before we can project it onto the image.'},
+{tab:'4 Canonical',sp:'canonical',title:'Step 4. Projection: camera → canonical view volume',
+ view:[-1.5,1.5,-1.5,1.5],pts:()=>[mugObj.map(p=>can(cam(mdl(p)))),can(cam(mdl(H)))],axes:'centre of view',cube:1,
+ body:`<div class="box"><b>In plain words.</b> The camera sees the box from −4 to 4. <dfn data-g="projection">Projection</dfn> squeezes that box into a standard square that always runs from −1 to 1, called the <dfn data-g="canonical view volume">canonical view volume</dfn> (in 3D a cube, written <dfn data-g="interval">[−1, 1]³</dfn>). Whatever ends up outside the square is not visible.</div>
+ <p><b>The numbers, line by line.</b> The camera box is 4 wide on each side of the centre, the standard square is 1 wide. So we divide by 4.</p><ul>
+ <li>H = (2, 1) → (2 ÷ 4, 1 ÷ 4) = <b>(0.5, 0.25)</b>.</li>
+ <li>Check: the box's corner (4, 4) → (1, 1), the square's corner. The centre (0, 0) stays (0, 0).</li>
+ <li>This camera is <dfn data-g="orthographic">orthographic</dfn> (sizes stay the same with distance). A <dfn data-g="perspective">perspective</dfn> camera would also shrink far things first, by dividing by the depth.</li></ul>
+ <div class="box why"><b>Why this space exists.</b> It is a <dfn data-g="convention">convention</dfn>: an agreed standard. It <dfn data-g="decouple">decouples</dfn> the camera from the output <dfn data-g="resolution">resolution</dfn>. You describe what the camera sees without caring how many pixels the image will have. The next step stretches the standard square to whatever image you have. Resize the window, and only that last step changes.</div>`,
+ q:'Which point of the camera box lands on the corner (1, 1) of the canonical square?',
+ a:'Undo the division: (1 × 4, 1 × 4) = (4, 4), the top-right corner of what the camera sees. So the edges of the view box become the edges of the canonical square.',
+ exam:'<b>Q: What is the canonical view volume and why do we use it?</b><br>It is the cube [−1, 1]³. The projection transformation maps everything the camera can see into it (orthographic: shift and rescale the view box; perspective: also make far things smaller). It is a convention that separates the camera from the output resolution: the viewport transformation then scales the cube to any image size, so changing the image size only changes the viewport.'},
+{tab:'5 Screen',sp:'screen (pixel)',title:'Step 5. Viewport: canonical → screen (pixels)',
+ view:[0,8,0,8],pts:()=>[mugObj.map(p=>vp(can(cam(mdl(p))))),vp(can(cam(mdl(H))))],axes:'bottom-left pixel',px:1,
+ body:`<div class="box"><b>In plain words.</b> The image is a grid of <dfn data-g="pixel">pixels</dfn>; ours is 8 × 8. The <dfn data-g="viewport transformation">viewport transformation</dfn> stretches the standard square onto that grid: −1 goes to the left (or bottom) edge, 0 to the middle, +1 to the right (or top) edge. The result is <dfn data-g="screen space">screen space</dfn>.</div>
+ <p><b>The numbers, line by line.</b> The square is 2 wide (−1 to 1); the image is 8 wide. So: add 1 (now 0 to 2), then multiply by 4 (now 0 to 8).</p><ul>
+ <li>x: (0.5 + 1) × 4 = 1.5 × 4 = 6.</li>
+ <li>y: (0.25 + 1) × 4 = 1.25 × 4 = 5.</li>
+ <li>So H lands at pixel position <b>(6, 5)</b>: 6 pixels from the left, 5 from the bottom. In 3D the <dfn data-g="depth">depth</dfn> z is kept too, for the depth test.</li></ul>
+ <div class="box why"><b>Why this space exists.</b> <dfn data-g="rasterization">Rasterization</dfn> works on pixels: it has to decide which pixels each triangle covers. This is the only step that knows the image size (the <dfn data-g="framebuffer">framebuffer</dfn>).</div>
+ <p>All five steps together are one <dfn data-g="chain">chain</dfn>: p<sub>screen</sub> = M<sub>vp</sub> · M<sub>proj</sub> · M<sub>cam</sub> · M<sub>model</sub> · p<sub>object</sub>. Each <dfn data-g="matrix">M</dfn> is one step from this lesson.</p>`,
+ q:'Same scene, but the image becomes 16 × 16. Which steps change, and where does H land?',
+ a:'Only the viewport changes, because it is the only step that knows the image size. Now we stretch 0 to 2 onto 0 to 16, so we multiply by 8: x = (0.5 + 1) × 8 = 12, y = (0.25 + 1) × 8 = 10. H lands at (12, 10). The model, camera and projection steps stay exactly the same. That is the whole point of the canonical view volume.',
+ exam:'<b>Q: Name the spaces and transformations from a model to the image, in order, and what each does.</b><br>Object space → (model transformation: place, turn and size the object) → world space → (camera transformation: measure everything from the eye) → camera space → (projection, orthographic or perspective: squeeze what the camera sees into [−1, 1]³) → canonical view volume → (viewport transformation: stretch the square onto the pixel grid, keep depth) → screen space.'}
+];
+let cur=0;
+const svg=document.getElementById('s'),tabs=document.getElementById('tabs');
+tabs.innerHTML=steps.map((s,i)=>`<button type="button" role="tab" data-i="${i}">${s.tab}</button>`).join('');
+function draw(){
+ const s=steps[cur],[x0,x1,y0,y1]=s.view,W=400,pad=28;
+ const X=x=>pad+(x-x0)/(x1-x0)*(W-2*pad),Y=y=>W-pad-(y-y0)/(y1-y0)*(W-2*pad);
+ let g='';const st=(x1-x0)>4?1:0.5;
+ for(let v=Math.ceil(x0/st)*st;v<=x1+1e-9;v+=st)g+=`<line x1="${X(v)}" y1="${Y(y0)}" x2="${X(v)}" y2="${Y(y1)}" stroke="var(--line)" stroke-width="1"/>`;
+ for(let v=Math.ceil(y0/st)*st;v<=y1+1e-9;v+=st)g+=`<line x1="${X(x0)}" y1="${Y(v)}" x2="${X(x1)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/>`;
+ if(!s.px){g+=`<line x1="${X(x0)}" y1="${Y(0)}" x2="${X(x1)}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="2"/><line x1="${X(0)}" y1="${Y(y0)}" x2="${X(0)}" y2="${Y(y1)}" stroke="var(--ink)" stroke-width="2"/>`}
+ if(s.cube)g+=`<rect x="${X(-1)}" y="${Y(1)}" width="${X(1)-X(-1)}" height="${Y(-1)-Y(1)}" fill="none" stroke="var(--sky)" stroke-width="3" stroke-dasharray="6 4"/><text x="${X(-1)+4}" y="${Y(1)-6}" font-size="13" fill="var(--ink)">canonical square [−1,1]²</text>`;
+ if(s.px)g+=`<rect x="${X(0)}" y="${Y(8)}" width="${X(8)-X(0)}" height="${Y(0)-Y(8)}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+ if(cur===2){g+=`<rect x="${X(-4)}" y="${Y(4)}" width="${X(4)-X(-4)}" height="${Y(-4)-Y(4)}" fill="none" stroke="var(--sky)" stroke-width="3" stroke-dasharray="6 4"/><text x="${X(-4)+4}" y="${Y(4)+16}" font-size="13" fill="var(--ink)">what the camera sees</text>`}
+ const [poly,h]=s.pts();
+ g+=`<polygon points="${poly.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="var(--sky)" fill-opacity=".55" stroke="var(--ink)" stroke-width="2"/>`;
+ const r=poly[1],t=poly[2],my=(r[1]+t[1])/2;
+ g+=`<path d="M${X(r[0])},${Y(r[1]+(t[1]-r[1])*0.25)} Q${X(h[0])},${Y(h[1]-(t[1]-r[1])*0.2)} ${X(h[0])},${Y(h[1])} Q${X(h[0])},${Y(h[1]+(t[1]-r[1])*0.2)} ${X(t[0])},${Y(r[1]+(t[1]-r[1])*0.75)}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+ g+=`<circle cx="${X(0)}" cy="${Y(0)}" r="4" fill="var(--ink)"/><text x="${X(0)+6}" y="${Y(0)+16}" font-size="13" fill="var(--ink)">${s.axes}</text>`;
+ g+=`<circle cx="${X(h[0])}" cy="${Y(h[1])}" r="8" fill="var(--or)" stroke="#fff" stroke-width="2"/><text x="${X(h[0])+12}" y="${Y(h[1])-10}" font-size="15" font-weight="600" fill="var(--or)">H ${P(h)}</text>`;
+ svg.innerHTML=g;
+ document.getElementById('coord').textContent='Handle tip H in '+s.sp+' coordinates: '+P(h)+(cur===1&&wrong?'  (wrong order!)':'');
+}
+function show(i){
+ cur=i;const s=steps[i];if(i!==1)wrong=false;
+ [...tabs.children].forEach((b,j)=>b.setAttribute('aria-current',j===i));
+ document.getElementById('title').textContent=s.title;
+ document.getElementById('body').innerHTML=s.body;
+ document.getElementById('q').textContent=s.q;document.getElementById('ex').innerHTML=s.exam;document.getElementById('term').classList.remove('on');document.querySelector('.exam').open=false;document.querySelectorAll('#body dfn').forEach(d=>d.tabIndex=0);
+ const a=document.getElementById('a');a.textContent=s.a;a.classList.remove('on');
+ document.getElementById('rev').textContent='Show answer';
+ document.getElementById('wrongWrap').innerHTML=i===1?`<div class="wrong"><label><input type="checkbox" id="wr" ${wrong?'checked':''}> Translate first, then scale (the wrong order)</label></div>`:'';
+ const wr=document.getElementById('wr');if(wr)wr.addEventListener('change',e=>{wrong=e.target.checked;draw()});
+ document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===steps.length-1;
+ draw();
+}
+document.getElementById('gl').innerHTML=Object.values(G).map(([t,d])=>`<div><b>${t}</b>${d}</div>`).join('');
+function term(d){const g=G[d.dataset.g];if(!g)return;const t=document.getElementById('term');t.innerHTML='<b>'+g[0]+':</b> '+g[1];t.classList.add('on')}
+document.getElementById('body').addEventListener('click',e=>{const d=e.target.closest('dfn');if(d)term(d)});
+document.getElementById('body').addEventListener('keydown',e=>{const d=e.target.closest('dfn');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();term(d)}});
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+document.getElementById('prev').addEventListener('click',()=>cur>0&&show(cur-1));
+document.getElementById('next').addEventListener('click',()=>cur<steps.length-1&&show(cur+1));
+document.getElementById('rev').addEventListener('click',e=>{const a=document.getElementById('a');a.classList.toggle('on');e.target.textContent=a.classList.contains('on')?'Hide answer':'Show answer'});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'&&cur<steps.length-1)show(cur+1);if(e.key==='ArrowLeft'&&cur>0)show(cur-1)});
+show(0);
+}
+</script></body></html>

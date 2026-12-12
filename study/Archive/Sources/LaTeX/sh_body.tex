@@ -1,0 +1,901 @@
+This is the \textbf{only guide you need to open first}. It walks through the Final recap lecture topic by topic. For every topic it tells you what the idea is, explains it from scratch, says which exam question it feeds, and points to the exact deck and slides to study.
+
+\hypertarget{prof-guidance-dec-7}{%
+\section{0. New (Dec 7): the prof's own exam guidance}\label{prof-guidance-dec-7}}
+
+\begin{keybox}{What the instructor said, and what changed in this folder}
+\begin{enumerate}
+\item \textbf{The 15 -- Final recap deck is a superset.} It covers most exam concepts, but not every concept on it will be asked. This guide follows the recap, so treat it as a checklist.
+\item \textbf{Assignments, especially A1 and A5.} No code (no C++, no pseudocode), but be ready to \textbf{describe an algorithm in words}, like the A4 README's ``Top-Down Construction''. You may draw. \textbf{New file:} \emph{Exam Focus from the Prof's Guidance.pdf} has model ``in words'' answers and practice for every assignment algorithm, A1 (point in polygon) and A5 (rasterizing a mesh) first.
+\item \textbf{Transformations.} \textbf{In:} 08 scale, rotate, translate and chaining them by matrix multiplication; 09 the spaces and transformations from a 3D world point to the image plane, and the other raster ideas in 09. \textbf{Out:} the exact formulas of the model, camera, projection and viewport matrices ($M_{cam}$, $M_{orth}$, $P$, $M_{vp}$): know \textbf{what each does}. G2, G3 and G6 below are updated, and Practice Book Q6 now practises chaining instead of pushing points through $P$.
+\end{enumerate}
+\textbf{Order of work now:} Exam Focus chapters 1 (A1), 2 (A5) and 4 (transformations), then the Concept Review, then the Practice Book.
+\end{keybox}
+
+\hypertarget{how-to-use-this-folder}{%
+\section{1. How to use this folder}\label{how-to-use-this-folder}}
+
+Your \texttt{study} folder now has only three things at the top, plus the decks:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+What
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What it is for
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+When to open it
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{START HERE - Final Study Guide.pdf} (this file) & The map. Every recap topic explained, with where to study it. & First, and whenever you're unsure what to study next. \\
+\textbf{Final Exam Practice Book.pdf} & The workbook, in three parts. Part I teaches each question's concepts. Part II has every exam question and extra problem with a grid box to work in. Part III has the full worked solutions. & Every day, after reading the matching topic here. \\
+\textbf{Exam Focus from the Prof's Guidance.pdf} & New Dec 7. Every assignment algorithm described in words (A1 and A5 first), and the in-scope transformations with chaining practice. & Now, before anything else. \\
+\textbf{Study plan.md} & The calendar. What to do each day from Dec 1 to the exam. & Each morning, to see today's row. \\
+\textbf{Decks/} & 12 slide decks, one per lecture (some lectures share one). Each deck's slide 2 is a ``Where to focus'' slide. & When this guide sends you to specific slides. \\
+\textbf{Archive/} & Older and duplicate guides, kept only as a backup. & You can ignore it. \\
+\end{longtable}
+
+\textbf{The routine for any topic:} read the topic in this guide, open the slides it lists, then do the matching question in Part II of the Practice Book closed-book, then check it against Part III (Solutions).
+
+\hypertarget{the-exam-at-a-glance}{%
+\section{2. The exam at a glance}\label{the-exam-at-a-glance}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{8 questions, 10 marks each.} Parts usually look like (a) derive or compute, (b) explain a case, (c) explain a difference.
+\item
+  \textbf{No code.} It tests concepts, math and reasoning. Nontrivial formulas are supplied, but you must know what each symbol means and how to use it.
+\item
+  \textbf{In person, 50\% of your grade, and you must pass it to pass the course.} AI level A: no AI.
+\item
+  \textbf{Q1 to Q3 are the instructor's mock questions} (recap slides 59 to 72). \textbf{Q4 to Q8 are predictions} from the rest of the recap.
+\item
+  \textbf{Office hours} (ECS 619): Dec 7 10 to 11:30 am and 2 to 3 pm, Dec 8 2 to 3 pm, plus the times listed on recap slide 3.
+\end{itemize}
+
+\textbf{What a past student remembers.} A student who took this course's final with the same slides and assignments says it was \textbf{conceptual, with no code}, and shorter than expected. They remember these questions:
+
+\begin{itemize}
+\tightlist
+\item
+  Name \textbf{every stage of the rasterization pipeline} (G1).
+\item
+  Explain \textbf{how ray tracing works} (F4), and \textbf{draw perspective vs parallel (orthographic) rays} (C3).
+\item
+  \textbf{Compare ray tracing and rasterization}, and say when you would use each (A2).
+\item
+  \textbf{Shadow rays} (F2) and \textbf{depth of field} (F4b).
+\item
+  \textbf{Ambient, diffuse and specular} lighting, and \textbf{when a term is at its maximum} (E2).
+\end{itemize}
+
+Their advice: know \textbf{when and why} each step of each assignment happens. Practice Book \textbf{chapter C (Concept round)} has all of these as exam questions with model answers.
+
+\textbf{In range:} lectures 01 to 14 and all assignments, including A1. \textbf{Out of range:} 05 Ray Tracing II (path tracing), 07 Meshes, Extra: Image Generation, and any slide labelled ``Extra''. Note that \textbf{07 Spatial Data Structures is in range}; only 07 Meshes is out.
+
+\hypertarget{which-deck-is-in-charge-of-what}{%
+\section{3. Which deck is in charge of what}\label{which-deck-is-in-charge-of-what}}
+
+Every deck lives in \texttt{Decks/}. Open slide 2 of any deck for its own ``Where to focus'' summary.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Deck
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+In charge of
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Exam questions
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Priority
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{05 Ray Tracing} & Rays, cameras, ray--sphere and ray--tube, shading, shadows, mirrors. Has mock Q1 and Q3. & Q1, Q3, Q5 & Highest \\
+\textbf{06, 08 and 14} (combined) & Implicit vs explicit surfaces, CSG, Perlin noise, 2D transforms, normals, parametrization. Has mock Q2. & Q2, Q6, Q8 & Highest \\
+\textbf{09 Viewing Transformations} & The five spaces and four transformations (what each does; matrix formulas not required), camera frame, the full pipeline. & Q3, Q6 & High \\
+\textbf{12 Perspective Projection} & Similar triangles, divide by w, ortho vs perspective (the entries of P are not required). & Q6 & Medium \\
+\textbf{10 Rasterization Theory} & Barycentric coordinates, triangle rasterization, z-buffer, ray tracing vs rasterization. & Q4, Q7 & High \\
+\textbf{13 Texture Mapping} & UV mapping, bump vs displacement, bilinear filtering, mipmaps. & Q8 & High \\
+\textbf{Assignment 4} & Ray--triangle, AABB trees, slab test, field of view. & Q4, backup B1 & Medium \\
+\textbf{07 Spatial Data Structures} & Spatial index vs BVH, k-d trees, grids, slab test. & Backup B1 & Medium \\
+\textbf{01 and 04 Introduction and Images} & Pixels, RGB vs CMYK, gamma, alpha compositing. & Q7 & Medium \\
+\textbf{11 Rasterization Implementation} & The GPU-style pipeline, shaders, blending order. & Q7 & Medium \\
+\textbf{02 Basic Linear Algebra} & Dot, cross, frames, determinants, point in polygon. & Toolkit for all, backup B2 & Medium \\
+\textbf{03 C++} & Language background only. No exam question. & none & Low (skim) \\
+\end{longtable}
+
+\hypertarget{the-recap-at-a-glance}{%
+\section{4. The recap at a glance}\label{the-recap-at-a-glance}}
+
+The recap lecture is built around one diagram, the \textbf{rendering procedure}: \emph{Input} (camera, geometry, materials, lights) goes into a \emph{Renderer} (ray tracer or rasterizer) and comes out as an \emph{Output} image. The lecture walks through each box in turn, then shows the mock questions. This guide follows the same order.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Part
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Recap slides
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Topics
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Exam
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+A. The big picture & 4--7 & Areas of graphics, ray tracing vs rasterization, the rendering procedure & Q7 \\
+B. Output: images & 8--11 & Pixels, RGB vs CMYK, alpha compositing & Q7 \\
+C. Input: the camera & 12--16 & Camera frame, field of view, orthographic vs perspective rays & Q3, Q6 \\
+D. Input: geometry & 17--26 & Rays, triangles, barycentric coordinates, implicit surfaces & Q1, Q2, Q4 \\
+E. Input: materials and textures & 27--37 & Shading vectors, diffuse vs specular, Perlin noise, bump vs displacement, UVs, parametrization & Q5, Q8 \\
+F. Renderer 1: ray tracing & 38--46 & Shading equation, shadows, the ray tracing algorithm, acceleration structures & Q5, B1 \\
+G. Renderer 2: rasterization & 47--57 & Pipeline, viewing transformation, perspective, triangle rasterization, z-buffer & Q4, Q6, Q7 \\
+H. Mock questions & 59--72 & Q1 ray--tube, Q2 implicit vs explicit, Q3 orthographic vs perspective rays & Q1--Q3 \\
+\end{longtable}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{part-a.-the-big-picture-recap-47}{%
+\section{Part A. The big picture (recap 4--7)}\label{part-a.-the-big-picture-recap-47}}
+
+\hypertarget{a1.-the-three-areas-of-graphics}{%
+\subsection{A1. The three areas of graphics}\label{a1.-the-three-areas-of-graphics}}
+
+\textbf{What it is.} Graphics splits into \textbf{rendering} (turning a scene into an image), \textbf{geometry} (representing and processing shapes) and \textbf{animation} (making things move). This course is mostly rendering, with some geometry.
+
+\textbf{Explanation.} Think of a film studio. Geometry builds the props, animation moves them, and rendering is the camera crew that produces each frame. Almost every exam question is about rendering or about the geometry a renderer needs.
+
+\textbf{Study:} \textbf{01 and 04} slides 3--4 and 6. Low priority; read once.
+
+\hypertarget{a2.-ray-tracing-vs-rasterization}{%
+\subsection{A2. Ray tracing vs rasterization}\label{a2.-ray-tracing-vs-rasterization}}
+
+\textbf{What it is.} The two ways to render an image.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Ray tracing (per pixel, ``image order''):} \texttt{for\ each\ pixel:\ for\ each\ object} find what the pixel sees.
+\item
+  \textbf{Rasterization (per object, ``object order''):} \texttt{for\ each\ object\ (triangle):\ for\ each\ pixel\ it\ covers} draw it.
+\end{itemize}
+
+\textbf{Explanation.} A ray tracer starts at the eye and asks, for each pixel, ``what is the first thing I hit in this direction?'' Because it follows light paths, it extends naturally to shadows, mirrors and other physical effects, but it is expensive. A rasterizer starts from the triangles: it projects each one onto the screen and fills the pixels it covers. That maps perfectly to graphics hardware, so it is fast and used for games and interactive apps. It can't model complex light effects directly; it approximates them.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ray tracing
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rasterization
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Loop order & each pixel, then each object & each object, then each pixel \\
+Speed & expensive & fast, built into GPUs \\
+Hardware & easy to parallelize, hard to map to hardware & easy to map to hardware \\
+Effects & shadows, reflections, refraction directly & approximated \\
+Used for & high-quality images (film) & interactive apps (games) \\
+Visibility & keep the nearest hit t & z-buffer keeps the nearest depth \\
+\end{longtable}
+
+\textbf{On the exam:} a classic ``explain the difference'' part, likely in \textbf{Q7}, and useful for Q2(c).
+
+\textbf{Study:} \textbf{01 and 04} slide 5 · \textbf{10} slides 30--31 (practice) · Practice Book Q7 and C (C.4, part d).
+
+\hypertarget{a3.-the-rendering-procedure}{%
+\subsection{A3. The rendering procedure}\label{a3.-the-rendering-procedure}}
+
+\textbf{What it is.} The diagram the whole recap is organised around.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Input:} camera (eye position, view direction, up vector, field of view, image resolution), geometry (triangles, implicit surfaces), materials (colours, shininess, textures) and lights.
+\item
+  \textbf{Renderer:} a ray tracer or a rasterizer.
+\item
+  \textbf{Output:} an image, a grid of pixel colours (the framebuffer).
+\end{itemize}
+
+\textbf{Explanation.} When an exam question says ``describe the algorithm'', place it on this diagram first: what goes in, what the renderer does step by step, what comes out. That alone earns structure marks.
+
+\textbf{Study:} \textbf{01 and 04} slide 6.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{part-b.-output-images-recap-811}{%
+\section{Part B. Output: images (recap 8--11)}\label{part-b.-output-images-recap-811}}
+
+\hypertarget{b1.-raster-images-and-pixel-coordinates}{%
+\subsection{B1. Raster images and pixel coordinates}\label{b1.-raster-images-and-pixel-coordinates}}
+
+\textbf{What it is.} A raster image is a grid of pixels; each pixel stores a colour (and often alpha and depth).
+
+\textbf{Explanation.} Pixel \((i, j)\) is a little square. Its \textbf{centre} is at \((i + 0.5, j + 0.5)\), so the first pixel's centre is \((0.5, 0.5)\). That \(+0.5\) appears every time you shoot a ray ``through a pixel''. Watch out: \textbf{y is flipped in some APIs} (row 0 at the top instead of the bottom). Memory size is \(\text{width}\times\text{height}\times\text{channels}\times\text{bytes per channel}\).
+
+\textbf{On the exam:} the \(+0.5\) is needed in Q3 (ray generation). Memory size and flipped y are good short parts in Q7.
+
+\textbf{Study:} \textbf{01 and 04} slides 8--11.
+
+\hypertarget{b2.-rgb-vs-cmyk}{%
+\subsection{B2. RGB vs CMYK}\label{b2.-rgb-vs-cmyk}}
+
+\textbf{What it is.} Two colour models. \textbf{RGB is additive} (screens emit light). \textbf{CMYK is subtractive} (inks absorb light on paper).
+
+\textbf{Explanation.} On a screen you start from black and add red, green and blue light; all three at full give white. On paper you start from white and each ink removes (absorbs) some light: cyan absorbs red, magenta absorbs green, yellow absorbs blue. All three together should give black but in practice give a muddy dark brown, so printers add a real black ink, \textbf{K}.
+
+\textbf{On the exam:} an ``explain the difference'' part in \textbf{Q7}.
+
+\textbf{Study:} \textbf{01 and 04} slides 16--18.
+
+\hypertarget{b3.-alpha-compositing}{%
+\subsection{B3. Alpha compositing}\label{b3.-alpha-compositing}}
+
+\textbf{What it is.} A way to represent transparency. Each pixel has an alpha \(\alpha\) between 0 (fully transparent) and 1 (fully opaque).
+
+\textbf{Key formula (the ``over'' operator):} \(c = \alpha \cdot c_{\text{new}} + (1 - \alpha ) \cdot c_{\text{old}}\)
+
+\textbf{Explanation.} You paint the new layer on top of what is already there. With \(\alpha = 0.5\), the result is half new colour and half old colour. \textbf{Order matters:} compositing red over blue is not the same as blue over red, because the alpha belongs to the layer on top. That is why transparent objects must be drawn \textbf{back to front}, even with a z-buffer.
+
+\textbf{Worked example.} Red \((1,0,0)\) with \(\alpha = 0.5\) over opaque blue \((0,0,1)\): \(0.5\cdot (1,0,0) + 0.5\cdot (0,0,1) = (0.5, 0, 0.5)\).
+
+\textbf{Related (lecture 04, in range):} \textbf{gamma correction.} Displays are nonlinear: a stored value \(x\) is shown roughly as \(x^\gamma\). To show a target brightness, store \(x^{1/\gamma }\). Blend in linear light, then gamma-encode.
+
+\textbf{On the exam:} a compute part in \textbf{Q7}, and ``why does order matter''.
+
+\textbf{Study:} \textbf{01 and 04} slides 13--15 (gamma), 20--22 (alpha) · \textbf{11} slides 15--17 (blending order).
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{part-c.-input-the-camera-recap-1216}{%
+\section{Part C. Input: the camera (recap 12--16)}\label{part-c.-input-the-camera-recap-1216}}
+
+\hypertarget{c1.-the-camera-frame-camera-transformation}{%
+\subsection{C1. The camera frame (camera transformation)}\label{c1.-the-camera-frame-camera-transformation}}
+
+\textbf{What it is.} From the eye position \(e\), the gaze direction \(g\) and the view-up vector \(t\), build three perpendicular unit vectors \(u, v, w\) that describe the camera.
+
+\textbf{Key formulas:}
+
+\begin{itemize}
+\tightlist
+\item
+  \(w = -g / \|g\|\) (points \textbf{backwards}, away from what you're looking at)
+\item
+  \(u = (t \times w) / \|t \times w\|\) (points to the camera's right)
+\item
+  \(v = w \times u\) (the true up)
+\end{itemize}
+
+\textbf{Explanation.} You need a coordinate system attached to the camera, like your own body: right, up, and backwards. \(w\) is minus the gaze because by convention the camera looks along \(-w\). The up hint \(t\) doesn't have to be exactly perpendicular to \(g\); the cross products clean it up. It must \textbf{not be parallel} to \(g\), or \(t \times w = 0\) and there is no ``right'' direction.
+
+\textbf{On the exam:} step one of \textbf{Q3} and of the viewing pipeline in \textbf{Q6}.
+
+\textbf{Study:} \textbf{09} slides 11--14 · Practice Book Q3 and Q6.
+
+\hypertarget{c2.-field-of-view}{%
+\subsection{C2. Field of view}\label{c2.-field-of-view}}
+
+\textbf{What it is.} The vertical field of view \(\theta\) decides how tall the image plane is.
+
+\textbf{Key formula:} with the image plane at distance \(f\), the half height is \(h = f \cdot \tan(\theta /2)\), and the half width is \(a = h \cdot (n_x / n_y)\).
+
+\textbf{Explanation.} Draw a right triangle from the eye to the centre of the image plane (length \(f\)) and up to its top edge (length \(h\)). The angle at the eye is \textbf{half} the field of view, so \(\tan(\theta /2) = h / f\). The aspect ratio keeps pixels square. This was Exercise 1 in Assignments 2 and 3 (\texttt{image\_y} in the code).
+
+\textbf{On the exam:} part (a) of \textbf{Q3}.
+
+\textbf{Study:} \textbf{Assignment 4} slides 6--8 · \textbf{12} slides 19--21 · Practice Book Q3.
+
+\hypertarget{c3.-orthographic-vs-perspective-rays-mock-q3}{%
+\subsection{C3. Orthographic vs perspective rays (mock Q3)}\label{c3.-orthographic-vs-perspective-rays-mock-q3}}
+
+\textbf{What it is.} Two ways to generate one ray per pixel.
+
+\textbf{Key formulas:} pixel centre on the image plane \(x_s = -a + 2a(i + 0.5)/n_x\), \(y_s = -h + 2h(j + 0.5)/n_y\).
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Orthographic:} origin \(e + x_s u + y_s v\), direction \(-w\). All rays are parallel.
+\item
+  \textbf{Perspective:} origin \(e\), direction \(x_s u + y_s v - f w\). All rays start at the eye.
+\end{itemize}
+
+\textbf{Explanation.} In orthographic projection every pixel looks straight ahead from its own spot, like looking through a bundle of parallel straws: objects keep the same size at any distance and parallel lines stay parallel. In perspective every ray fans out from one point, like a real eye or camera: far objects look smaller (foreshortening) and parallel lines converge to a vanishing point.
+
+\textbf{On the exam:} this \emph{is} mock \textbf{Q3}.
+
+\textbf{When to use each.} Orthographic keeps sizes and parallel lines, so you can measure from the image: technical and architectural drawings, CAD, 2D or isometric games. Perspective looks like a photo or the eye: games, film, VR. Be ready to \textbf{draw} both: one eye with rays fanning out, versus many origins with parallel rays (Practice Book C.3 has the picture to copy).
+
+\textbf{Study:} \textbf{05} slides 6--10 (slides 9--10 are mock Q3 with a model answer) · \textbf{09} slides 15--19 · Practice Book Q3 and C (C.3, part c).
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{part-d.-input-geometry-recap-1726}{%
+\section{Part D. Input: geometry (recap 17--26)}\label{part-d.-input-geometry-recap-1726}}
+
+\hypertarget{d1.-rays}{%
+\subsection{D1. Rays}\label{d1.-rays}}
+
+\textbf{What it is.} A ray in parametric form: \(p(t) = e + t\cdot d\) for \(t \ge 0\).
+
+\textbf{Explanation.} \(e\) is where the ray starts, \(d\) is its direction, and \(t\) says how far along you are. \(t = 0\) is the start; negative \(t\) is behind it and doesn't count. If \(d\) is a unit vector, \(t\) is an actual distance. Every intersection test is the same idea: plug \(p(t)\) into the shape's equation and solve for \(t\).
+
+\textbf{Study:} \textbf{05} slide 5 · \textbf{02} slides 8--10 (if vectors feel rusty).
+
+\hypertarget{d2.-triangles-explicit-parametrization}{%
+\subsection{D2. Triangles (explicit parametrization)}\label{d2.-triangles-explicit-parametrization}}
+
+\textbf{What it is.} Every point of a triangle with vertices \(a, b, c\) can be written as \(f(u, v) = a + u(b - a) + v(c - a)\), with \(u \ge 0\), \(v \ge 0\) and \(u + v \le 1\).
+
+\textbf{Explanation.} Start at corner \(a\), walk \(u\) of the way toward \(b\) and \(v\) of the way toward \(c\). The three conditions keep you inside the triangle. To intersect a ray with a triangle, set \(e + t d = a + u(b - a) + v(c - a)\). That is three equations (x, y, z) in three unknowns \(t, u, v\), a 3×3 linear system. Accept the hit only if \(t > 0\), \(u \ge 0\), \(v \ge 0\) and \(u + v \le 1\).
+
+\textbf{On the exam:} part of \textbf{Q4}; it was the core of Assignment 4.
+
+\textbf{Study:} \textbf{05} slide 18 · \textbf{Assignment 4} slides 10--14 · Practice Book Q4.
+
+\hypertarget{d3.-barycentric-coordinates}{%
+\subsection{D3. Barycentric coordinates}\label{d3.-barycentric-coordinates}}
+
+\textbf{What it is.} A second way to name a point in a triangle: \(p = \alpha a + \beta b + \gamma c\) with \(\alpha + \beta + \gamma = 1\).
+
+\textbf{Key facts:}
+
+\begin{itemize}
+\tightlist
+\item
+  Unique for any non-degenerate (non-collinear) triangle.
+\item
+  \textbf{Ratio of areas:} \(\alpha = \operatorname{area}(p, b, c) / \operatorname{area}(a, b, c)\), and similarly for \(\beta\), \(\gamma\). Each weight is the area of the small triangle \emph{opposite} its vertex.
+\item
+  \(p\) is \textbf{inside} the triangle exactly when all three weights are ≥ 0. A negative weight means you're outside, past the opposite edge.
+\item
+  They are linear functions of \(p\), so they're cheap to update pixel by pixel.
+\item
+  Link to D2: \(\beta = u\), \(\gamma = v\), \(\alpha = 1 - u - v\).
+\end{itemize}
+
+\textbf{Explanation.} Imagine three magnets at the corners. \(\alpha , \beta , \gamma\) say how strongly each corner pulls \(p\). If \(p\) sits on corner \(a\), then \(\alpha = 1\) and the others are 0. At the centroid all three are 1/3. The same weights let you \textbf{interpolate anything} stored at the corners: colour, normals, UVs, depth.
+
+\textbf{On the exam:} the heart of predicted \textbf{Q4}, and they reappear in texture mapping (Q8).
+
+\textbf{Study:} \textbf{10} slides 10--14 (and 15--17 for interpolation) · \textbf{02} slides 15--16 (triangle area with the cross product) · Practice Book Q4.
+
+\hypertarget{d4.-implicit-surfaces-and-the-sphere}{%
+\subsection{D4. Implicit surfaces and the sphere}\label{d4.-implicit-surfaces-and-the-sphere}}
+
+\textbf{What it is.} An implicit surface is all points where \(f(p) = 0\), with \(f:\mathbb{R}^3\to\mathbb{R}\).
+
+\textbf{Key facts:}
+
+\begin{itemize}
+\tightlist
+\item
+  \(f(p) < 0\) inside, \(f(p) > 0\) outside, \(f(p) = 0\) on the surface.
+\item
+  By construction it is a \textbf{closed, watertight} shape.
+\item
+  Sphere: \(f(x, y, z) = x^2 + y^2 + z^2 - R^2\).
+\item
+  \textbf{Normal = gradient:} \(n = \nabla f / \|\nabla f\|\). For the sphere, \(\nabla f = 2p\), so \(n = p / R\).
+\end{itemize}
+
+\textbf{Explanation.} An implicit function is a test: give it any point and it tells you which side of the surface you're on. That makes inside/outside questions trivial, and it's exactly what a ray tracer needs. Substitute \(p(t) = e + t d\) into \(f = 0\) and solve for \(t\). For a sphere, or any quadric such as a tube, cone or ellipsoid, you get a quadratic \(A t^2 + B t + C = 0\). The discriminant \(\Delta = B^2 - 4AC\) tells you how many hits: none if \(\Delta < 0\), one (tangent) if \(\Delta = 0\), two if \(\Delta > 0\). Keep the \textbf{smallest \(t > 0\)}.
+
+\textbf{On the exam:} this is mock \textbf{Q1} (ray--tube) and part (a) of \textbf{Q2}.
+
+\textbf{Study:} \textbf{05} slides 12--17 (16--17 is mock Q1) · \textbf{06, 08 and 14} slides 4--5 · Practice Book Q1.
+
+\hypertarget{d5.-implicit-vs-explicit-pros-and-cons-mock-q2}{%
+\subsection{D5. Implicit vs explicit: pros and cons (mock Q2)}\label{d5.-implicit-vs-explicit-pros-and-cons-mock-q2}}
+
+\textbf{What it is.} Comparing the two ways to describe a surface.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Implicit (\(f(p) = 0\))
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Explicit / parametric (triangles, \(f(u, v)\))
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+What it gives you & a \textbf{test}: is this point inside? & a \textbf{list}: here are points on the surface \\
+Strengths & compact; CSG is easy; inside/outside is free; good for fluids and solids; easy to ray march & easy to generate points; easy to rasterize; easy to texture with UVs; GPU friendly \\
+Weaknesses & hard to rasterize; hard to list points or texture & inside/outside is hard; booleans (CSG) are hard \\
+\end{longtable}
+
+\textbf{CSG (constructive solid geometry)} with \(f < 0\) inside: union = \(\min(f_A, f_B)\), intersection = \(\max(f_A, f_B)\), difference \(A - B = \max(f_A, -f_B)\).
+
+\textbf{Why implicit surfaces suit ray tracing but not rasterization.} A ray tracer asks ``where does this ray meet the surface?'' That means solving \(f(e + t d) = 0\), which is a closed formula for quadrics and \textbf{ray marching / sphere tracing} in general. A rasterizer needs explicit triangles to project onto the screen, and an implicit function only \emph{tests} points, it doesn't \emph{list} them. So for rasterization you first have to convert it to triangles (for example with marching cubes).
+
+\textbf{On the exam:} this \emph{is} mock \textbf{Q2}.
+
+\textbf{Study:} \textbf{06, 08 and 14} slides 4--7 (slides 6--7 are mock Q2 with a model answer) · Practice Book Q2.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{part-e.-input-materials-and-textures-recap-2737}{%
+\section{Part E. Input: materials and textures (recap 27--37)}\label{part-e.-input-materials-and-textures-recap-2737}}
+
+\hypertarget{e1.-shading-variables}{%
+\subsection{E1. Shading variables}\label{e1.-shading-variables}}
+
+\textbf{What it is.} The three unit vectors at a surface point that every shading formula uses:
+
+\begin{itemize}
+\tightlist
+\item
+  \(l\): toward the \textbf{light}
+\item
+  \(v\): toward the \textbf{viewer} (camera)
+\item
+  \(n\): the surface \textbf{normal}
+\end{itemize}
+
+Plus the \textbf{half vector} \(h = (v + l) / \|v + l\|\), halfway between the light and view directions.
+
+\textbf{Explanation.} Always draw these four arrows starting \emph{at} the surface point, and normalize them. Most mistakes come from an arrow pointing the wrong way (for example \(l\) from the light instead of toward it) or from forgetting to normalize.
+
+\textbf{Study:} \textbf{05} slide 20.
+
+\hypertarget{e2.-diffuse-vs-specular}{%
+\subsection{E2. Diffuse vs specular}\label{e2.-diffuse-vs-specular}}
+
+\textbf{What it is.} Two kinds of reflection.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Diffuse (Lambert):} \(k_d \cdot I \cdot \max(0, n \cdot l)\). A matte surface. Brightness depends only on the angle to the light, \textbf{not on the viewer}.
+\item
+  \textbf{Specular (Blinn--Phong):} \(k_s \cdot I \cdot \max(0, n \cdot h)^p\). A shiny highlight that \textbf{moves when the viewer moves}. A bigger exponent \(p\) gives a smaller, sharper highlight. From glossy to a perfect mirror, the highlight gets tighter.
+\end{itemize}
+
+\textbf{Explanation.} Chalk looks the same from every angle: that's diffuse. A shiny apple has a bright spot that slides as you walk around it: that's specular. The \(\max(0, \dots )\) stops lights \emph{behind} the surface from making it darker.
+
+\textbf{When is each term at its maximum?} Diffuse is largest when \(n \cdot l = 1\): the light is straight above the surface, along the normal, wherever the viewer is. Specular is largest when \(n \cdot h = 1\), so \(h = n\): the viewer sits exactly in the mirror direction of the light. Ambient is a constant and never changes. A past student remembers being asked exactly this.
+
+\textbf{On the exam:} \textbf{Q5} loves ``which term changes when the camera moves?'' (only specular).
+
+\textbf{Study:} \textbf{05} slides 21--22 and 26--27 · Practice Book Q5 and C (PC.1).
+
+\hypertarget{e3.-noise-and-perlin-noise}{%
+\subsection{E3. Noise and Perlin noise}\label{e3.-noise-and-perlin-noise}}
+
+\textbf{What it is.} A way to make natural-looking random patterns (marble, clouds, wood) with a function instead of an image.
+
+\textbf{What we want from noise:} controllable appearance, compact, continuous, \textbf{non-periodic}, fast, and usable on 3D objects (mapped to the surface or as a 3D function).
+
+\textbf{Perlin noise algorithm (2D):}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  A regular grid (lattice) has a random \textbf{unit gradient vector} \(v(c_i)\) at every corner.
+\item
+  For a point \(p\), find the 4 corners of its cell, \(c_1 \dots c_4\).
+\item
+  For each corner, compute the dot product \(v(c_i) \cdot (p - c_i)\).
+\item
+  Return the \textbf{bilinear interpolation} of those 4 dot products at \(p\).
+\end{enumerate}
+
+\textbf{Explanation.} Each corner has an arrow that says ``increase in this direction''. The dot product measures how far \(p\) lies in that direction from the corner. Blending the four values smoothly gives a value that changes gently from point to point. Pure random pixels look like TV static; Perlin noise looks like a landscape. Two facts often asked: the value is \textbf{0 at every lattice corner} (because \(p - c_i = 0\) there), and summing \textbf{octaves} (the same noise at double the frequency and half the amplitude) adds detail and hides that grid pattern. A smooth fade such as \(3w^2 - 2w^3\) instead of a straight line removes visible creases at cell edges.
+
+\textbf{On the exam:} part of predicted \textbf{Q8}; it was Assignment 3.
+
+\textbf{Study:} \textbf{06, 08 and 14} slides 8--10 (Perlin by hand) · Practice Book Q8.
+
+\hypertarget{e4.-bump-mapping-vs-displacement-mapping}{%
+\subsection{E4. Bump mapping vs displacement mapping}\label{e4.-bump-mapping-vs-displacement-mapping}}
+
+\textbf{What it is.} Two ways to add surface detail.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Bump (and normal) mapping:} the texture stores \textbf{normals} (or normal offsets). Only the \textbf{shading} changes; the geometry stays flat.
+\item
+  \textbf{Displacement mapping:} the texture stores \textbf{offsets} that actually \textbf{move the surface}, usually along the normal.
+\end{itemize}
+
+\textbf{Explanation.} Bump mapping is a lighting trick: a flat wall looks bumpy because each pixel is lit as if tilted. But look at its edge (the \textbf{silhouette}) and it's still a straight line, and the bumps cast no real shadows. Displacement mapping really moves the vertices, so the silhouette is bumpy too, but you need a finely subdivided mesh and it costs more.
+
+\textbf{On the exam:} an ``explain the difference'' part in \textbf{Q8}.
+
+\textbf{Study:} \textbf{13} slides 5--7 · Practice Book Q8.
+
+\hypertarget{e5.-texture-mapping-with-uv-coordinates}{%
+\subsection{E5. Texture mapping with UV coordinates}\label{e5.-texture-mapping-with-uv-coordinates}}
+
+\textbf{What it is.} Gluing an image onto a surface. Each vertex stores a texture coordinate \((u, v)\) into the image.
+
+\textbf{How it works (recap ``What do you need?''):}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Each triangle vertex has a 3D position and a 2D \((u, v)\).
+\item
+  For a pixel inside the triangle, \textbf{interpolate the UVs} with barycentric weights (D3).
+\item
+  \textbf{Look up} the texture at that \((u, v)\). The texture value itself is interpolated (filtered) before the shader uses it.
+\end{enumerate}
+
+\textbf{Filtering.} \textbf{Nearest} picks the closest texel (blocky). \textbf{Bilinear} blends the 4 nearest texels: lerp along \(u\) on both rows, then lerp along \(v\). When one pixel covers \textbf{many} texels (far away, minification) you get shimmering and moiré, which \textbf{mipmaps} fix: pre-shrunk copies at 1/2, 1/4, \ldots, costing only about \textbf{4/3} of the original memory. When one texel covers \textbf{many} pixels (close up, magnification) bilinear filtering smooths it.
+
+\textbf{On the exam:} ``describe texture mapping'' and a bilinear computation in \textbf{Q8}.
+
+\textbf{Study:} \textbf{13} slides 9--14 (UV mapping), 16--18 (bilinear), 19--23 (mipmaps) · Practice Book Q8.
+
+\hypertarget{e6.-what-makes-a-good-parametrization}{%
+\subsection{E6. What makes a good parametrization}\label{e6.-what-makes-a-good-parametrization}}
+
+\textbf{What it is.} A parametrization is the map between a 3D surface and the flat UV domain. ``Good'' usually means:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Low geometric distortion:} shapes and areas are preserved, so a checkerboard stays square and evenly sized.
+\item
+  \textbf{Bijectivity:} one-to-one, so no triangles fold over or overlap in UV space.
+\item
+  \textbf{Few cuts and charts:} fewer seams where the texture can show breaks.
+\end{itemize}
+
+\textbf{Explanation.} Think of peeling an orange and flattening the peel. You can't flatten a sphere without stretching or cutting it. More cuts (more charts) means less stretching but more seams. One cut means fewer seams but more stretching. That trade-off is a classic ``explain'' question.
+
+\textbf{Study:} \textbf{06, 08 and 14} slides 19 and 21--22 · Practice Book Q8.
+
+\hypertarget{e7.-harmonic-mapping}{%
+\subsection{E7. Harmonic mapping}\label{e7.-harmonic-mapping}}
+
+\textbf{What it is.} A standard way to compute UVs for a disk-shaped patch of mesh.
+
+\textbf{How it works:} pin the boundary vertices onto a convex shape (for example a circle or square) in UV space. Every interior vertex's UV is set to the \textbf{weighted average of its neighbours}: \(u_i = \sum k_{ij} u_j / \sum k_{ij}\). That gives one sparse linear system; solve it.
+
+\textbf{Explanation.} Picture the mesh edges as rubber bands. Nail the outer ring to a circle on a table and let the inside settle; each interior point comes to rest where its neighbours' pulls balance. With \textbf{positive weights and a convex boundary}, the result has no fold-overs (Tutte's theorem). Uniform weights are simple; cotangent weights follow the 3D shape better but can turn negative, which removes the guarantee.
+
+\textbf{Study:} \textbf{06, 08 and 14} slide 20 · Practice Book Q8.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{part-f.-renderer-1-ray-tracing-recap-3846}{%
+\section{Part F. Renderer 1: ray tracing (recap 38--46)}\label{part-f.-renderer-1-ray-tracing-recap-3846}}
+
+\hypertarget{f1.-the-final-shading-equation}{%
+\subsection{F1. The final shading equation}\label{f1.-the-final-shading-equation}}
+
+\textbf{Key formula:}
+
+\(L = k_a I_a + k_d I \max(0, n \cdot l) + k_s I \max(0, n \cdot h)^p\)
+
+i.e.~\textbf{ambient + diffuse + specular}. With several lights, compute the diffuse and specular terms for each visible light and \textbf{add them up}; add ambient once.
+
+\textbf{Explanation.} Ambient is a constant floor so nothing is pitch black. Diffuse depends on the light angle. Specular depends on the light \emph{and} the viewer. Point lights often fade with distance (\(I / r^2\)). Compute each RGB channel separately.
+
+\textbf{On the exam:} the compute part of predicted \textbf{Q5}. Expect to evaluate it for given vectors.
+
+\textbf{Study:} \textbf{05} slides 23--25 · Practice Book Q5.
+
+\hypertarget{f2.-shadows-and-shadow-rays}{%
+\subsection{F2. Shadows and shadow rays}\label{f2.-shadows-and-shadow-rays}}
+
+\textbf{What it is.} A point is in shadow for a light if something blocks the straight path from the point to that light.
+
+\textbf{Algorithm (Assignment 3, Ex 2 \texttt{is\_light\_visible}):} from the hit point \(p\), cast a ray toward the light. If it hits anything \textbf{before reaching the light}, skip that light's diffuse and specular terms (keep ambient).
+
+\textbf{The epsilon trick.} Because of rounding, the computed \(p\) can sit just below its own surface, so the shadow ray would ``hit itself'' at \(t \approx 0\) and everything would look shadowed (\textbf{shadow acne}). Start the shadow ray at \(t = \varepsilon\) (or at \(p + \varepsilon n\)). Also, only count hits with \(t\) less than the distance to the light: a blocker \emph{behind} the light doesn't cast a shadow.
+
+\textbf{On the exam:} the ``explain a case'' part of \textbf{Q5}.
+
+\textbf{Study:} \textbf{05} slide 29 · Practice Book Q5.
+
+\hypertarget{f3.-mirror-reflection}{%
+\subsection{F3. Mirror reflection}\label{f3.-mirror-reflection}}
+
+\textbf{Key formula:} \(r = d - 2(d \cdot n) n\) with \(n\) a unit normal.
+
+\textbf{Explanation.} Split the incoming direction into a part along the surface and a part along the normal. A mirror keeps the along-surface part and flips the normal part. A ray tracer then traces the reflected ray recursively and adds its colour, weighted by how reflective the surface is, with a maximum bounce count so it stops. (Mirror reflection is in 05 Ray Tracing and \textbf{in range}; only path tracing from Ray Tracing II is out.)
+
+\textbf{Study:} \textbf{05} slides 30--32 · Practice Book Q5.
+
+\hypertarget{f4.-the-basic-ray-tracing-algorithm}{%
+\subsection{F4. The basic ray tracing algorithm}\label{f4.-the-basic-ray-tracing-algorithm}}
+
+\textbf{The three steps:}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Generate} a ray for each pixel (Part C).
+\item
+  \textbf{Intersect} it with every object; keep the \textbf{closest} hit, the smallest \(t > 0\).
+\item
+  \textbf{Shade} the hit point: shading equation, shadow rays, reflection.
+\end{enumerate}
+
+\textbf{Explanation.} Practise saying this as a full answer: input (camera, objects, lights, materials), the loop, the closest-hit rule, the shading, the output (the image). That is the ``describe an algorithm'' format the instructor uses.
+
+\textbf{Study:} \textbf{05} slides 3 and 33--34 · Practice Book Q5 and C (C.1, part b).
+
+\hypertarget{f4b.-depth-of-field-assignment-3-bonus}{%
+\subsection{F4b. Depth of field (Assignment 3 bonus)}\label{f4b.-depth-of-field-assignment-3-bonus}}
+
+\textbf{What it is.} Real cameras have a lens with a finite opening (aperture), so only objects at one distance, the \textbf{focal plane}, are sharp. Our perspective ray tracer is a pinhole camera: every ray starts at one point, so everything is sharp.
+
+\textbf{How to add it to a ray tracer.} For each pixel, find the point \(q\) where its normal ray meets the focal plane. Shoot several rays from random points on a lens disc around the eye, all aimed at \(q\), and average their colours. Points on the focal plane are hit by all of them at the same spot: sharp. Points nearer or farther are hit at different spots: blurred. A bigger aperture gives more blur; an aperture of 0 is the pinhole camera again.
+
+\textbf{Explanation.} It costs many rays per pixel, and with too few the blur is noisy. It is natural in a ray tracer and hard in a rasterizer, which has no rays to vary.
+
+\textbf{On the exam:} a past student remembers a depth of field question. It is on \textbf{07} slide 32 (the Assignment 3 bonus effects). It was removed from the deck on Dec 1 as a bonus topic and is back now.
+
+\textbf{Study:} \textbf{07} slide 32 · Practice Book C (C.7, PC.3).
+
+\hypertarget{f5.-acceleration-spatial-index-vs-bounding-volume-hierarchy}{%
+\subsection{F5. Acceleration: spatial index vs bounding volume hierarchy}\label{f5.-acceleration-spatial-index-vs-bounding-volume-hierarchy}}
+
+\textbf{What it is.} With many objects, testing every one per ray is slow (O(n)). The recap gives two main ideas:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Index space itself (spatial index):} grids, k-d trees, octrees, BSP trees. Space is cut into cells; an object can land in several cells, but cells never overlap.
+\item
+  \textbf{Group the primitives (bounding volume hierarchy, BVH):} a tree of boxes around groups of objects. Each object is stored once, but sibling boxes can overlap.
+\end{enumerate}
+
+\textbf{The AABB tree (Assignment 4).} Each node stores an axis-aligned box around all triangles below it. Build top-down: split the triangles (for example at the median along the longest axis), recurse, and make each parent box the union of its children. Traverse: if the ray misses a box, skip everything inside. If it hits, go down. Keep the closest \(t\) found so far, and \textbf{don't stop at the first box hit}: boxes overlap, and a box hit is only a candidate.
+
+\textbf{Slab test (ray vs box).} For each axis, \(t_1 = (min - e)/d\) and \(t_2 = (max - e)/d\); swap so \(t_1 \le t_2\). Then \(t_{\text{enter}} = \max\text{ of the } t_1\), \(t_{\text{exit}} = \min\text{ of the } t_2\). The ray hits the box if \(t_{\text{enter}} \le t_{\text{exit}}\) and \(t_{\text{exit}} \ge 0\). If a direction component is 0, the ray is inside that slab for all \(t\) or for none.
+
+\textbf{On the exam:} \textbf{backup B1} in the Practice Book; could replace one of Q4 to Q8.
+
+\textbf{Study:} \textbf{07} slides 5--16 and 19--23 · \textbf{Assignment 4} slides 17--30 · Practice Book B1.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{part-g.-renderer-2-rasterization-recap-4757}{%
+\section{Part G. Renderer 2: rasterization (recap 47--57)}\label{part-g.-renderer-2-rasterization-recap-4757}}
+
+\hypertarget{g1.-the-rasterization-pipeline}{%
+\subsection{G1. The rasterization pipeline}\label{g1.-the-rasterization-pipeline}}
+
+\textbf{The stages:} vertex attributes and uniforms → \textbf{vertex shader} → primitive assembly → \textbf{rasterization} → \textbf{fragment shader} → \textbf{blending} → RGBA image.
+
+\textbf{Explanation.} The \textbf{vertex shader} runs once per vertex and decides \emph{where} it lands on screen (applies the transforms). \textbf{Assembly} groups vertices into triangles. \textbf{Rasterization} finds which pixels each triangle covers (as \emph{fragments}) and interpolates the vertex data. The \textbf{fragment shader} runs once per fragment and decides \emph{what colour} it is. \textbf{Blending} combines fragments into the framebuffer, with the depth test. \textbf{Attributes} differ per vertex (position, normal, UV); \textbf{uniforms} are the same for the whole draw (matrices, light position).
+
+\textbf{On the exam:} ``describe the pipeline'' in \textbf{Q7}.
+
+\textbf{Study:} \textbf{11} slides 5--13 · Practice Book Q7 and C (C.2, part a).
+
+\hypertarget{g2.-the-viewing-transformation}{%
+\subsection{G2. The viewing transformation}\label{g2.-the-viewing-transformation}}
+
+\textbf{What it is.} The chain of matrices that takes a vertex from its model to the screen:
+
+object space →(\textbf{model})→ world space →(\textbf{camera})→ camera space →(\textbf{projection})→ canonical view volume →(\textbf{viewport})→ screen space
+
+In one line, with column vectors (read right to left): \(p_{\text{screen}} = M_{\text{vp}} \cdot M_{\text{proj}} \cdot M_{\text{cam}} \cdot M_{\text{model}} \cdot p\).
+
+\textbf{Explanation (this is what the prof wants: what each does, not the formulas).} Model puts the object in the scene. Camera moves the world so the camera sits at the origin looking down \(-z\). Projection squeezes the visible volume into the cube \([-1, 1]^3\). Viewport stretches that cube to pixel coordinates. \textbf{Homogeneous coordinates} (a 4th coordinate: \(w = 1\) for points, \(w = 0\) for directions) let translation be a matrix too, so the whole chain is one product.
+
+\textbf{On the exam:} the ``describe the pipeline'' part of predicted \textbf{Q6}.
+
+\textbf{Study:} \textbf{09} slides 3--4 and 24--29 (skim 16 and 21 for what projection and viewport do; the formula slides 12, 17--19, 21--23 are not required) · \textbf{06, 08 and 14} slides 12--13 (homogeneous coordinates) · Exam Focus 4.7 · Practice Book Q6.
+
+\hypertarget{g3.-perspective-projection}{%
+\subsection{G3. Perspective projection}\label{g3.-perspective-projection}}
+
+\textbf{What it is.} Making far things look smaller by \textbf{dividing by depth}.
+
+\textbf{Key facts:}
+
+\begin{itemize}
+\tightlist
+\item
+  Similar triangles: \(y_s = d \cdot y / z\).
+\item
+  Division isn't linear, but homogeneous coordinates encode it: put \(z\) into \(w\), then divide by \(w\) at the end.
+\item
+  The perspective step maps the frustum (pyramid) to a box, and then the orthographic step finishes the job: \textbf{perspective = orthographic after one extra squash, plus one division by \(w\)}. (The entries of \(P\) are \textbf{not required}, per the prof.)
+\item
+  Depth after the divide is \textbf{not linear} in \(z\): more precision near the camera, less far away.
+\item
+  Field of view: \(t = |n| \tan(\theta /2)\), \(r = t \cdot \text{aspect}\), \(b = -t\), \(l = -r\).
+\end{itemize}
+
+\textbf{Explanation.} ``Until now'' (recap 51), every transform kept straight lines and was linear in the coordinates. Perspective needs a division by \(z\). The trick is to let the matrix copy \(z\) into the last coordinate, so dividing by \(w\) performs the division by depth. Orthographic projection never divides, so sizes don't change with distance.
+
+\textbf{On the exam:} the similar-triangles derivation of \(y_s = dy/z\) and ``why can't an affine matrix do this?'' in predicted \textbf{Q6}. Deriving the third row of \(P\) or pushing a point through it is out of scope.
+
+\textbf{Study:} \textbf{12} slides 5, 11--16, 18 and 22--25 · Practice Book Q6.
+
+\hypertarget{g4.-triangle-rasterization}{%
+\subsection{G4. Triangle rasterization}\label{g4.-triangle-rasterization}}
+
+\textbf{Algorithm (recap 53):} for each pixel \((x, y)\) (in practice, only inside the triangle's bounding box), compute \((\alpha , \beta , \gamma )\); if all three are in \([0, 1]\), set the pixel. Then interpolate colour, depth, normals and UVs with the same weights.
+
+\textbf{Explanation.} It's barycentric coordinates (D3) used as an inside test. The bounding box avoids testing the whole screen. Sharing the edge rule between neighbouring triangles avoids gaps or double-drawn pixels.
+
+\textbf{On the exam:} ``describe triangle rasterization'' in predicted \textbf{Q4}.
+
+\textbf{Study:} \textbf{10} slides 19--21 · Practice Book Q4.
+
+\hypertarget{g5.-the-z-buffer-and-z-fighting}{%
+\subsection{G5. The z-buffer and z-fighting}\label{g5.-the-z-buffer-and-z-fighting}}
+
+\textbf{What it is.} The standard way to decide which surface is visible at each pixel.
+
+\textbf{Algorithm:} keep a depth buffer alongside the image. When a new fragment arrives, draw it \textbf{only if it is closer} than the depth already stored, then store its depth. It always works, it's cheap, and it's the default on all graphics hardware. \textbf{You still have to sort for transparency} (B3).
+
+\textbf{z-fighting.} The depth buffer has limited bits (it is quantized). Two surfaces very close in depth can round to the same value, so pixels flicker between them. Fixes: push the near plane farther out (depth precision is concentrated near it), use more depth bits, or separate the surfaces.
+
+\textbf{Why not just sort objects?} Sorting whole objects by depth (the painter's algorithm) fails when objects intersect or overlap cyclically. The z-buffer decides per pixel, so it handles both.
+
+\textbf{On the exam:} \textbf{Q7} (``depth sorting vs z-buffer'', ``what is z-fighting'').
+
+\textbf{Study:} \textbf{10} slides 23--28 · Practice Book Q7.
+
+\hypertarget{g6.-2d-transformations-backup-b3}{%
+\subsection{G6. 2D transformations (in scope: chaining)}\label{g6.-2d-transformations-backup-b3}}
+
+\textbf{What it is.} Scaling, rotation, shear and translation as matrices, combined into one. \textbf{The prof named this explicitly:} chain a sequence of transformations and compute the result with matrix multiplication.
+
+\textbf{Key facts:}
+
+\begin{itemize}
+\tightlist
+\item
+  With column vectors, the \textbf{rightmost matrix acts first}: \(T R S p\) scales, then rotates, then translates.
+\item
+  Rotate about a pivot \(c\): \(T(c) R T(-c)\).
+\item
+  Normals transform with the \textbf{inverse transpose}: \(n' = (M^{-1})^{T} n\), so they stay perpendicular under non-uniform scaling.
+\end{itemize}
+
+\textbf{Worked example.} Scale by \((2,1)\), then rotate \(90^\circ\), then translate by \((3,1)\): \(M = T R S = \begin{bmatrix}0&-1&3\\2&0&1\\0&0&1\end{bmatrix}\), and \(M(1,2,1)^T = (1,3,1)\).
+
+\textbf{Study:} \textbf{06, 08 and 14} slides 12--17 · Exam Focus chapter 4 (every multiplication written out, 5 practice problems) · Practice Book Q6 (d), P6.2, P6.5.
+
+\hypertarget{g7.-point-in-polygon-backup-b2-assignment-1}{%
+\subsection{G7. Point in polygon (backup B2, Assignment 1)}\label{g7.-point-in-polygon-backup-b2-assignment-1}}
+
+\textbf{What it is.} Is a 2D point inside a polygon? Take a point guaranteed to be outside (beyond the polygon's bounding box), draw the segment to it and count edge crossings: \textbf{odd means inside, even means outside}. Each crossing is a segment--segment test (signs of 2D cross products). Handle a segment passing exactly through a vertex consistently.
+
+\textbf{The prof singled out A1.} Be able to describe this algorithm in numbered steps, in words, with a sketch.
+
+\textbf{Study:} Exam Focus chapter 1 · \textbf{02} slides 33--36 · Practice Book B2.
+
+\hypertarget{g8.-a5}{%
+\subsection{G8. Assignment 5: rasterizing a 3D model}\label{g8.-a5}}
+
+\textbf{What it is.} A5 renders the A4 meshes by rasterization: vertex shader (all transformations), rasterization (barycentric inside test, interpolation), fragment shader (colour), blending shader (depth test). Then wireframe, flat vs per-vertex shading (duplicate vertices for flat; average and normalise face normals for per-vertex), rotation about the barycenter \(T(c) R_y T(-c)\), and a perspective camera with lighting in camera space.
+
+\textbf{The prof singled out A5.} Be able to describe each of these in words.
+
+\textbf{Study:} Exam Focus chapter 2 · \textbf{11} slides 4--13 · \textbf{10} slides 19--28.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{part-h.-the-mock-questions-recap-5972}{%
+\section{Part H. The mock questions (recap 59--72)}\label{part-h.-the-mock-questions-recap-5972}}
+
+The instructor showed three full questions. Expect the real final to look like these.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Mock
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Topic
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+This guide
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Deck slides
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Practice Book
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Q1. Ray--tube intersection} & Substitute the ray into \(y^2 + z^2 = r^2\), solve the quadratic, take the smallest \(t > 0\), normal \((0, y, z)/r\). & D1, D4 & \textbf{05} 16--17 & Q1 \\
+\textbf{Q2. Implicit vs explicit surfaces} & One example of each, two advantages of each, why implicit suits ray tracing but not rasterization. & D4, D5 & \textbf{06, 08 and 14} 6--7 & Q2 \\
+\textbf{Q3. Orthographic vs perspective rays} & Pixel centre on the image plane, the ray for each projection, how the images differ. & C1--C3 & \textbf{05} 9--10 & Q3 \\
+\end{longtable}
+
+\textbf{Why does the tube's normal have no x part?} The tube \(y^2 + z^2 = r^2\) doesn't depend on \(x\), so \(\partial f/\partial x = 0\). The surface looks the same all along its axis.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{last-day-checklist}{%
+\section{Last-day checklist}\label{last-day-checklist}}
+
+Can you do each of these from a blank page?
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  Explain ray tracing vs rasterization with a table (A2).
+\item[$\square$]
+  Composite one colour over another and say why order matters (B3).
+\item[$\square$]
+  Build \(u, v, w\) from \(e, g, t\) (C1) and compute \(h\) from the field of view (C2).
+\item[$\square$]
+  Write both the orthographic and the perspective ray for pixel \((i, j)\) (C3).
+\item[$\square$]
+  Intersect a ray with a sphere or tube, and give the normal (D4).
+\item[$\square$]
+  Compute barycentric coordinates and decide inside or outside (D3).
+\item[$\square$]
+  Give two pros of implicit and two of explicit surfaces, plus CSG with min and max (D5).
+\item[$\square$]
+  Evaluate \(L = k_a I_a + k_d I \max(0, n\cdot l) + k_s I \max(0, n\cdot h)^p\) (F1).
+\item[$\square$]
+  Explain shadow rays and the epsilon offset (F2), and reflect a direction (F3).
+\item[$\square$]
+  Say when diffuse and when specular is at its maximum (E2).
+\item[$\square$]
+  Explain how depth of field works in a ray tracer (F4b).
+\item[$\square$]
+  Draw perspective rays next to orthographic rays and say when to use each (C3).
+\item[$\square$]
+  Choose ray tracing or rasterization for a game and for a film, and justify it (A2).
+\item[$\square$]
+  Compute one Perlin sample and explain octaves (E3).
+\item[$\square$]
+  Bump vs displacement, and nearest vs bilinear vs mipmap (E4, E5).
+\item[$\square$]
+  Name the stages of the rasterization pipeline and of the viewing transformation (G1, G2).
+\item[$\square$]
+  Explain the divide by \(w\) and why depth is not linear (G3).
+\item[$\square$]
+  Explain the z-buffer, z-fighting and why transparency still needs sorting (G5).
+\item[$\square$]
+  Explain what makes a good parametrization and how harmonic mapping works (E6, E7).
+\item[$\square$]
+  Slab test, and why BVH traversal can't stop at the first box hit (F5).
+\end{itemize}

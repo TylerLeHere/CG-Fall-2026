@@ -1,0 +1,188 @@
+\chap{2 \textperiodcentered\ Generating rays: orthographic vs perspective}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{A ray} (05 p.\,9): $\ \mathbf{p}(t)=\mathbf{e}+t\,\mathbf{d},\quad t\ge0$. $\mathbf{e}$ = origin, $\mathbf{d}$ = direction, $t$ = how far along.
+\item \textbf{Camera frame} (05 p.\,11; 09 p.\,32): eye $\mathbf{e}$ and three unit axes $\mathbf{u}$ (right), $\mathbf{v}$ (up), $\mathbf{w}$ (\textbf{backwards}: the camera looks along $-\mathbf{w}$). A point described in this frame: $\mathbf{p}=\mathbf{e}+u\,\mathbf{u}+v\,\mathbf{v}+w\,\mathbf{w}$.
+\item \textbf{Image plane size} (A3 Ex.\,1; 15 p.\,70): image plane at distance $f$ in front of the eye, vertical field of view $\theta$, $n_x\times n_y$ pixels:
+\[h=f\tan\frac{\theta}{2}\ \ (\text{half height}),\qquad a=h\cdot\frac{n_x}{n_y}\ \ (\text{half width}).\]
+\item \textbf{Centre of pixel $(i,j)$} ($i$ = column from the left, $j$ = row from the \textbf{bottom}, both starting at 0):
+\[x_s=-a+2a\,\frac{i+0.5}{n_x},\qquad y_s=-h+2h\,\frac{j+0.5}{n_y}.\]
+\item \textbf{Orthographic ray} (05 p.\,12): origin $\ \mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v}$ (on the pixel),\quad direction $\ -\mathbf{w}$ (the same for every pixel).
+\item \textbf{Perspective ray} (05 p.\,13): origin $\ \mathbf{e}$ (the same for every pixel),\quad direction $\ x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w}$ (= pixel position minus eye).
+\end{itemize}
+\end{formulabox}
+\begin{srcbox}
+Slides: \textbf{05 Ray Tracing} p.\,3 (the 3 steps of ray tracing), p.\,4--6 (parallel vs perspective projection), p.\,9--13 (computing rays); \textbf{07 Spatial Data Structures} p.\,8--10 (A3 Ex.\,1 field of view); \textbf{15 Final} p.\,68--72 (mock Q3 with answer).\\
+Assignments: \textbf{A2} Ex.\,1 task 6 (``modify the ray equation for perspective projection''); \textbf{A3} Ex.\,1 (compute $h$ = \texttt{image\_y} from the field of view); \textbf{A4} Ex.\,1 task 4 (\texttt{image\_y}, \texttt{image\_x}).
+\end{srcbox}
+
+\sect{2.1 What ray tracing does, in one picture}
+\begin{ideabox}
+A ray tracer makes an image \textbf{one pixel at a time}. For each pixel it does three things (05 p.\,3):
+\textbf{(1) generate a ray} that goes through that pixel; \textbf{(2) intersect} it with every object and keep the closest hit; \textbf{(3) shade}: compute the colour at that hit point. This chapter is step (1).
+\end{ideabox}
+\begin{center}
+\begin{tikzpicture}[scale=0.9,>=Stealth]
+\fill[exblue] (0,0) circle(2.5pt) node[left]{eye $\mathbf{e}$};
+\draw[thick] (3,-1.5)--(3,1.5) node[above]{\small image plane (pixel grid)};
+\foreach \y in {-1.5,-1,-0.5,0,0.5,1,1.5} \draw (2.9,\y)--(3.1,\y);
+\draw[exgreen!60!black,thick] (7,1) circle(0.8);
+\node[exgreen!60!black] at (7,2.1) {\small object};
+\draw[exred,thick,->] (0,0)--(6.21,0.887);
+\fill[exred] (3,0.43) circle(1.8pt);
+\fill[examber] (6.21,0.887) circle(2.2pt);
+\node[exred,font=\small] at (1.4,-0.45) {ray through a pixel};
+\node[examber!80!black,font=\small] at (5.9,-0.35) {hit: shade here};
+\end{tikzpicture}
+\end{center}
+
+\sect{2.2 The camera's own axes $\mathbf{u},\mathbf{v},\mathbf{w}$}
+\begin{ideabox}
+The camera has its own little coordinate system: $\mathbf{u}$ points to the right of the image, $\mathbf{v}$ points up, and $\mathbf{w}$ points \textbf{backwards}, out of the back of the camera. So the camera \textbf{looks along $-\mathbf{w}$}. In the simplest setup (A2), $\mathbf{e}=(0,0,0)$, $\mathbf{u}=(1,0,0)$, $\mathbf{v}=(0,1,0)$, $\mathbf{w}=(0,0,1)$, and the camera looks down the $-z$ axis.
+\end{ideabox}
+Why backwards? So that $\mathbf{u},\mathbf{v},\mathbf{w}$ is a right-handed frame like $x,y,z$ ($\mathbf{u}\times\mathbf{v}=\mathbf{w}$). It is just a convention, but it is why every formula has $-\mathbf{w}$ or $-f\mathbf{w}$ in it.
+\begin{qcheck}
+A camera has $\mathbf{w}=(0,0,1)$. In which direction does it look? A point at $z=-5$: in front of or behind the camera?
+\end{qcheck}
+
+\sect{2.3 How big is the image plane? ($h$ from the field of view)}
+\begin{ideabox}
+The pixel grid is a rectangle floating at distance $f$ in front of the eye. Its half-height $h$ comes from the vertical field of view $\theta$: half the angle, $\theta/2$, sits in a right triangle with adjacent side $f$ and opposite side $h$, so $\tan(\theta/2)=h/f$. The half-width $a$ follows from the image shape (the aspect ratio $n_x/n_y$), so pixels are square.
+\end{ideabox}
+\begin{center}
+\begin{tikzpicture}[scale=1,>=Stealth]
+\fill (0,0) circle(2pt) node[left]{$\mathbf{e}$};
+\draw[thick] (4,-1.6)--(4,1.6);
+\draw (0,0)--(4,1.6); \draw (0,0)--(4,-1.6);
+\draw[dashed] (0,0)--(4,0);
+\draw[<->,exred] (4.3,0)--(4.3,1.6) node[midway,right]{$h$};
+\draw[<->,exblue] (0,-0.3)--(4,-0.3) node[midway,below]{$f$};
+\draw (1.1,0) arc(0:21.8:1.1); \node at (1.5,0.25) {\small $\theta/2$};
+\node[right] at (5,0.3) {$\tan\dfrac{\theta}{2}=\dfrac{h}{f}\ \Rightarrow\ h=f\tan\dfrac{\theta}{2}$};
+\end{tikzpicture}
+\end{center}
+\begin{workedbox}{sizes}
+$f=1$, $\theta=90^\circ$, image $4\times2$ pixels. $h=1\cdot\tan45^\circ=1$. $a=h\cdot n_x/n_y=1\cdot4/2=2$. So the image plane spans $x_s\in[-2,2]$ and $y_s\in[-1,1]$. Each pixel is $2a/n_x=1$ wide and $2h/n_y=1$ tall: square \ok.
+\end{workedbox}
+\textbf{Values to know without a calculator:} $\tan45^\circ=1$, $\tan30^\circ=1/\sqrt3\approx0.577$, $\tan60^\circ=\sqrt3\approx1.73$.
+\begin{qcheck}
+$f=2$, $\theta=90^\circ$, image $6\times3$. Find $h$, $a$ and the size of one pixel.
+\end{qcheck}
+
+\sect{2.4 Where is the centre of pixel $(i,j)$?}
+\begin{ideabox}
+Start at the left edge $-a$. Each pixel is $2a/n_x$ wide. To reach the \textbf{centre} of column $i$, step over $i$ whole pixels and then half a pixel more: that is the $+0.5$. Same vertically from the bottom edge $-h$.
+\end{ideabox}
+\begin{center}
+\begin{tikzpicture}[scale=1.15,>=Stealth]
+\foreach \i in {0,...,3} \foreach \j in {0,1} \draw[black!40] (\i,\j) rectangle ++(1,1);
+\foreach \i in {0,...,3} \node[above,font=\scriptsize] at (\i+0.5,2) {$i=\i$};
+\foreach \j in {0,1} \node[left,font=\scriptsize] at (0,\j+0.5) {$j=\j$};
+\node[below,font=\scriptsize] at (0,0) {$-a=-2$}; \node[below,font=\scriptsize] at (4,0) {$a=2$};
+\node[right,font=\scriptsize] at (4,0.1) {$-h=-1$}; \node[right,font=\scriptsize] at (4,1.9) {$h=1$};
+\fill[exred] (1.5,0.5) circle(2pt);
+\draw[exred,->] (1.5,0.5)--(1.5,-0.8) node[below,font=\small]{centre of $(1,0)$: $(x_s,y_s)=(-0.5,-0.5)$};
+\fill[exblue] (3.5,1.5) circle(2pt);
+\draw[exblue,->] (3.5,1.5)--(5.4,1.1) node[right,font=\small]{centre of $(3,1)$: $(1.5,0.5)$};
+\end{tikzpicture}
+\end{center}
+\begin{workedbox}{pixel $(1,0)$ of the $4\times2$ image ($a=2$, $h=1$)}
+$x_s=-2+2\cdot2\cdot\dfrac{1+0.5}{4}=-2+4\cdot0.375=-2+1.5=-0.5.$\qquad
+$y_s=-1+2\cdot1\cdot\dfrac{0+0.5}{2}=-1+0.5=-0.5.$\\
+So the pixel centre is the point $\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w}=(-0.5,-0.5,-1)$ in world coordinates (with the simple camera).
+\end{workedbox}
+\begin{warnbox}{Traps}
+Forgetting the $+0.5$ gives the pixel's corner, not its centre. Counting $j$ from the top (as in some code) flips the image: say which convention you use. Using $h$ for both directions makes a non-square image look stretched.
+\end{warnbox}
+\begin{qcheck}
+Same camera. Compute $(x_s,y_s)$ for pixel $(3,1)$ and for pixel $(0,0)$.
+\end{qcheck}
+
+\sect{2.5 Orthographic rays: all parallel}
+\begin{ideabox}
+In an orthographic (parallel) camera every ray \textbf{starts on its own pixel} and goes in the \textbf{same direction}, straight ahead, $-\mathbf{w}$ (05 p.\,12). Think of the image plane as a flat window that shines parallel beams forward.
+\end{ideabox}
+\[\text{origin}=\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v},\qquad\text{direction}=-\mathbf{w}.\]
+\textbf{Example:} pixel $(1,0)$ above: origin $(-0.5,-0.5,0)$, direction $(0,0,-1)$.
+
+\sect{2.6 Perspective rays: all through the eye}
+\begin{ideabox}
+In a perspective (pinhole) camera every ray \textbf{starts at the eye} and goes \textbf{through its pixel's centre} (05 p.\,13). So the directions are all different: they fan out from one point.
+\end{ideabox}
+\[\text{origin}=\mathbf{e},\qquad\text{direction}=(\text{pixel centre})-\mathbf{e}=x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w}.\]
+\textbf{Example:} pixel $(1,0)$: origin $(0,0,0)$, direction $(-0.5,-0.5,-1)$.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85,>=Stealth]
+\begin{scope}
+\node at (2.2,2.6) {\textbf{Orthographic}};
+\draw[thick] (0,-1.5)--(0,1.5);
+\foreach \y in {-1.2,-0.6,0,0.6,1.2} {\draw[exred,->] (0,\y)--(4.5,\y); \fill (0,\y) circle(1.5pt);}
+\draw[exgreen!60!black,thick] (2.5,0.3) circle(0.4);
+\draw[exgreen!60!black,thick] (4,-0.6) circle(0.4);
+\node[font=\scriptsize,align=center] at (2.2,-2.6) {same direction $-\mathbf{w}$,\\ different origins};
+\end{scope}
+\begin{scope}[xshift=7.5cm]
+\node at (2.5,2.6) {\textbf{Perspective}};
+\fill (-1,0) circle(2pt) node[left]{$\mathbf{e}$};
+\draw[thick] (0.5,-1.0)--(0.5,1.0);
+\foreach \y in {-0.8,-0.4,0,0.4,0.8} \draw[exred,->] (-1,0)--($(-1,0)!3.3!(0.5,\y)$);
+\draw[exgreen!60!black,thick] (2.5,0.3) circle(0.4);
+\draw[exgreen!60!black,thick] (4,-0.6) circle(0.4);
+\node[font=\scriptsize,align=center] at (2.2,-2.6) {same origin $\mathbf{e}$,\\ different directions};
+\end{scope}
+\end{tikzpicture}\\
+{\small\color{muted}This is the drawing the exam asks for (15 p.\,68 ``diagram perspective vs parallel rays''). Draw both, label origin, direction, image plane and an object.}
+\end{center}
+
+\sect{2.7 How the two images differ (and why)}
+\begin{center}
+\begin{tabularx}{\linewidth}{|p{0.22\linewidth}|X|X|}
+\hline
+\rowcolor{headbg} & \textbf{Orthographic (parallel)} & \textbf{Perspective}\\\hline
+Ray origins & one per pixel, on the image plane & all at the eye $\mathbf{e}$\\\hline
+Ray directions & all equal, $-\mathbf{w}$ & all different, eye $\to$ pixel\\\hline
+Size vs distance & an object's size on screen \textbf{does not} depend on its distance & far objects look \textbf{smaller} (foreshortening)\\\hline
+Parallel lines & stay parallel & converge to vanishing points\\\hline
+Field of view & no angle; the visible region is a box & angle $\theta$; the visible region is a pyramid (frustum)\\\hline
+Used for & CAD, modelling tools, technical drawings (05 p.\,5): measurements are true & realism: matches our eyes and real cameras (05 p.\,7)\\\hline
+\end{tabularx}
+\end{center}
+\textbf{Why the size changes:} with perspective, all rays leave one point. Two rays that hit the top and bottom of an object spread apart as they travel, so a far object fits between fewer rays (fewer pixels). With parallel rays the spacing never changes, so the object covers the same number of pixels at any distance.
+
+\begin{modelans}{generate the ray for pixel $(i,j)$}
+\textbf{Input:} camera $\mathbf{e},\mathbf{u},\mathbf{v},\mathbf{w}$; distance $f$; vertical field of view $\theta$; resolution $n_x\times n_y$; pixel $(i,j)$.\quad \textbf{Output:} a ray (origin, direction).
+\begin{enumerate}
+\item Compute the half-height of the image plane, $h=f\tan(\theta/2)$, and the half-width $a=h\,n_x/n_y$ so pixels are square.
+\item Compute the pixel's centre on the plane: $x_s=-a+2a(i+0.5)/n_x$ and $y_s=-h+2h(j+0.5)/n_y$. (Step over $i$ pixels from the left edge plus half a pixel to reach the centre.)
+\item \textbf{Orthographic:} origin $=\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v}$, direction $=-\mathbf{w}$ (the same for all pixels).
+\item \textbf{Perspective:} origin $=\mathbf{e}$, direction $=x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w}$, the vector from the eye to the pixel centre.
+\item Send the ray to the intersection step (Chapter 3), and repeat for every pixel.
+\end{enumerate}
+\textbf{Sketch:} the two-panel drawing above.
+\end{modelans}
+
+\clearpage
+\sect{Practice \textperiodcentered\ Chapter 2}
+\prob{P2.1}Camera at $\mathbf{e}=(0,0,0)$ with $\mathbf{u}=(1,0,0)$, $\mathbf{v}=(0,1,0)$, $\mathbf{w}=(0,0,1)$. $f=2$, $\theta=90^\circ$, image $4\times4$. (a) Find $h$ and $a$. (b) Find the centre of pixel $(0,3)$. (c) Give the orthographic and the perspective ray for that pixel.
+\workspace{6cm}
+\prob{P2.2}Same camera but image $8\times4$ and $f=1$. Pixel $(5,2)$: give $(x_s,y_s)$ and the perspective ray direction.
+\workspace{4cm}
+\prob{P2.3 (mock Q3, 15 p.\,68)}(a) Give the position of the centre of pixel $(i,j)$ on the image plane. (b) Give the ray origin and direction under orthographic and under perspective projection. (c) How do the two images differ? Include a drawing.
+\workspace{8cm}
+\prob{P2.4}Two identical spheres, one at distance 5 and one at distance 10 from the camera. Describe how they look in each projection, and explain why using the rays.
+\workspace{4cm}
+
+\clearpage
+\sect{Solutions \textperiodcentered\ Chapter 2}
+\textbf{Quick checks.}
+\begin{itemize}
+\item \textbf{2.2:} It looks along $-\mathbf{w}=(0,0,-1)$, the $-z$ direction. $z=-5$ is in front.
+\item \textbf{2.3:} $h=2\tan45^\circ=2$, $a=2\cdot6/3=4$. Pixel width $2a/n_x=8/6=4/3$, height $2h/n_y=4/3$ (square).
+\item \textbf{2.4:} $(3,1)$: $x_s=-2+4\cdot3.5/4=1.5$, $y_s=-1+2\cdot1.5/2=0.5$. $(0,0)$: $x_s=-2+4\cdot0.5/4=-1.5$, $y_s=-1+2\cdot0.5/2=-0.5$.
+\end{itemize}
+\sol{P2.1}(a) $h=2\tan45^\circ=2$, $a=2\cdot4/4=2$. (b) $x_s=-2+4\cdot\frac{0.5}{4}=-1.5$, $y_s=-2+4\cdot\frac{3.5}{4}=1.5$ (top-left pixel, since $j$ counts from the bottom). (c) Orthographic: origin $(-1.5,1.5,0)$, direction $(0,0,-1)$. Perspective: origin $(0,0,0)$, direction $x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w}=(-1.5,1.5,-2)$.
+\sol{P2.2}$h=1$, $a=1\cdot8/4=2$. $x_s=-2+4\cdot\frac{5.5}{8}=-2+2.75=0.75$, $y_s=-1+2\cdot\frac{2.5}{4}=-1+1.25=0.25$. Direction $(0.75,0.25,-1)$.
+\sol{P2.3}(a) $h=f\tan(\theta/2)$, $a=h\,n_x/n_y$, $x_s=-a+2a\frac{i+0.5}{n_x}$, $y_s=-h+2h\frac{j+0.5}{n_y}$; position $\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w}$. (b) Orthographic: $(\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v})+t(-\mathbf{w})$. Perspective: $\mathbf{e}+t(x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w})$. (c) Orthographic rays are parallel, so size does not depend on distance and parallel lines stay parallel; perspective rays meet at the eye, so distant objects look smaller and parallel lines converge. Drawing: Section 2.6.
+\sol{P2.4}Orthographic: both look the same size, because the parallel rays keep the same spacing at any distance, so each sphere blocks the same number of rays (pixels). Perspective: the far one looks about half as big, because the rays fan out from the eye; at distance 10 they are twice as far apart as at distance 5, so the far sphere blocks about half as many rays in each direction.

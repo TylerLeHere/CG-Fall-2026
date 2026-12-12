@@ -1,0 +1,556 @@
+\documentclass[11pt]{article}
+\newcommand{\docshort}{Q1 Ray--Tube Walkthrough}
+\input{preamble}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing}
+\setcounter{secnumdepth}{0}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{#1}}
+
+\newcommand{\e}{\vec{e}}
+\newcommand{\dd}{\vec{d}}
+\newcommand{\p}{\vec{p}}
+\newcommand{\n}{\vec{n}}
+\newcommand{\step}[1]{\par\smallskip\noindent{\color{exred}\bfseries #1}\quad}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\sffamily\Huge\color{exred} Q1 · Ray--Tube Intersection}\\[3mm]
+{\Large\color{muted} A beginner's walkthrough with every step written out}\\[2mm]
+{\color{exred}\rule{7cm}{1.5pt}}
+\end{center}
+
+\begin{questionbox}{The exam question (mock Q1, [10 marks])}
+An infinite tube of radius $r$ runs along the x-axis:
+\[
+y^2+z^2=r^2 .
+\]
+\textbf{(a)} Derive the intersection between the tube and a ray with origin $\e$ and direction $\dd$.\\
+\textbf{(b)} When does the ray miss the tube?\\
+\textbf{(c)} Give the unit normal $\n$ at the hit point $\p$.
+\end{questionbox}
+
+\begin{prepbox}{How to use this document}
+Read it top to bottom once. Nothing is skipped: every time two lines are joined, the reason is written beside it.
+Then cover the page and redo Section~3 (the algebra) on blank paper until you can write it without looking.
+Section~9 is the short answer you would actually write in the exam. Section~10 is a practice problem for you, with the solution after it.
+\end{prepbox}
+
+\tableofcontents
+\vspace{4mm}
+
+%=====================================================================
+\section{0. The big picture: what is the question really asking?}
+
+In ray tracing we shoot a ray (an infinitely thin line of light) from the camera through each pixel.
+For each ray, we must answer one question:
+
+\begin{center}
+\emph{``Does this ray hit the object? If yes, \textbf{where} is the first hit, and which way does the surface \textbf{face} there?''}
+\end{center}
+
+The ``where'' is part (a). The ``if yes'' is part (b). The ``which way does it face'' is the normal, part (c). We need the normal later for lighting (Phong: diffuse uses $\n\cdot\vec{l}$, specular uses the reflection about $\n$).
+
+The method is the same recipe used for the sphere in lecture 05. It has four steps:
+
+\begin{keybox}{The 4-step recipe for any implicit surface}
+\begin{enumerate}
+\item Write the ray as $\p(t)=\e+t\,\dd$ and split it into $x$, $y$, $z$ components.
+\item Write the surface as an equation $f(x,y,z)=0$.
+\item Plug the ray's components into the surface equation. Now the only unknown is $t$.
+\item Solve for $t$, keep the smallest positive one, and compute $\p$ and $\n$.
+\end{enumerate}
+\end{keybox}
+
+%=====================================================================
+\section{1. What is a ray? (the ingredients)}
+
+A ray has two pieces of data:
+\begin{itemize}
+\item an \textbf{origin} $\e=(e_x,\,e_y,\,e_z)$: the point where the ray starts (for camera rays, the eye);
+\item a \textbf{direction} $\dd=(d_x,\,d_y,\,d_z)$: which way it travels.
+\end{itemize}
+
+Every point on the ray can be reached by starting at $\e$ and walking $t$ ``steps'' of size $\dd$:
+\[
+\boxed{\;\p(t)=\e+t\,\dd\;}
+\]
+The number $t$ is just a real number (a scalar). It is the \emph{only} thing that changes as we move along the ray.
+
+\paragraph{What does $t$ mean?}
+\begin{itemize}
+\item $t=0$: $\p(0)=\e+0\cdot\dd=\e$. We are at the origin.
+\item $t>0$: we are \textbf{in front of} the origin, in the direction $\dd$ points. Only these points count as ``seen''.
+\item $t<0$: we are \textbf{behind} the origin. A ray cannot see things behind the camera, so these are thrown away.
+\end{itemize}
+
+\paragraph{Split into components.}
+Adding vectors and multiplying a vector by a number both work one component at a time. So
+\[
+\p(t)=\begin{pmatrix}e_x\\ e_y\\ e_z\end{pmatrix}+t\begin{pmatrix}d_x\\ d_y\\ d_z\end{pmatrix}
+=\begin{pmatrix}e_x+t\,d_x\\ e_y+t\,d_y\\ e_z+t\,d_z\end{pmatrix},
+\]
+which means the coordinates of the point at parameter $t$ are
+\begin{align}
+x(t)&=e_x+t\,d_x, \label{eq:x}\\
+y(t)&=e_y+t\,d_y, \label{eq:y}\\
+z(t)&=e_z+t\,d_z. \label{eq:z}
+\end{align}
+
+\begin{tipbox}{Tiny example to make it concrete}
+Take $\e=(1,2,3)$ and $\dd=(0,1,0)$. At $t=2$:
+\[
+\p(2)=(1+2\cdot 0,\;2+2\cdot 1,\;3+2\cdot 0)=(1,\,4,\,3).
+\]
+The ray only moved in $y$, because only $d_y$ is non-zero.
+\end{tipbox}
+
+%=====================================================================
+\section{2. What is the tube? (the surface)}
+
+\paragraph{Distance from the x-axis.}
+Take any point $(x,y,z)$. The closest point to it on the x-axis is $(x,0,0)$ (same $x$, but on the axis).
+The distance between them is
+\[
+\sqrt{(x-x)^2+(y-0)^2+(z-0)^2}=\sqrt{y^2+z^2}.
+\]
+So $\sqrt{y^2+z^2}$ is ``how far the point is from the x-axis''.
+
+\paragraph{The tube is all points at distance $r$ from the axis.}
+Setting that distance equal to $r$ and squaring both sides (both are $\ge 0$, so squaring is safe):
+\[
+\sqrt{y^2+z^2}=r\quad\Longleftrightarrow\quad y^2+z^2=r^2.
+\]
+That is exactly the equation in the question.
+
+\paragraph{Why is there no $x$?}
+Being ``$r$ away from the x-axis'' does not depend on how far \emph{along} the axis you are. A point at $x=-100$ and a point at $x=7$ are both on the tube as long as their $y$ and $z$ satisfy $y^2+z^2=r^2$. So $x$ can be anything, and it does not appear in the equation. That is why the tube is \emph{infinite} in the $x$ direction.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+  % 3D-ish tube along x
+  \def\R{1.0}
+  \draw[thick,exblue] (-3,\R) -- (3,\R);
+  \draw[thick,exblue] (-3,-\R) -- (3,-\R);
+  \draw[thick,exblue] (-3,0) ellipse (0.35 and \R);
+  \draw[thick,exblue] (3,-\R) arc (-90:90:0.35 and \R);
+  \draw[thick,exblue,dashed] (3,\R) arc (90:270:0.35 and \R);
+  \draw[-{Stealth},thick] (-4,0) -- (4.2,0) node[right]{$x$};
+  \draw[{Stealth}-{Stealth},exred] (0,0) -- (0,\R) node[midway,right]{$r$};
+  \node[exblue] at (-3.6,1.35) {\small tube};
+  \node[muted,align=center] at (0,-1.6) {\small every slice at a fixed $x$ is the same circle $y^2+z^2=r^2$};
+\end{tikzpicture}
+\end{center}
+
+\paragraph{Write it as $f=0$.}
+Move $r^2$ to the left side:
+\[
+\boxed{\;f(x,y,z)=y^2+z^2-r^2=0\;}
+\]
+This $f$ is called an \textbf{implicit function}. Its sign tells you where you are:
+\[
+f<0:\ \text{inside the tube},\qquad f=0:\ \text{on the tube wall},\qquad f>0:\ \text{outside}.
+\]
+(For example, the axis point $(5,0,0)$ gives $f=0+0-r^2=-r^2<0$: inside. Good.)
+
+%=====================================================================
+\section{3. Part (a): derive the intersection, step by step}
+
+A hit point is a point that is \emph{on the ray} and \emph{on the tube} at the same time.
+``On the ray'' means it is $\p(t)$ for some $t$. ``On the tube'' means its $y$ and $z$ satisfy $y^2+z^2=r^2$.
+
+\step{Step 3.1: Substitute the ray into the tube equation.}
+Replace $y$ by $y(t)$ from \eqref{eq:y} and $z$ by $z(t)$ from \eqref{eq:z}:
+\[
+\bigl(e_y+t\,d_y\bigr)^2+\bigl(e_z+t\,d_z\bigr)^2=r^2 .
+\]
+\textbf{Where did $x$ go?} The tube equation has no $x$ in it, so there is nowhere to put $x(t)=e_x+t\,d_x$. It simply drops out.
+This means $e_x$ and $d_x$ will not appear in the answer for $t$. (They do matter later, when we compute the 3D point $\p$.)
+
+\step{Step 3.2: Recall how to expand a square.}
+For any two numbers $a$ and $b$:
+\[
+(a+b)^2=(a+b)(a+b)=a\cdot a+a\cdot b+b\cdot a+b\cdot b=a^2+2ab+b^2 .
+\]
+
+\step{Step 3.3: Expand the $y$ term.}
+Use the rule with $a=e_y$ and $b=t\,d_y$:
+\begin{align*}
+(e_y+t\,d_y)^2
+&=\underbrace{(e_y)^2}_{a^2}+\underbrace{2\,(e_y)(t\,d_y)}_{2ab}+\underbrace{(t\,d_y)^2}_{b^2}\\
+&=e_y^2+2\,e_y d_y\,t+d_y^2\,t^2 .
+\end{align*}
+(In the last term, $(t\,d_y)^2=t^2 d_y^2$ because a product squared is the product of the squares.)
+
+\step{Step 3.4: Expand the $z$ term.}
+Exactly the same, with $a=e_z$ and $b=t\,d_z$:
+\[
+(e_z+t\,d_z)^2=e_z^2+2\,e_z d_z\,t+d_z^2\,t^2 .
+\]
+
+\step{Step 3.5: Put both expansions back and move $r^2$ to the left.}
+\[
+e_y^2+2\,e_y d_y\,t+d_y^2\,t^2\;+\;e_z^2+2\,e_z d_z\,t+d_z^2\,t^2\;-\;r^2=0 .
+\]
+
+\step{Step 3.6: Collect terms by the power of $t$.}
+Group everything with $t^2$, then everything with $t$, then everything with no $t$:
+\begin{align*}
+\underbrace{\bigl(d_y^2+d_z^2\bigr)}_{\textstyle A}\,t^2
+\;+\;\underbrace{\bigl(2\,e_y d_y+2\,e_z d_z\bigr)}_{\textstyle B}\,t
+\;+\;\underbrace{\bigl(e_y^2+e_z^2-r^2\bigr)}_{\textstyle C}\;=\;0 .
+\end{align*}
+
+\begin{keybox}[unbreakable]{Result of part (a): a quadratic equation in $t$}
+\[
+A\,t^2+B\,t+C=0,\qquad\text{where}\qquad
+\begin{aligned}
+A&=d_y^2+d_z^2,\\
+B&=2\,(e_y d_y+e_z d_z),\\
+C&=e_y^2+e_z^2-r^2 .
+\end{aligned}
+\]
+\end{keybox}
+
+\begin{intuitionbox}{What each coefficient means (helps you remember them)}
+\begin{itemize}
+\item $A=d_y^2+d_z^2$ is the squared length of $\dd$ \emph{after you ignore its $x$ part}. It measures how fast the ray moves \emph{across} the tube. It is never negative.
+\item $B=2(e_y d_y+e_z d_z)$ is twice a dot product of $(e_y,e_z)$ with $(d_y,d_z)$. If $B<0$ the ray is heading \emph{towards} the axis; if $B>0$ it is heading away.
+\item $C=e_y^2+e_z^2-r^2$ is just $f(\e)$: the implicit function evaluated at the origin. $C<0$ means the ray starts \emph{inside} the tube, $C>0$ outside.
+\end{itemize}
+Compare with the sphere $x^2+y^2+z^2=R^2$: there $A=\dd\cdot\dd$, $B=2\,\e\cdot\dd$, $C=\e\cdot\e-R^2$. The tube is the same thing with every $x$ term deleted.
+\end{intuitionbox}
+
+\step{Step 3.7: Solve the quadratic.}
+The quadratic formula gives
+\[
+\boxed{\;t_{1,2}=\frac{-B\pm\sqrt{B^2-4AC}}{2A}\;}
+\]
+The quantity under the root has its own name, the \textbf{discriminant}:
+\[
+\Delta=B^2-4AC .
+\]
+
+\begin{prepbox}{Where does the quadratic formula come from? (optional, but no shortcuts)}
+Start from $At^2+Bt+C=0$ with $A\ne0$.
+\begin{align*}
+t^2+\frac{B}{A}t+\frac{C}{A}&=0 &&\text{divide every term by } A\\
+t^2+\frac{B}{A}t&=-\frac{C}{A} &&\text{move } \tfrac{C}{A} \text{ to the right}\\
+t^2+\frac{B}{A}t+\frac{B^2}{4A^2}&=\frac{B^2}{4A^2}-\frac{C}{A} &&\text{add } \bigl(\tfrac{B}{2A}\bigr)^2 \text{ to both sides}\\
+\Bigl(t+\frac{B}{2A}\Bigr)^2&=\frac{B^2-4AC}{4A^2} &&\text{left: perfect square; right: common denominator}\\
+t+\frac{B}{2A}&=\pm\frac{\sqrt{B^2-4AC}}{2A} &&\text{square root of both sides}\\
+t&=\frac{-B\pm\sqrt{B^2-4AC}}{2A} &&\text{subtract } \tfrac{B}{2A}.
+\end{align*}
+Notice we divided by $A$ in the first line. That is why $A=0$ is a special case in part (b).
+\end{prepbox}
+
+\step{Step 3.8: Read the discriminant.}
+The square root of a negative number is not a real number, so the sign of $\Delta$ decides how many real solutions exist:
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+  \foreach \cx/\lab/\yy in {0/{$\Delta<0$: 0 hits (miss)}/1.55, 4.6/{$\Delta=0$: 1 hit (grazes)}/1.0, 9.2/{$\Delta>0$: 2 hits}/0.35}{
+    \draw[thick,exblue,fill=bluebg] (\cx,0) circle (1);
+    \fill (\cx,0) circle (1.2pt);
+    \draw[-{Stealth},thick,exred] (\cx-2,\yy) -- (\cx+2,\yy);
+    \node[below,align=center] at (\cx,-1.25) {\small \lab};
+  }
+  \fill[exred] (4.6,1) circle (2.2pt);
+  \fill[exred] ({9.2-sqrt(1-0.35*0.35)},0.35) circle (2.2pt);
+  \fill[exred] ({9.2+sqrt(1-0.35*0.35)},0.35) circle (2.2pt);
+\end{tikzpicture}\\
+{\small\color{muted}Looking down the x-axis, the tube is a circle and the ray is a line.}
+\end{center}
+
+\begin{itemize}
+\item $\Delta<0$: no real $t$. The line never touches the tube.
+\item $\Delta=0$: one $t$ (both roots equal). The ray just touches the tube (tangent).
+\item $\Delta>0$: two different $t$ values. The ray goes in through the wall and out the other side.
+\end{itemize}
+
+\step{Step 3.9: Choose which $t$ to use.}
+When $\Delta>0$ we get two roots. Name them so that $t_1$ is the smaller:
+\[
+t_1=\frac{-B-\sqrt{\Delta}}{2A},\qquad t_2=\frac{-B+\sqrt{\Delta}}{2A}.
+\]
+(Since $A>0$ and $\sqrt\Delta\ge0$, subtracting the root gives the smaller number.) Now we want the \textbf{closest hit in front of the camera}, which is the \textbf{smallest positive} $t$:
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{lll}
+\toprule
+Case & What it means & Use \\
+\midrule
+$0<t_1\le t_2$ & both hits in front; $t_1$ is where the ray enters & $t^\ast=t_1$\\
+$t_1\le 0<t_2$ & the ray starts \emph{inside} the tube ($C<0$) & $t^\ast=t_2$\\
+$t_1\le t_2\le 0$ & both hits are behind the origin & miss\\
+\bottomrule
+\end{tabular}
+\end{center}
+In code you would compare with a tiny $\varepsilon$ (say $10^{-4}$) instead of $0$, so a ray that starts exactly on the surface (like a shadow ray) does not hit its own starting point.
+
+\step{Step 3.10: Compute the hit point.}
+Put the chosen $t^\ast$ back into the ray:
+\[
+\boxed{\;\p=\e+t^\ast\,\dd=\bigl(e_x+t^\ast d_x,\;e_y+t^\ast d_y,\;e_z+t^\ast d_z\bigr)\;}
+\]
+This is where $e_x$ and $d_x$ come back: the tube did not care about $x$, but the 3D hit point does.
+
+%=====================================================================
+\section{4. Part (b): when does the ray miss?}
+
+Go through each place the method above could fail:
+
+\begin{enumerate}
+\item \textbf{$\Delta=B^2-4AC<0$.}\\
+The square root has no real value, so there is no real $t$: the infinite line never meets the tube. Miss.
+
+\item \textbf{Both roots are $\le 0$} (so $t_1\le t_2\le 0$).\\
+The line does meet the tube, but only \emph{behind} the origin. The camera cannot see backwards. Miss.
+
+\item \textbf{$A=0$, i.e.\ the ray is parallel to the x-axis.}\\
+$A=d_y^2+d_z^2$ is a sum of two squares, so $A=0$ only when $d_y=0$ \emph{and} $d_z=0$, which means $\dd=(d_x,0,0)$ points straight along the tube's axis.
+Then we cannot use the formula (it divides by $2A=0$). Instead look at the equation directly. With $d_y=d_z=0$ we also get $B=2(e_y\cdot0+e_z\cdot0)=0$, so $At^2+Bt+C=0$ becomes
+\[
+0\cdot t^2+0\cdot t+C=0\quad\Longrightarrow\quad C=0 .
+\]
+There is no $t$ left in it:
+\begin{itemize}
+\item if $C\ne0$ the equation is false for every $t$: the ray runs parallel to the wall forever, inside it ($C<0$) or outside it ($C>0$), and never crosses it. Miss.
+\item if $C=0$ the ray lies \emph{exactly on} the wall for all $t$. This is a degenerate case; renderers treat it as a miss.
+\end{itemize}
+\end{enumerate}
+
+\begin{warnbox}{Common mistake}
+Saying only ``$\Delta<0$''. That gets part of the marks. The full answer names all three: no real root, both roots behind the camera, and the parallel case $A=0$ (you must not divide by zero).
+\end{warnbox}
+
+%=====================================================================
+\section{5. Part (c): the unit normal}
+
+\paragraph{What is a normal?}
+The normal at a point of a surface is the direction that points straight out of the surface, perpendicular to it. ``Unit'' means its length is exactly 1.
+
+\paragraph{The tool: the gradient.}
+For a surface written as $f(x,y,z)=0$, the \textbf{gradient}
+\[
+\nabla f=\Bigl(\frac{\partial f}{\partial x},\ \frac{\partial f}{\partial y},\ \frac{\partial f}{\partial z}\Bigr)
+\]
+is always perpendicular to the surface. Why: $\nabla f$ points in the direction in which $f$ increases fastest. Walking \emph{along} the surface keeps $f=0$ (no change at all), so the fastest-increase direction must be at right angles to the surface. Because $f>0$ outside the tube, $\nabla f$ points \textbf{outward}.
+
+\paragraph{Partial derivatives, one at a time.}
+A partial derivative $\frac{\partial f}{\partial y}$ means: differentiate with respect to $y$ and treat every other letter as a constant number. With $f=y^2+z^2-r^2$:
+\begin{align*}
+\frac{\partial f}{\partial x}&=\frac{\partial}{\partial x}\bigl(y^2\bigr)+\frac{\partial}{\partial x}\bigl(z^2\bigr)-\frac{\partial}{\partial x}\bigl(r^2\bigr)=0+0-0=0 &&\text{no } x \text{ anywhere}\\
+\frac{\partial f}{\partial y}&=2y+0-0=2y &&\tfrac{d}{dy}y^2=2y;\ z^2,r^2 \text{ are constants}\\
+\frac{\partial f}{\partial z}&=0+2z-0=2z &&\tfrac{d}{dz}z^2=2z
+\end{align*}
+So at the hit point $\p=(p_x,p_y,p_z)$:
+\[
+\nabla f(\p)=(0,\;2p_y,\;2p_z).
+\]
+
+\paragraph{Make it unit length.}
+To turn any vector $\vec{v}$ into a unit vector, divide it by its length $\|\vec{v}\|$. The length is
+\[
+\|\nabla f(\p)\|=\sqrt{0^2+(2p_y)^2+(2p_z)^2}=\sqrt{4\,(p_y^2+p_z^2)}=2\sqrt{p_y^2+p_z^2}.
+\]
+Now use the fact that $\p$ is \emph{on the tube}, so $p_y^2+p_z^2=r^2$:
+\[
+\|\nabla f(\p)\|=2\sqrt{r^2}=2r .
+\]
+Divide:
+\[
+\n=\frac{\nabla f(\p)}{\|\nabla f(\p)\|}=\frac{(0,\,2p_y,\,2p_z)}{2r}
+\quad\Longrightarrow\quad
+\boxed{\;\n=\frac{(0,\;p_y,\;p_z)}{r}\;}
+\]
+
+\begin{intuitionbox}{Check it with a picture}
+The vector $(0,p_y,p_z)$ goes from the axis point $(p_x,0,0)$ straight out to $\p$. Its length is $r$, so dividing by $r$ makes it length 1. So the normal ``points straight away from the axis'', with no $x$ part, which is exactly what you would draw.
+\begin{center}
+\begin{tikzpicture}[scale=1.25]
+  \draw[thick,exblue,fill=bluebg] (0,0) circle (1);
+  \draw[-{Stealth},thick] (-1.6,0) -- (1.7,0) node[right]{$y$};
+  \draw[-{Stealth},thick] (0,-1.5) -- (0,1.6) node[above]{$z$};
+  \fill (0,0) circle (1.3pt) node[below left]{\small axis};
+  \coordinate (P) at (40:1);
+  \draw[exred,densely dashed] (0,0) -- (P) node[midway,above left]{$r$};
+  \fill[exred] (P) circle (1.6pt) node[below right]{$\p$};
+  \draw[-{Stealth},very thick,exgreen] (P) -- ($(P)+(40:0.7)$) node[right]{$\n$};
+  \node[muted] at (0,-1.9) {\small cross-section (looking down the x-axis)};
+\end{tikzpicture}
+\end{center}
+\end{intuitionbox}
+
+\begin{warnbox}[unbreakable]{Inside hits: flip the normal}
+$\n$ above always points away from the axis (outward). If the ray started inside the tube ($C<0$) it hits the wall from the inside, and $\n$ points the same way as the ray. For shading you want the normal facing the ray, so if $\n\cdot\dd>0$, use $-\n$.
+\end{warnbox}
+
+%=====================================================================
+\section{6. Worked example 1 (the one to know)}
+
+\textbf{Given:} $\e=(0,0,-5)$, $\dd=(0,0,1)$, $r=1$. The ray starts 5 units below the axis (in $z$) and goes straight up in $z$.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+  \draw[thick,exblue,fill=bluebg] (0,0) circle (1);
+  \draw[-{Stealth},thin] (-2.5,0) -- (2.5,0) node[right]{$y$};
+  \node[exblue] at (-1.6,0.9) {\small $r=1$};
+  \draw[-{Stealth},thin,muted] (0,-5.6) -- (0,2.4) node[above]{$z$};
+  \fill (0,-5) circle (2pt) node[left]{$\e=(0,0,-5)$};
+  \draw[-{Stealth},very thick,exred] (0,-5) -- (0,-4) node[midway,right]{$\dd$};
+  \draw[exred,very thick] (0,-4) -- (0,2.2);
+  \fill[exred] (0,-1) circle (2.2pt) node[right=14pt,fill=white,inner sep=1pt]{\small $t=4$: entry $\p=(0,0,-1)$};
+  \fill[exred!60] (0,1) circle (2.2pt) node[right=14pt,fill=white,inner sep=1pt]{\small $t=6$: exit $(0,0,1)$};
+  \draw[-{Stealth},very thick,exgreen] (0,-1) -- (0,-1.8) node[left]{$\n$};
+  \foreach \k in {1,2,3,4} {\draw (-0.08,-5+\k) -- (0.08,-5+\k);}
+\end{tikzpicture}
+\end{center}
+
+\step{1. Components.} $e_x=0,\ e_y=0,\ e_z=-5$ and $d_x=0,\ d_y=0,\ d_z=1$.
+
+\step{2. Coefficients.}
+\begin{align*}
+A&=d_y^2+d_z^2=0^2+1^2=1\\
+B&=2(e_y d_y+e_z d_z)=2\bigl(0\cdot0+(-5)\cdot1\bigr)=2(-5)=-10\\
+C&=e_y^2+e_z^2-r^2=0^2+(-5)^2-1^2=0+25-1=24
+\end{align*}
+So the equation is $t^2-10t+24=0$.
+
+\step{3. Discriminant.}
+$\Delta=B^2-4AC=(-10)^2-4(1)(24)=100-96=4>0$. Two hits. $\sqrt{\Delta}=2$.
+
+\step{4. Roots.}
+\[
+t_1=\frac{-(-10)-2}{2\cdot1}=\frac{10-2}{2}=4,\qquad
+t_2=\frac{-(-10)+2}{2\cdot1}=\frac{10+2}{2}=6 .
+\]
+Check by factoring: $t^2-10t+24=(t-4)(t-6)$. \ding{51}
+
+\step{5. Choose.} Both are positive, so take the smaller: $t^\ast=4$ (the ray enters the tube there; $t=6$ is where it leaves).
+
+\step{6. Hit point.}
+\[
+\p=\e+4\dd=(0,0,-5)+4(0,0,1)=(0+0,\;0+0,\;-5+4)=(0,0,-1).
+\]
+Check it is on the tube: $p_y^2+p_z^2=0^2+(-1)^2=1=r^2$. \ding{51}
+
+\step{7. Normal.}
+\[
+\n=\frac{(0,\;p_y,\;p_z)}{r}=\frac{(0,\;0,\;-1)}{1}=(0,0,-1).
+\]
+Sanity check: the hit is at the bottom of the circle, so ``straight out from the axis'' is straight down, $-z$. Also $\n\cdot\dd=(0)(0)+(0)(0)+(-1)(1)=-1<0$, so the normal faces back toward the camera, as an outside hit should. \ding{51}
+
+%=====================================================================
+\section{7. Worked example 2 (shows that $x$ really drops out)}
+
+\textbf{Given:} $\e=(5,0,-5)$, $\dd=(3,0,4)$, $r=1$. Now the ray also moves along $x$, and $\dd$ is not a unit vector.
+
+\begin{align*}
+A&=d_y^2+d_z^2=0^2+4^2=16 &&(d_x=3\text{ is ignored})\\
+B&=2(e_y d_y+e_z d_z)=2\bigl(0\cdot0+(-5)(4)\bigr)=-40 &&(e_x=5\text{ is ignored})\\
+C&=e_y^2+e_z^2-r^2=0+25-1=24\\
+\Delta&=(-40)^2-4(16)(24)=1600-1536=64,\qquad\sqrt\Delta=8\\
+t_1&=\frac{40-8}{32}=\frac{32}{32}=1,\qquad t_2=\frac{40+8}{32}=\frac{48}{32}=1.5
+\end{align*}
+Take $t^\ast=1$. Now $x$ comes back in the hit point:
+\[
+\p=(5,0,-5)+1\cdot(3,0,4)=(8,\,0,\,-1),\qquad \n=\frac{(0,\,0,\,-1)}{1}=(0,0,-1).
+\]
+Check: $0^2+(-1)^2=1$ \ding{51}. The hit moved to $x=8$, but the normal has no $x$ part, as expected.
+
+%=====================================================================
+\section{8. Worked examples of the miss cases}
+
+\paragraph{Miss by $\Delta<0$.} $\e=(0,3,-5)$, $\dd=(0,0,1)$, $r=1$ (the ray passes 3 units to the side of the axis).
+\[
+A=1,\quad B=2\bigl(3\cdot0+(-5)\cdot1\bigr)=-10,\quad C=9+25-1=33,\quad \Delta=100-4(1)(33)=100-132=-32<0 .
+\]
+No real root: miss. Makes sense, because $|e_y|=3>r=1$ and the ray never changes $y$.
+
+\paragraph{Miss because both roots are behind.} $\e=(0,0,-5)$, $\dd=(0,0,-1)$ (example 1 but pointing away).
+$A=1$, $B=2(-5)(-1)=10$, $C=24$, $\Delta=100-96=4$, so $t=\frac{-10\pm2}{2}=-6,\,-4$. Both negative: the tube is behind the camera. Miss.
+
+\paragraph{Miss because $A=0$.} $\e=(0,0.5,0)$, $\dd=(1,0,0)$, $r=1$.
+$A=0^2+0^2=0$ and $B=0$, so the equation is just $C=0.25-1=-0.75=0$, which is false. The ray slides along the inside of the tube forever. Miss.
+
+%=====================================================================
+\clearpage
+\section{9. What to write in the exam (model answer)}
+
+\begin{keybox}[unbreakable]{Model answer (about 10 lines)}
+\textbf{(a)} Ray: $\p(t)=\e+t\dd$, so $y=e_y+td_y$, $z=e_z+td_z$ ($x$ is unconstrained by the tube). Substitute into $y^2+z^2=r^2$:
+\[
+(e_y+td_y)^2+(e_z+td_z)^2=r^2\ \Longrightarrow\ \underbrace{(d_y^2+d_z^2)}_{A}t^2+\underbrace{2(e_yd_y+e_zd_z)}_{B}t+\underbrace{(e_y^2+e_z^2-r^2)}_{C}=0,
+\]
+\[
+t=\frac{-B\pm\sqrt{B^2-4AC}}{2A}.
+\]
+Take the smallest $t>0$; the hit point is $\p=\e+t\dd$.
+
+\textbf{(b)} Miss if $B^2-4AC<0$ (no real root); if both roots are $\le0$ (tube behind the ray); or if $A=0$, i.e.\ $d_y=d_z=0$, the ray is parallel to the axis and never crosses the wall.
+
+\textbf{(c)} $f=y^2+z^2-r^2$, $\nabla f=(0,2y,2z)$. On the tube $y^2+z^2=r^2$, so $\|\nabla f\|=2r$ and
+\[
+\n=\frac{(0,\,p_y,\,p_z)}{r},
+\]
+pointing straight away from the x-axis (flip it if the ray hits from inside).
+\end{keybox}
+
+%=====================================================================
+\clearpage
+\section{10. Practice: a cylinder along the y-axis}
+
+\begin{questionbox}{Your turn}
+A cylinder of radius $r$ runs along the \textbf{y-axis}: $x^2+z^2=r^2$.
+\begin{enumerate}[label=\textbf{(\alph*)}]
+\item Explain which variable drops out and why. Derive $A$, $B$, $C$ for a ray $\p(t)=\e+t\dd$.
+\item Give the unit normal at a hit point $\p$.
+\item For $r=2$, $\e=(-4,1,0)$, $\dd=(1,2,0)$: find $t$, the hit point $\p$, and $\n$. Check your point is on the cylinder.
+\item Which ray directions make the ray miss no matter where it starts? Give an example.
+\item For $r=2$, $\e=(0,0,0)$, $\dd=(1,0,0)$: find the hit. Which normal should you use for shading?
+\end{enumerate}
+\end{questionbox}
+\workspace{10.5cm}
+
+\clearpage
+\section{11. Practice solutions}
+
+\solh{(a)} The surface is ``distance $r$ from the y-axis'', which does not depend on $y$, so \textbf{$y$ drops out}. Substitute $x=e_x+td_x$ and $z=e_z+td_z$:
+\begin{align*}
+(e_x+td_x)^2+(e_z+td_z)^2&=r^2\\
+e_x^2+2e_xd_x\,t+d_x^2t^2+e_z^2+2e_zd_z\,t+d_z^2t^2-r^2&=0\\
+\underbrace{(d_x^2+d_z^2)}_{A}t^2+\underbrace{2(e_xd_x+e_zd_z)}_{B}t+\underbrace{(e_x^2+e_z^2-r^2)}_{C}&=0 .
+\end{align*}
+It is the x-tube answer with every $y$ replaced by $x$.
+
+\solh{(b)} $f=x^2+z^2-r^2$, so $\nabla f=(2x,\,0,\,2z)$. On the cylinder $\|\nabla f\|=2\sqrt{p_x^2+p_z^2}=2r$, so
+\[
+\n=\frac{(p_x,\;0,\;p_z)}{r}.
+\]
+
+\solh{(c)} Components: $e_x=-4,\ e_y=1,\ e_z=0$; $d_x=1,\ d_y=2,\ d_z=0$.
+\begin{align*}
+A&=d_x^2+d_z^2=1+0=1\\
+B&=2(e_xd_x+e_zd_z)=2\bigl((-4)(1)+0\bigr)=-8\\
+C&=e_x^2+e_z^2-r^2=16+0-4=12\\
+\Delta&=(-8)^2-4(1)(12)=64-48=16,\qquad\sqrt\Delta=4\\
+t_1&=\frac{8-4}{2}=2,\qquad t_2=\frac{8+4}{2}=6 .
+\end{align*}
+Both positive, so $t^\ast=2$.
+\[
+\p=(-4,1,0)+2(1,2,0)=(-4+2,\;1+4,\;0+0)=(-2,\,5,\,0).
+\]
+Check: $p_x^2+p_z^2=4+0=4=r^2$ \ding{51}. Normal: $\n=\frac{(-2,\,0,\,0)}{2}=(-1,0,0)$. It points in $-x$, back toward where the ray came from ($\n\cdot\dd=-1<0$) \ding{51}. Note $d_y=2$ moved the point up to $y=5$ but did not affect $t$ at all.
+
+\solh{(d)} $A=d_x^2+d_z^2=0$ exactly when $d_x=d_z=0$, i.e.\ $\dd=(0,d_y,0)$: the ray is parallel to the y-axis. Example: $\dd=(0,1,0)$ from $\e=(5,0,0)$. Then $B=0$ and the equation reads $C=25-r^2=0$, false for $r\neq5$, so no hit.
+
+\solh{(e)} $A=1$, $B=2(0)=0$, $C=0+0-4=-4$ (negative, so the origin is inside). $\Delta=0-4(1)(-4)=16$, so $t=\frac{0\pm4}{2}=-2,\ 2$. Discard $-2$ (behind); $t^\ast=2$.
+$\p=(2,0,0)$, and the formula gives $\n=\frac{(2,0,0)}{2}=(1,0,0)$, pointing outward. But $\n\cdot\dd=1>0$: it faces the same way as the ray, because we hit the wall from the inside. For shading use $-\n=(-1,0,0)$.
+
+\vfill
+\begin{tipbox}{One-line summary}
+Plug the ray into the surface, expand, collect into $At^2+Bt+C=0$, solve, keep the smallest positive $t$, and get the normal from the gradient. For a tube along an axis, that axis's coordinate never appears.
+\end{tipbox}
+
+\end{document}

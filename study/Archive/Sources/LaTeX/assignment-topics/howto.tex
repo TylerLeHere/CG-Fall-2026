@@ -1,0 +1,22 @@
+\chap{How to use this book}
+
+\textbf{Why this book exists.} The \emph{Final Exam Practice Book} only had the AABB slab test as a backup topic, with no tree to build or walk, and nothing on \texttt{shoot\_ray()} recursion. These three topics cost the most points in A2 to A4, and the final can ask about any assignment concept, so each gets a full chapter here.
+
+\textbf{The plan (about 2.5 hours).}
+\begin{enumerate}
+\item \textbf{Ray--sphere} (45 min): read Chapter 1, then Practice 1.1 to 1.6.
+\item \textbf{AABB tree} (50 min): read Chapter 2, then Practice 2.1 to 2.6. Practice 2.2 and 2.3 build and walk one tree: do them together.
+\item \textbf{Shading and \texttt{shoot\_ray()}} (55 min): read Chapter 3, then Practice 3.1 to 3.6. Practice 3.6 is one full pixel that uses all three chapters.
+\end{enumerate}
+
+\textbf{How the final asks.} No code to write. Expect (a) a computation (solve the quadratic, run the slab test, add up Blinn--Phong), (b) a trace or an explanation of a case (which boxes are visited, what each recursive call returns), and (c) a difference or a ``why'' (why the tree is faster, why a shadow ray needs an offset). Every practice question is labelled with the type it trains.
+
+\textbf{Notation.} A ray is $\mathbf{e}+t\mathbf{d}$ ($\mathbf{e}$ = origin, $\mathbf{d}$ = direction), as in the 05 Ray Tracing deck. Vectors are bold. ``Unit'' means length 1.
+
+\begin{warnbox}{The deductions this book is built around}
+\begin{itemize}
+\item Ray--sphere: keeping the wrong root (the larger one, or a negative one), using $\mathbf{p}/\|\mathbf{p}\|$ as the normal, confusing $t$ with distance when $\mathbf{d}$ is not unit length.
+\item AABB tree: building boxes from centroids instead of the full triangles, stopping at the first box or leaf that is hit, getting the slab test wrong for negative or zero direction components.
+\item Shading: $\mathbf{L}$ or $\mathbf{V}$ pointing the wrong way, forgetting $\max(0,\cdot)$, shadow acne (no offset), letting a blocker \emph{behind} the light cast a shadow, recursion with no bounce limit, adding the reflection without its weight.
+\end{itemize}
+\end{warnbox}

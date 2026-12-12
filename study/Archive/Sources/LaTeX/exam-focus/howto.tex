@@ -1,0 +1,65 @@
+\chap{Start here · What the prof said, and what to do with it}
+
+\begin{scopebox}{The instructor's exam guidance (Dec 7), in short}
+\begin{enumerate}[leftmargin=1.6em]
+\item \textbf{The Final recap deck (15) is a superset.} It covers most exam concepts, but not every recap concept will be asked. Use it as a checklist, not as a list of questions.
+\item \textbf{Assignments matter, especially A1 and A5.} No code on the exam (no C++, no pseudocode), but you may be asked to \textbf{describe an algorithm in words}, in the style of the A4 README's ``Top-Down Construction''. Illustrations are allowed and help.
+\item \textbf{Transformations scope.}
+\begin{itemize}
+\item \textbf{IN:} 08 · scaling, translation, rotation, and \textbf{chaining} several of them, computing the result by \textbf{matrix multiplication}.
+\item \textbf{IN:} 09 · the \textbf{spaces and transformations} that take a 3D world point to the image plane (the ``Viewing Transformation'' chain slide), plus the other rasterization ideas in that deck.
+\item \textbf{OUT:} the \textbf{exact formulas} of $M_{model}$, $M_{cam}$, $M_{orth}$ / $M_{per}$ and $M_{vp}$. Know \textbf{what each one does}, not its entries.
+\end{itemize}
+\end{enumerate}
+\end{scopebox}
+
+\section*{What this means for your studying}
+\begin{tabularx}{\linewidth}{|p{0.30\linewidth}|X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Do more of}} & \textcolor{exred}{\textbf{Do less of}} \\ \hline
+Describing A1 (point in polygon) and A5 (rasterizing a 3D model) step by step, in words, with a sketch. & Memorising the entries of $M_{cam}$, $M_{orth}$, $P$, $M_{vp}$ (deck 09 slides 12, 17, 21; deck 12 slides 13--20). Read them once to see \emph{what} they do, then move on. \\ \hline
+Multiplying $3\times3$ homogeneous scale / rotate / translate matrices in the right order, and applying the result to points. & Long numeric pushes of a point through $P$ or $M_{orth}$. \\ \hline
+Naming the five spaces and four transformations in order, and saying in one sentence what each does. & Deriving the third row of $P$. \\ \hline
+\end{tabularx}
+
+\section*{How to write an ``algorithm in words'' answer}
+This is the style the prof pointed to. It is the A4 README, word for word:
+
+\begin{tcolorbox}[colback=greybg,colframe=black!15,boxrule=0.5pt,arc=2pt,title={\small A4 README · Top-Down Construction (the reference style)},fonttitle=\sffamily\bfseries\small,coltitle=ink,colbacktitle=greybg]
+In this approach, the input triangles are split into groups of roughly equal size starting from the top node. This can be described as a recursive function that does the following:
+\begin{enumerate}[leftmargin=1.6em]
+\item Split the input set of triangles into two sets $S_1$ and $S_2$.
+\item Recursively build the subtree $T_1$ corresponding to $S_1$.
+\item Recursively build the subtree $T_2$ corresponding to $S_2$.
+\item Update the box of the current node by merging boxes of the root of $T_1$ and $T_2$.
+\item Return the new root node $R$.
+\end{enumerate}
+\textbf{Sorting criteria.} \ldots sort the input triangles based on the coordinate of their centroid along the longest axis of the box spanned by those centroids. Then $S_1$ holds the left half (rounded up), and $S_2$ the right half (rounded down).
+\end{tcolorbox}
+
+What makes it a good answer, and what you should copy:
+\begin{enumerate}[leftmargin=1.6em]
+\item \textbf{One sentence of goal first.} What the algorithm produces (``split the triangles into groups of roughly equal size'').
+\item \textbf{Inputs and output named.} Input: a set of triangles. Output: the root node $R$.
+\item \textbf{Numbered steps in the order they happen.} One action per step, short and precise. No code, no variable declarations, no loops written as \texttt{for}.
+\item \textbf{The decision rule spelled out separately.} ``Sorting criteria'' says \emph{how} the split in step 1 is chosen. Every algorithm has one or two rules like this: say them explicitly.
+\item \textbf{When it stops.} For recursion, the base case (one triangle: make a leaf with that triangle's box).
+\item \textbf{A small picture.} Optional, but it earns marks fast and catches your own mistakes.
+\item \textbf{One edge case or ``why''.} One sentence on why a step is needed, or what goes wrong without it.
+\end{enumerate}
+
+\begin{tipbox}{Template you can reuse for any algorithm}
+\textbf{Goal:} \ldots\quad \textbf{Input:} \ldots\quad \textbf{Output:} \ldots\\
+\textbf{Steps:} 1.\ \ldots\ 2.\ \ldots\ 3.\ \ldots\\
+\textbf{Rule(s):} how each decision is made (the test, the criterion, the comparison).\\
+\textbf{Stops when / base case:} \ldots\qquad \textbf{Sketch:} small labelled drawing.\qquad \textbf{Why / edge case:} one sentence.
+\end{tipbox}
+
+\section*{How this book is organised}
+\begin{itemize}
+\item \textbf{Chapter 1 · A1 Point in polygon} (emphasised by the prof). Every sub-step: reading the data, the outside point, segment intersection, the even-odd rule.
+\item \textbf{Chapter 2 · A5 Rasterization of a 3D model} (emphasised by the prof). The full pipeline, wireframe, depth test, flat vs per-vertex shading, rotating about the barycenter, perspective camera.
+\item \textbf{Chapter 3 · A2, A3 and A4 in words.} Ray tracing loop, ray--parallelogram, shading, shadow rays, reflection, Perlin noise, depth of field, refraction, ray--triangle, AABB tree build, slab test, BVH traversal. The math for these is in \emph{Assignment Topics}; here you practise saying them.
+\item \textbf{Chapter 4 · Transformations in scope.} 08 scale / rotate / translate and chaining, computed step by step; 09 the five spaces and four transformations, described in words.
+\end{itemize}
+Spend your time in this order: \textbf{Chapter 1, Chapter 2, Chapter 4, then Chapter 3}.

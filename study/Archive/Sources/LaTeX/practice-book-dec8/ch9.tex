@@ -1,0 +1,80 @@
+\chap{9 \textperiodcentered\ Mock final (6 questions, 3 hours)}
+\begin{scopebox}{Rules, as on the real exam}
+Closed book, no calculator, no code. 6 questions, [10] each. For every ``describe'' part, write numbered steps in full sentences, like the A4 README, and add a small sketch. Do it in one sitting, then mark it with the solutions that follow. These are original practice questions built from the course material, not a prediction of the real exam.
+\end{scopebox}
+
+\prob{Q1. Point in polygon [10]}The polygon has vertices, in order, $A(0,0)$, $B(6,0)$, $C(6,2)$, $D(3,3)$, $E(6,4)$, $F(6,6)$, $G(0,6)$ (a square with a notch cut in from the right).
+\begin{enumerate}[label=(\alph*)]
+\item {[5]} Describe, as numbered steps, the algorithm from A1 that decides whether a point is inside a polygon, including how the outside point is chosen.
+\item {[3]} Apply it to $Q_1=(2,4.5)$ and $Q_2=(5,3)$, using walks to the right to $x=8$. Show which edges are crossed.
+\item {[2]} What goes wrong for $Q_3=(1,3)$ with a horizontal walk to the right, and how do you fix it?
+\end{enumerate}
+\workspace{7cm}
+
+\prob{Q2. Ray--sphere intersection [10]}A ray starts at $\mathbf{e}=(1,0,0)$ with direction $\mathbf{d}=(0,0,-1)$. A sphere has centre $\mathbf{c}=(1,2,-6)$ and $r^2=13$.
+\begin{enumerate}[label=(\alph*)]
+\item {[5]} Find the intersection: $A$, $B$, $C$, $\Delta$, both roots, the $t$ you use and why, the hit point and the unit normal.
+\item {[2]} Does the ray from the same $\mathbf{e}$ with direction $(0,1,0)$ hit the sphere? Show why.
+\item {[3]} The point from (a) is lit by one point light. Describe how the ray tracer decides whether the point is in shadow. Then say what happens to the point's diffuse brightness as the light moves from straight along the normal down to the horizon.
+\end{enumerate}
+\workspace{8cm}
+
+\prob{Q3. Orthographic vs perspective rays [10]}Camera at $\mathbf{e}=(0,0,0)$ with $\mathbf{u}=(1,0,0)$, $\mathbf{v}=(0,1,0)$, $\mathbf{w}=(0,0,1)$; image plane at $f=1$; vertical field of view $90^\circ$; image $6\times4$ pixels.
+\begin{enumerate}[label=(\alph*)]
+\item {[4]} Find $h$, $a$, and the centre $(x_s,y_s)$ of pixel $(4,1)$ ($j$ counted from the bottom).
+\item {[3]} Give the orthographic and the perspective ray for that pixel.
+\item {[3]} Draw both kinds of rays and explain two differences between the resulting images.
+\end{enumerate}
+\workspace{7cm}
+
+\prob{Q4. AABB tree [10]}
+\begin{enumerate}[label=(\alph*)]
+\item {[4]} Describe the top-down construction of an AABB tree for a triangle mesh, as in A4, including the splitting criterion.
+\item {[3]} Build the tree for four triangles with centroids $T_1(0,2)$, $T_2(3,0)$, $T_3(5,4)$, $T_4(7,1)$; each triangle's box is its centroid $\pm1$ in $x$ and $y$. Give every node's box.
+\item {[3]} The ray $\mathbf{o}=(0,4)$, $\mathbf{d}=(1,0)$ is traced through your tree. Which boxes are hit (use the slab test), and which triangles are actually tested?
+\end{enumerate}
+\workspace{8cm}
+
+\prob{Q5. Transformations [10]}
+\begin{enumerate}[label=(\alph*)]
+\item {[5]} Build one $3\times3$ homogeneous matrix $M$ that first rotates by $90^\circ$ counter-clockwise about the point $(2,0)$ and then translates by $(0,3)$. Apply it to $\mathbf{p}=(3,0)$ and check by applying the steps one at a time.
+\item {[2]} Show with a concrete example that translating then rotating differs from rotating then translating.
+\item {[3]} Name, in order, the coordinate spaces and transformations that take a point of a model to a pixel of the image, and what each transformation does (no formulas).
+\end{enumerate}
+\workspace{8cm}
+
+\prob{Q6. Rasterization (A5) [10]}
+\begin{enumerate}[label=(\alph*)]
+\item {[3]} List the stages of the rasterization pipeline used in A5 and what each does. Where must all transformations happen in A5?
+\item {[3]} A triangle on screen has $\mathbf{a}=(0,0)$, $\mathbf{b}=(6,0)$, $\mathbf{c}=(0,3)$ with colours red, green and blue. For pixel centres $(2,1)$ and $(5,1)$: compute the barycentric coordinates, decide if each is covered, and give the colour where covered.
+\item {[4]} Explain the depth test with a three-fragment example, and explain the difference between flat and per-vertex shading and how A5 sets up the normals for each.
+\end{enumerate}
+\workspace{8cm}
+
+\clearpage
+\sect{Mock final \textperiodcentered\ Solutions}
+\sol{Q1}(a) Model answer, Section 1.6 (bounding box $[0,6]\times[0,6]$, outside point e.g.\ $(7,7)$; count crossings with four side tests per edge; odd = inside).\\
+(b) Edges: $AB$ ($y=0$), $BC$ ($x=6$, $y\in[0,2]$), $CD$ ($y\in[2,3]$), $DE$ ($y\in[3,4]$), $EF$ ($x=6$, $y\in[4,6]$), $FG$ ($y=6$), $GA$ ($x=0$).
+$Q_1=(2,4.5)$, walk at $y=4.5$, $x\in[2,8]$: only $EF$ at $(6,4.5)$ is crossed (the others are not at height 4.5, or $GA$ is behind). Count 1: \textbf{inside}.
+$Q_2=(5,3)$, walk at $y=3$, $x\in[5,8]$: $CD$ and $DE$ reach $y=3$ only at $D=(3,3)$, which is behind the start ($x=3<5$); $BC$ and $EF$ do not reach $y=3$. Count 0: \textbf{outside} (it is in the notch).\\
+(c) The walk at $y=3$ passes exactly through vertex $D=(3,3)$, the tip of the notch, which belongs to both $CD$ and $DE$. At $D$ the walk really crosses the boundary once (from the inside into the notch, which is outside), so the true count is 1: inside. But the side tests give 0 at $D$, and a careless count adds 1 for $CD$ \emph{and} 1 for $DE$, giving 2, even, so the wrong answer ``outside''. Fix: move the outside point slightly (e.g.\ walk to $(8,3.1)$) so the segment misses every vertex, or use a half-open rule so a vertex is counted for only one of its two edges. ($Q_3$ is inside.)
+
+\sol{Q2}(a) $\mathbf{e}-\mathbf{c}=(0,-2,6)$. $A=1$. $B=2\,\mathbf{d}\cdot(\mathbf{e}-\mathbf{c})=2(-6)=-12$. $C=0+4+36-13=27$. $\Delta=144-108=36$. $t=\frac{12\pm6}{2}=3$ or $9$. Both $\ge0$; take the smallest, $t=3$, the first surface the ray meets. $\mathbf{p}=(1,0,-3)$. $\mathbf{n}=\frac{\mathbf{p}-\mathbf{c}}{r}=\frac{(0,-2,3)}{\sqrt{13}}$ (check $\|(0,-2,3)\|=\sqrt{13}$ \ok).\\
+(b) $\mathbf{d}=(0,1,0)$: $A=1$, $B=2(-2)=-4$, $C=27$, $\Delta=16-108<0$: \textbf{miss}.\\
+(c) Shadow ray model answer (Section 4.3): from $\mathbf{p}$ (start at $\varepsilon$) toward the light; if any object is hit before the light's distance, the light contributes no diffuse or specular; ambient stays. Diffuse is proportional to $\max(0,\mathbf{n}\cdot\mathbf{l})=\cos\theta$: maximal with the light along the normal, decreasing as it moves away, zero at the horizon.
+
+\sol{Q3}(a) $h=1\cdot\tan45^\circ=1$, $a=1\cdot6/4=1.5$. $x_s=-1.5+3\cdot\frac{4.5}{6}=-1.5+2.25=0.75$. $y_s=-1+2\cdot\frac{1.5}{4}=-1+0.75=-0.25$.\\
+(b) Orthographic: origin $(0.75,-0.25,0)$, direction $(0,0,-1)$. Perspective: origin $(0,0,0)$, direction $(0.75,-0.25,-1)$.\\
+(c) Drawing of Section 2.6. Orthographic rays are parallel, so object size does not depend on distance and parallel lines stay parallel; perspective rays meet at the eye, so far objects look smaller and parallel lines converge.
+
+\sol{Q4}(a) Model answer, Section 5.4.\\
+(b) Root: centroid box $x\in[0,7]$ (7), $y\in[0,4]$ (4): axis $x$. Sorted: $T_1,T_2\,|\,T_3,T_4$. Left $\{T_1,T_2\}$: box $[-1,1]\!\times\![1,3]\cup[2,4]\!\times\![-1,1]=[-1,4]\times[-1,3]$. Right $\{T_3,T_4\}$: $x$-length 2, $y$-length 3, axis $y$ (order $T_4,T_3$): box $[4,6]\!\times\![3,5]\cup[6,8]\!\times\![0,2]=[4,8]\times[0,5]$. Root $[-1,8]\times[-1,5]$.\\
+(c) Horizontal ray at $y=4$. Root: $y$-slab $[-1,5]$ contains 4; $x$: $t\in[-1,8]$: hit. Left box: $y$-interval $[-1,3]$ does not contain 4: \textbf{miss, skip $T_1$ and $T_2$}. Right box: $y\in[0,5]$ \ok, $x$: $t\in[4,8]$: hit. $T_3$ box $[4,6]\times[3,5]$: hit ($t\in[4,6]$), \textbf{test $T_3$}. $T_4$ box $[6,8]\times[0,2]$: miss. Only one real triangle test.
+
+\sol{Q5}(a) $M=T(0,3)\,T(2,0)\,R(90^\circ)\,T(-2,0)$. First $T(2,0)R(90^\circ)T(-2,0)=\begin{pmatrix}0&-1&2\\1&0&-2\\0&0&1\end{pmatrix}$, then adding $(0,3)$ to the last column: $M=\begin{pmatrix}0&-1&2\\1&0&1\\0&0&1\end{pmatrix}$. $M(3,0,1)^T=(2,\ 3+1,\ 1)=(2,4)$. Steps: $T(-2,0)$: $(1,0)$; $R$: $(0,1)$; $T(2,0)$: $(2,1)$; $T(0,3)$: $(2,4)$ \ok.\\
+(b) E.g.\ $\mathbf{p}=(1,0)$: $T(1,0)R(90^\circ)\mathbf{p}=(1,1)$ but $R(90^\circ)T(1,0)\mathbf{p}=(0,2)$. Rotation is about the origin, so translating first changes the arc.\\
+(c) Object $\to$ world (model: place/orient/size), world $\to$ camera (camera: relative to the eye, looking down $-z$), camera $\to$ canonical cube $[-1,1]^3$ (projection: squeeze the visible box or frustum; perspective shrinks far things), canonical $\to$ screen (viewport: stretch to the pixel grid, keep depth).
+
+\sol{Q6}(a) Section 8.2: input (attributes, uniforms) $\to$ vertex shader $\to$ primitive assembly $\to$ rasterization $\to$ fragment shader $\to$ blending shader $\to$ image. All transformations in the vertex shader.\\
+(b) $D=6\cdot3-0\cdot0=18$. $(2,1)$: $\beta=\frac{2\cdot3-0\cdot1}{18}=\frac13$, $\gamma=\frac{6\cdot1-2\cdot0}{18}=\frac13$, $\alpha=\frac13$: covered (it is the centroid); colour $(\frac13,\frac13,\frac13)$, a grey. $(5,1)$: $\beta=\frac{15}{18}=\frac56$, $\gamma=\frac{6}{18}=\frac13$, $\alpha=1-\frac56-\frac13=-\frac16<0$: not covered (beyond edge $bc$).\\
+(c) Depth test as in Section 8.4 with any three fragments (closest one survives in any order). Flat vs per-vertex as in Section 8.5: flat = one face normal per triangle, needs duplicated vertices because attributes are per vertex; per-vertex = averaged, normalised normals at shared vertices, colour interpolated, smooth.

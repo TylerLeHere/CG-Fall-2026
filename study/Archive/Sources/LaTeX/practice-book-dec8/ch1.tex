@@ -1,0 +1,214 @@
+\chap{1 \textperiodcentered\ Point in polygon (A1)}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{2D determinant} (``2D cross product''; slide 02 p.\,27 and p.\,41):\quad $\det(\mathbf{a},\mathbf{b}) = a_x b_y - a_y b_x$.\\
+It equals the $z$-component of the 3D cross product $(a_x,a_y,0)\times(b_x,b_y,0)$, and it is the \textbf{signed area} of the parallelogram spanned by $\mathbf{a}$ and $\mathbf{b}$.
+\item \textbf{Orientation (side) test} of point $\mathbf{c}$ against the directed line from $\mathbf{a}$ to $\mathbf{b}$:
+\[\operatorname{orient}(\mathbf{a},\mathbf{b},\mathbf{c}) = \det(\mathbf{b}-\mathbf{a},\ \mathbf{c}-\mathbf{a})\quad\begin{cases}>0 & \mathbf{c}\text{ is to the left (counter-clockwise turn)}\\ <0 & \mathbf{c}\text{ is to the right (clockwise turn)}\\ =0 & \text{collinear}\end{cases}\]
+\item \textbf{Segment--segment intersection (side tests).} Segments $\mathbf{pq}$ and $\mathbf{ab}$ cross if and only if
+\begin{enumerate}[label=(\roman*)]
+\item $\operatorname{orient}(\mathbf{p},\mathbf{q},\mathbf{a})$ and $\operatorname{orient}(\mathbf{p},\mathbf{q},\mathbf{b})$ have opposite signs ($\mathbf{a},\mathbf{b}$ on different sides of line $pq$), \textbf{and}
+\item $\operatorname{orient}(\mathbf{a},\mathbf{b},\mathbf{p})$ and $\operatorname{orient}(\mathbf{a},\mathbf{b},\mathbf{q})$ have opposite signs ($\mathbf{p},\mathbf{q}$ on different sides of line $ab$).
+\end{enumerate}
+\item \textbf{Alternative (parametric form):} solve $\mathbf{p}+s(\mathbf{q}-\mathbf{p}) = \mathbf{a}+u(\mathbf{b}-\mathbf{a})$ for $s,u$ (2 equations, 2 unknowns). They cross if $0\le s\le1$ and $0\le u\le1$.
+\item \textbf{Bounding box} of the polygon: $x_{\min}=\min_i x_i,\ x_{\max}=\max_i x_i$, same for $y$. Any point with $x>x_{\max}$ (or $x<x_{\min}$, $y>y_{\max}$, $y<y_{\min}$) is \textbf{guaranteed outside}.
+\item \textbf{Even--odd rule:} count how many polygon edges the segment from $Q$ to the outside point crosses. \textbf{Odd $\Rightarrow$ inside. Even $\Rightarrow$ outside.}
+\end{itemize}
+\end{formulabox}
+
+\begin{srcbox}
+Slides: \textbf{02 Basic Linear Algebra} p.\,27 (determinant = signed area), p.\,30 (Assignment 1 overview: I/O, find a point outside with the AABB, segment--segment intersection), p.\,32--37 (point in polygon: odd $\Rightarrow$ inside, even $\Rightarrow$ outside, vertex edge case), p.\,41 (segment--segment by side tests or parametric form).\\
+Assignment: \textbf{A1} Ex.\,1, tasks 3--5: ``Write the function to determine whether two segments intersect. Compute the bounding box of the input polygon, then find a point that is guaranteed to be outside the input polygon. Write the Point In Polygon function.''
+\end{srcbox}
+
+\sect{1.1 The question we are answering}
+\begin{ideabox}
+You have a polygon $P$ (a closed chain of edges, possibly concave) and a point $Q$. Is $Q$ inside or outside? In A1 you did this for 3000 points from \texttt{points.xyz} against the polygon in \texttt{polygon.obj}, and coloured the inside points yellow.
+\end{ideabox}
+For a triangle or any \emph{convex} shape this is easy (be on the inner side of every edge). The difficulty is a \textbf{concave} polygon, like the one below, which has a notch cut into the top. Being ``on the inner side of every edge'' no longer works.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85,>=Stealth]
+\draw[step=1,black!8] (-0.5,-0.5) grid (9.5,4.5);
+\draw[->,black!40] (-0.5,0)--(9.6,0) node[right]{\scriptsize $x$};
+\draw[->,black!40] (0,-0.5)--(0,4.6) node[above]{\scriptsize $y$};
+\fill[exred!10] (0,0)--(6,0)--(6,4)--(3,1)--(0,4)--cycle;
+\draw[exred,very thick] (0,0) node[below left]{$A(0,0)$}--(6,0) node[below right]{$B(6,0)$}--(6,4) node[above right]{$C(6,4)$}--(3,1) node[below=2pt]{$D(3,1)$}--(0,4) node[above left]{$E(0,4)$}--cycle;
+\fill[exblue] (1,2) circle(2.5pt) node[left]{$Q_1(1,2)$};
+\fill[examber] (3,3) circle(2.5pt) node[above]{$Q_2(3,3)$};
+\draw[exblue,thick,->] (1,2)--(9,2) node[right]{$O_1(9,2)$};
+\draw[examber,thick,->,dashed] (3,3)--(9,3) node[right]{$O_2(9,3)$};
+\foreach \p in {(2,2),(4,2),(6,2)} \fill[exblue] \p circle(2pt);
+\foreach \p in {(5,3),(6,3)} \fill[examber] \p circle(2pt);
+\end{tikzpicture}\\
+{\small\color{muted}Polygon $ABCDE$ with a notch at the top. $Q_1$ is inside (3 crossings). $Q_2$ sits in the notch: outside (2 crossings).}
+\end{center}
+
+\sect{1.2 The trick: walk to a point that is surely outside, and count crossings}
+\begin{ideabox}
+Pick a point $O$ far away that is \textbf{definitely outside}. Walk in a straight line from $O$ to $Q$. You start outside. Every time you cross an edge of the polygon you switch: outside $\to$ inside $\to$ outside $\to\dots$ So after an \textbf{odd} number of crossings you are inside, after an \textbf{even} number you are outside. This is the \textbf{even--odd rule} (A1 README; slide 02 p.\,34 and p.\,36).
+\end{ideabox}
+\begin{whybox}
+The boundary of the polygon is the only place where ``inside'' changes to ``outside''. A straight walk can only change sides by crossing the boundary, and each crossing flips the side once. Starting from ``outside'', $k$ flips leave you outside if $k$ is even and inside if $k$ is odd. Concave or convex does not matter: the notch just adds two extra crossings, which cancel.
+\end{whybox}
+\begin{qcheck}
+A walk from $O$ to $Q$ crosses the polygon boundary 5 times. Where is $Q$? What if it crosses 0 times?
+\end{qcheck}
+
+\sect{1.3 Finding a point that is guaranteed to be outside (the bounding box)}
+\begin{ideabox}
+A1 task 4: ``compute the bounding box of the input polygon, then find a point that is guaranteed to be outside''. The \textbf{bounding box} is the smallest axis-aligned rectangle that contains every vertex: $[x_{\min},x_{\max}]\times[y_{\min},y_{\max}]$. The polygon lies inside its box, so anything outside the box is outside the polygon.
+\end{ideabox}
+\begin{workedbox}{bounding box of $ABCDE$}
+$x$-coordinates: $0,6,6,3,0$ so $x_{\min}=0$, $x_{\max}=6$. $y$-coordinates: $0,0,4,1,4$ so $y_{\min}=0$, $y_{\max}=4$.\\
+Box: $[0,6]\times[0,4]$. Any point with $x>6$ is outside, for example $O=(x_{\max}+1,\ y_{\max}+1)=(7,5)$. In the picture we used points with $x=9$, which are also outside the box.
+\end{workedbox}
+\textbf{Bonus use of the box.} If $Q$ itself is outside the box, you can answer ``outside'' immediately without counting anything.
+\begin{qcheck}
+A polygon has vertices $(2,1)$, $(5,3)$, $(4,7)$, $(1,4)$. Give its bounding box and one point that is guaranteed to be outside.
+\end{qcheck}
+
+\sect{1.4 Which side of a line is a point on? (the orientation test)}
+\begin{ideabox}
+To decide if two segments cross, we only need one tool: \textbf{is a point to the left or to the right of a directed line?} The 2D determinant answers it. For a line from $\mathbf{a}$ to $\mathbf{b}$ and a point $\mathbf{c}$, compute $\det(\mathbf{b}-\mathbf{a},\mathbf{c}-\mathbf{a})$. Positive: left. Negative: right. Zero: on the line.
+\end{ideabox}
+\begin{center}
+\begin{tikzpicture}[scale=0.9,>=Stealth]
+\draw[thick,->] (0,0) node[below left]{$\mathbf{a}$}--(4,1) node[right]{$\mathbf{b}$};
+\fill[exgreen] (1.5,2) circle(2pt) node[above]{$\mathbf{c}$ left: $\det>0$};
+\fill[exred] (3,-0.8) circle(2pt) node[below]{$\mathbf{c}$ right: $\det<0$};
+\draw[dashed,exgreen,->] (0,0)--(1.5,2);
+\draw[dashed,exred,->] (0,0)--(3,-0.8);
+\end{tikzpicture}
+\end{center}
+\begin{whybox}
+$\det(\mathbf{x},\mathbf{y})=\|\mathbf{x}\|\|\mathbf{y}\|\sin\theta$, where $\theta$ is the angle you turn counter-clockwise from $\mathbf{x}$ to $\mathbf{y}$. If $\mathbf{c}$ is on the left, you turn counter-clockwise by less than $180^\circ$, so $\sin\theta>0$. On the right, $\sin\theta<0$.
+\end{whybox}
+\begin{workedbox}{one side test}
+$\mathbf{a}=(0,0)$, $\mathbf{b}=(4,1)$, $\mathbf{c}=(1,2)$. Then $\mathbf{b}-\mathbf{a}=(4,1)$, $\mathbf{c}-\mathbf{a}=(1,2)$, and $\det=4\cdot2-1\cdot1=7>0$, so $\mathbf{c}$ is on the left.
+\end{workedbox}
+\begin{qcheck}
+Same $\mathbf{a}=(0,0)$, $\mathbf{b}=(4,1)$. Is $\mathbf{c}=(8,2)$ left, right, or on the line? And $\mathbf{c}=(2,-1)$?
+\end{qcheck}
+
+\sect{1.5 Do two segments cross? (A1 task 3)}
+\begin{ideabox}
+Two segments $\mathbf{pq}$ and $\mathbf{ab}$ cross exactly when \textbf{each one separates the other}: $\mathbf{a}$ and $\mathbf{b}$ are on opposite sides of the line $pq$, \textbf{and} $\mathbf{p}$ and $\mathbf{q}$ are on opposite sides of the line $ab$. That is four side tests (slide 02 p.\,41).
+\end{ideabox}
+\begin{center}
+\begin{tikzpicture}[scale=0.75,>=Stealth]
+\begin{scope}
+\draw[thick,exblue] (0,0) node[left]{$\mathbf{p}$}--(4,0) node[right]{$\mathbf{q}$};
+\draw[thick,exred] (2,-1) node[below]{$\mathbf{a}$}--(2.5,1.5) node[above]{$\mathbf{b}$};
+\node[text width=5cm,align=center] at (2,-2.2) {\small both conditions hold: \textbf{cross}};
+\end{scope}
+\begin{scope}[xshift=7cm]
+\draw[thick,exblue] (0,0) node[left]{$\mathbf{p}$}--(4,0) node[right]{$\mathbf{q}$};
+\draw[thick,exred] (5,-1) node[below]{$\mathbf{a}$}--(5.5,1.5) node[above]{$\mathbf{b}$};
+\draw[dashed,exblue!60] (4,0)--(6.5,0);
+\node[text width=5.5cm,align=center] at (2.7,-2.4) {\small $\mathbf{a},\mathbf{b}$ straddle line $pq$, but $\mathbf{p},\mathbf{q}$ do not straddle $ab$: \textbf{no cross}};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+The second picture is why you need \textbf{both} conditions: the red segment crosses the \emph{line} through $\mathbf{p},\mathbf{q}$, but not the \emph{segment}.
+
+\begin{workedbox}{segment $Q_1O_1$ against edge $CD$}
+$\mathbf{p}=Q_1=(1,2)$, $\mathbf{q}=O_1=(9,2)$, $\mathbf{a}=C=(6,4)$, $\mathbf{b}=D=(3,1)$.
+\step{1}{Is the edge split by line $pq$?} $\mathbf{q}-\mathbf{p}=(8,0)$.\\
+$\operatorname{orient}(\mathbf{p},\mathbf{q},C)=\det\big((8,0),(5,2)\big)=8\cdot2-0\cdot5=16>0$.\\
+$\operatorname{orient}(\mathbf{p},\mathbf{q},D)=\det\big((8,0),(2,-1)\big)=8\cdot(-1)-0\cdot2=-8<0$. Opposite signs \ok.
+\step{2}{Is the segment split by line $ab$?} $D-C=(-3,-3)$.\\
+$\operatorname{orient}(C,D,\mathbf{p})=\det\big((-3,-3),(-5,-2)\big)=(-3)(-2)-(-3)(-5)=6-15=-9<0$.\\
+$\operatorname{orient}(C,D,\mathbf{q})=\det\big((-3,-3),(3,-2)\big)=(-3)(-2)-(-3)(3)=6+9=15>0$. Opposite signs \ok.
+\step{3}{Conclusion.} Both conditions hold, so they cross (at $(4,2)$, as the picture shows).
+\end{workedbox}
+\begin{qcheck}
+Does segment $\mathbf{p}=(0,0)$, $\mathbf{q}=(2,2)$ cross segment $\mathbf{a}=(0,2)$, $\mathbf{b}=(2,0)$? Use the four side tests.
+\end{qcheck}
+
+\sect{1.6 Putting it together: the A1 algorithm}
+\begin{workedbox}{count crossings for $Q_1=(1,2)$ and $Q_2=(3,3)$}
+We use the outside points $O_1=(9,2)$ and $O_2=(9,3)$ (both have $x>x_{\max}=6$). Horizontal walks make the counting easy to see; the edges are $AB, BC, CD, DE, EA$.
+\begin{center}
+\begin{tabularx}{\linewidth}{|p{0.25\linewidth}|X|X|}
+\hline
+\rowcolor{headbg} Edge & walk $Q_1\to O_1$ ($y=2$, $x$ from 1 to 9) & walk $Q_2\to O_2$ ($y=3$, $x$ from 3 to 9)\\\hline
+$AB$: $y=0$ & never at height 2: \no & \no\\
+$BC$: $x=6$, $y\in[0,4]$ & meets at $(6,2)$: \ok & meets at $(6,3)$: \ok\\
+$CD$: $y=x-2$, $x\in[3,6]$ & $y=2$ at $x=4$, inside both ranges: \ok & $y=3$ at $x=5$: \ok\\
+$DE$: $y=4-x$, $x\in[0,3]$ & $y=2$ at $x=2$, inside both ranges: \ok & $y=3$ at $x=1$, but the walk starts at $x=3$: \no\\
+$EA$: $x=0$ & walk starts at $x=1$: \no & \no\\\hline
+\textbf{Count} & \textbf{3, odd: inside} & \textbf{2, even: outside}\\\hline
+\end{tabularx}
+\end{center}
+Both answers match the picture: $Q_2$ is in the notch.
+\end{workedbox}
+
+\begin{modelans}{point in polygon (A1)}
+\textbf{Input:} a query point $Q$ and a polygon $P$ given as a list of vertices $v_1,\dots,v_n$ with edges $v_1v_2, v_2v_3,\dots,v_nv_1$.\quad \textbf{Output:} inside or outside.
+\begin{enumerate}
+\item \textbf{Bounding box.} Go through all vertices and record $x_{\min},x_{\max},y_{\min},y_{\max}$. (Optional shortcut: if $Q$ is outside this box, answer ``outside'' and stop.)
+\item \textbf{Outside point.} Choose a point $O$ outside the box, for example $O=(x_{\max}+1,\ y_{\max}+1)$. It is guaranteed to be outside $P$ because $P$ lies inside its box.
+\item \textbf{Initialise} a counter $k=0$.
+\item \textbf{For every edge $\mathbf{ab}$ of $P$:} test whether segment $QO$ crosses segment $\mathbf{ab}$:
+\begin{enumerate}
+\item compute the side of $\mathbf{a}$ and of $\mathbf{b}$ relative to the line $QO$ with the 2D determinant $\det(O-Q,\ \mathbf{a}-Q)$ and $\det(O-Q,\ \mathbf{b}-Q)$; they must have opposite signs;
+\item compute the side of $Q$ and of $O$ relative to the line $ab$, $\det(\mathbf{b}-\mathbf{a},Q-\mathbf{a})$ and $\det(\mathbf{b}-\mathbf{a},O-\mathbf{a})$; they must have opposite signs;
+\item if both hold, the segments cross: increase $k$ by 1.
+\end{enumerate}
+\item \textbf{Decide.} If $k$ is odd, $Q$ is inside; if $k$ is even, $Q$ is outside.
+\item \textbf{Repeat} steps 3--5 for every query point (A1: every point of \texttt{points.xyz}); steps 1--2 are done once per polygon.
+\end{enumerate}
+\textbf{Why it works:} $O$ is outside, and walking from $O$ to $Q$ switches between outside and inside exactly at each edge crossing, so the parity of $k$ tells the side of $Q$.\\
+\textbf{Edge case:} if $QO$ passes exactly through a vertex, that vertex belongs to two edges and may be counted twice (slide 02 p.\,37). Fix: choose a different outside point $O$ (move it slightly) so the segment misses all vertices, or count an edge only when one endpoint is strictly on one side and the other is on or beyond the other side (half-open rule).\\
+\textbf{Cost:} $O(n)$ per query point, so $O(nm)$ for $m$ points.\\
+\textbf{Sketch:} the polygon with $Q$, $O$, the segment $QO$ and the crossing points marked, like the figure in 1.1.
+\end{modelans}
+
+\sect{1.7 Edge cases you should be able to talk about}
+\begin{center}
+\begin{tikzpicture}[scale=0.75,>=Stealth]
+\fill[exred!10] (0,0)--(6,0)--(6,4)--(3,1)--(0,4)--cycle;
+\draw[exred,thick] (0,0)--(6,0)--(6,4)--(3,1)--(0,4)--cycle;
+\fill[exblue] (1,1) circle(2.5pt) node[left]{$Q(1,1)$};
+\draw[exblue,thick,->] (1,1)--(8,1) node[right]{$O(8,1)$};
+\fill[exred] (3,1) circle(3pt) node[above=3pt]{\small $D$ hit exactly};
+\end{tikzpicture}\\{\small\color{muted}The walk passes exactly through vertex $D$, which belongs to both $CD$ and $DE$.}
+\end{center}
+\begin{itemize}
+\item \textbf{Walk through a vertex.} Here the walk touches $D$ and does not really cross the boundary there (it grazes the bottom of the notch). The plain side tests give $0$ (collinear) for $D$, so a careless implementation counts $CD$ and $DE$ as two crossings, or as zero. Moving $O$ to, say, $(8,1.3)$ removes the problem.
+\item \textbf{Walk along an edge} (collinear with it): same fix, pick another $O$.
+\item \textbf{$Q$ exactly on an edge:} inside or outside is a convention; say which one you choose.
+\end{itemize}
+
+\clearpage
+\sect{Practice \textperiodcentered\ Chapter 1}
+\prob{P1.1}Polygon with vertices $A(0,0)$, $B(4,0)$, $B'(4,3)$, $C(2,1)$, $D(0,3)$ (in this order; an ``M''-like shape with a notch). Find its bounding box and a point guaranteed to be outside. Then decide inside/outside for $Q=(1,1)$ and $Q=(2,2.5)$ using horizontal walks to the right ending at $x=6$. Show the crossing count per edge.
+\workspace{6.5cm}
+\prob{P1.2}Use the four side tests to decide if segment $\mathbf{p}=(0,0)\to\mathbf{q}=(4,4)$ crosses segment $\mathbf{a}=(3,0)\to\mathbf{b}=(5,2)$. Show every determinant.
+\workspace{4.5cm}
+\prob{P1.3 (exam style)}(a) Describe in words, as numbered steps, how A1 decides whether a point is inside a polygon. (b) Why is the even--odd rule correct for concave polygons? (c) What goes wrong if the test segment passes exactly through a polygon vertex, and how do you fix it?
+\workspace{8cm}
+\prob{P1.4}Why does A1 compute the bounding box at all? Give two different uses.
+\workspace{3cm}
+
+\clearpage
+\sect{Solutions \textperiodcentered\ Chapter 1}
+\textbf{Quick checks.}
+\begin{itemize}
+\item \textbf{1.2:} 5 crossings is odd, so $Q$ is inside. 0 crossings is even, so $Q$ is outside (you never entered).
+\item \textbf{1.3:} $x\in[1,5]$, $y\in[1,7]$, box $[1,5]\times[1,7]$. Outside point e.g.\ $(6,8)$ (any point with $x>5$ or $y>7$ or $x<1$ or $y<1$).
+\item \textbf{1.4:} $\mathbf{c}=(8,2)$: $\det((4,1),(8,2))=8-8=0$, on the line. $\mathbf{c}=(2,-1)$: $\det((4,1),(2,-1))=-4-2=-6<0$, right.
+\item \textbf{1.5:} $\mathbf{q}-\mathbf{p}=(2,2)$. $\operatorname{orient}(\mathbf{p},\mathbf{q},\mathbf{a})=\det((2,2),(0,2))=4>0$, $\operatorname{orient}(\mathbf{p},\mathbf{q},\mathbf{b})=\det((2,2),(2,0))=-4<0$: opposite \ok. $\mathbf{b}-\mathbf{a}=(2,-2)$. $\operatorname{orient}(\mathbf{a},\mathbf{b},\mathbf{p})=\det((2,-2),(0,-2))=-4-0=-4$, $\operatorname{orient}(\mathbf{a},\mathbf{b},\mathbf{q})=\det((2,-2),(2,0))=0+4=4$: opposite \ok. They cross (at $(1,1)$).
+\end{itemize}
+
+\sol{P1.1}Box: $x\in[0,4]$, $y\in[0,3]$; outside point e.g.\ $(5,4)$. Edges: $AB$ ($y=0$), $BB'$ ($x=4$, $y\in[0,3]$), $B'C$ (from $(4,3)$ to $(2,1)$: $y=x-1$, $x\in[2,4]$), $CD$ (from $(2,1)$ to $(0,3)$: $y=3-x$, $x\in[0,2]$), $DA$ ($x=0$).\\
+$Q=(1,1)$, walk at $y=1$ from $x=1$ to $6$: $AB$ \no; $BB'$ at $(4,1)$ \ok; $B'C$: $y=1$ at $x=2$, which is the vertex $C$ itself \textbf{(edge case!)}; $CD$: $y=1$ at $x=2$, again vertex $C$. The walk touches $C$ from below and does not cross into the notch, so the true count is 1: \textbf{inside}. In an exam, say: ``the segment hits vertex $C$; move $O$ slightly, e.g.\ to $(6,0.9)$''. With $y=0.9$: $BB'$ \ok, $B'C$ needs $x=1.9\notin[2,4]$ \no, $CD$ needs $x=2.1\notin[0,2]$ \no, so count $=1$: inside.\\
+$Q=(2,2.5)$, walk at $y=2.5$ from $x=2$: $BB'$ at $(4,2.5)$ \ok; $B'C$: $x=3.5\in[2,4]$ \ok; $CD$: $x=0.5<2$, behind the start \no; others \no. Count $=2$: \textbf{outside} (it is in the notch).
+
+\sol{P1.2}$\mathbf{q}-\mathbf{p}=(4,4)$. $\operatorname{orient}(\mathbf{p},\mathbf{q},\mathbf{a})=\det((4,4),(3,0))=0-12=-12$. $\operatorname{orient}(\mathbf{p},\mathbf{q},\mathbf{b})=\det((4,4),(5,2))=8-20=-12$. Same sign, so $\mathbf{a}$ and $\mathbf{b}$ are on the same side of the line $pq$: \textbf{no crossing}. (You can stop here; the second pair of tests is not needed.)
+
+\sol{P1.3}(a) Model answer of Section 1.6. (b) The boundary is the only place where inside changes to outside; a straight walk from a surely-outside point flips side at each crossing, so parity decides. A concave notch adds crossings in pairs (in and out again), which does not change the parity. (c) A vertex belongs to two edges, so one real crossing (or a graze) can be counted twice or zero times, flipping the answer. Fix: choose another outside point, or use a half-open rule.
+
+\sol{P1.4}(1) To find a point guaranteed to be outside the polygon (any point outside the box). (2) As a quick rejection: a query point outside the box is outside the polygon without testing any edge.

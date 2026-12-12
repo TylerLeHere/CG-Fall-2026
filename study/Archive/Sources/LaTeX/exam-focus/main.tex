@@ -1,0 +1,59 @@
+\documentclass[11pt,openany]{book}
+\newcommand{\docshort}{Exam Focus}
+\input{preamble}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,decorations.pathreplacing}
+
+\newtcolorbox{formulabox}[1][]{enhanced,breakable,colback=yellow!13,colframe=examber,boxrule=1.1pt,arc=2pt,
+  left=9pt,right=9pt,top=6pt,bottom=6pt,before skip=8pt,after skip=10pt,
+  title={\large Formulas you need to know},fonttitle=\sffamily\bfseries,
+  colbacktitle=examber,coltitle=white,#1}
+\newtcolorbox{ideabox}[1][]{base=exblue,colback=bluebg,borderline west={3pt}{0pt}{exblue},title={Main idea},#1}
+\newtcolorbox{qcheck}[1][]{base=exgreen,colback=greenbg,borderline west={3pt}{0pt}{exgreen},title={Quick check},unbreakable,#1}
+\newtcolorbox{modelans}[2][]{enhanced,breakable,colback=white,colframe=exblue,boxrule=1.2pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,
+  before skip=8pt,after skip=10pt,title={\large Model answer \textperiodcentered\ #2},fonttitle=\sffamily\bfseries,colbacktitle=exblue,coltitle=white,#1}
+\newtcolorbox{scopebox}[1][]{enhanced,breakable,colback=red!4,colframe=exred,boxrule=1.1pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,
+  before skip=8pt,after skip=10pt,title={\large #1},fonttitle=\sffamily\bfseries,colbacktitle=exred,coltitle=white}
+\newcommand{\step}[2]{\par\smallskip\noindent{\color{exred}\bfseries Step #1\quad}{\bfseries #2}\par\nopagebreak}
+\newcommand{\ans}[1]{\par\noindent{\color{exgreen}\bfseries Answer:\ }#1\par}
+\newcommand{\chap}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}\markboth{#1}{#1}}
+\newcommand{\ok}{\text{\ding{51}}}
+\newcommand{\notreq}{{\color{exred}\bfseries [formula not required]}}
+\setcounter{tocdepth}{0}
+\raggedbottom
+
+\begin{document}
+\frontmatter
+\begin{titlepage}
+\color{ink}\sffamily
+\null\vspace{1.6cm}
+{\small\color{muted}CSC 305 \textperiodcentered\ Introduction to Computer Graphics \textperiodcentered\ UVic \textperiodcentered\ Fall 2026}\\[6mm]
+{\color{exred}\rule{6cm}{2pt}}\\[10mm]
+{\fontsize{30}{36}\selectfont\color{exred}Exam Focus\\[2mm]from the Prof's Guidance}\\[8mm]
+{\Large\color{muted}Every assignment algorithm described in words (A1 and A5 first)\\[1mm] \textperiodcentered\ Transformations: chaining by matrix multiplication \textperiodcentered\ The viewing spaces}\\[12mm]
+\begin{minipage}{0.88\linewidth}\large
+Built on Dec 7 from the instructor's own exam guidance: \textbf{pay attention to the assignments, especially A1 and A5}; no code, but \textbf{describe an algorithm in words} like the A4 README's ``Top-Down Construction''; for transformations, \textbf{compute chains} of scale, rotate and translate, and know \textbf{what} the model, camera, projection and viewport transformations do, \textbf{not their formulas}.
+\end{minipage}\\[10mm]
+{\color{exred}\rule{6cm}{2pt}}\\[8mm]
+\begin{tabular}{@{}l@{\quad}l@{}}
+\textbf{Start} & What the prof said, and how to write an ``algorithm in words'' answer\\
+\textbf{Part I} & Learn: formulas box, one idea at a time with quick checks, model answers\\
+\textbf{Part II} & Practice: exam-style questions with space to work\\
+\textbf{Part III} & Solutions: every practice question and quick check, step by step\\
+\end{tabular}
+\vfill
+{\small\color{muted}Typeset with \LaTeX. Companion to the \emph{Final Exam Practice Book}, the \emph{Concept Review} and \emph{Assignment Topics}.}
+\end{titlepage}
+\tableofcontents
+\mainmatter
+\input{howto}
+\mypart{Part I \textperiodcentered\ Learn}{Each chapter opens with the formulas you need, then builds one idea at a time. Try each quick check before reading on; answers are in Part III. Every chapter ends with model ``describe the algorithm'' answers you can copy the style of.}
+\input{a1}
+\input{a5}
+\input{a234}
+\input{transf}
+\mypart{Part II \textperiodcentered\ Practice}{Exam-style questions with space to work. Cover Part III while you do them. For every ``describe'' question, write numbered steps in full sentences and add a small sketch.}
+\input{practice}
+\mypart{Part III \textperiodcentered\ Solutions}{Every quick check and practice question, step by step.}
+\input{solutions}
+\end{document}

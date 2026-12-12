@@ -1,0 +1,203 @@
+\chap{8 \textperiodcentered\ Rasterization and the A5 pipeline}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{Pipeline} (11 p.\,15): input (vertex attributes + uniforms) $\to$ \textbf{vertex shader} $\to$ primitive assembly $\to$ \textbf{rasterization} $\to$ \textbf{fragment shader} $\to$ \textbf{blending shader} (depth test, blending) $\to$ RGBA image.
+\item \textbf{Barycentric coordinates} (10 p.\,30--40): $\ \mathbf{p}=\alpha\mathbf{a}+\beta\mathbf{b}+\gamma\mathbf{c}$ with $\alpha+\beta+\gamma=1$; equivalently $\mathbf{p}=\mathbf{a}+\beta(\mathbf{b}-\mathbf{a})+\gamma(\mathbf{c}-\mathbf{a})$ (the same $u,v$ as the ray--triangle test). Each is a ratio of areas, e.g.\ $\alpha=\dfrac{\text{area}(\mathbf{p},\mathbf{b},\mathbf{c})}{\text{area}(\mathbf{a},\mathbf{b},\mathbf{c})}$.
+\item \textbf{Computing them in 2D} (10 p.\,43), $\mathbf{a}=(x_0,y_0)$, $\mathbf{b}=(x_1,y_1)$, $\mathbf{c}=(x_2,y_2)$:
+\[D=(x_1-x_0)(y_2-y_0)-(x_2-x_0)(y_1-y_0),\]
+\[\beta=\frac{(x-x_0)(y_2-y_0)-(x_2-x_0)(y-y_0)}{D},\]
+\[\gamma=\frac{(x_1-x_0)(y-y_0)-(x-x_0)(y_1-y_0)}{D},\qquad \alpha=1-\beta-\gamma.\]
+\item \textbf{Inside test:} $\mathbf{p}$ is inside the triangle $\iff\alpha,\beta,\gamma\ge0$ (10 p.\,39). The negative one tells you which edge you are beyond.
+\item \textbf{Interpolation:} any per-vertex value (colour, depth, normal): $\ q(\mathbf{p})=\alpha q_a+\beta q_b+\gamma q_c$.
+\item \textbf{Depth test} (z-buffer; 10 p.\,73): keep a depth per pixel, start at ``infinitely far''; draw a fragment only if it is closer than the stored depth, then store its depth.
+\item \textbf{Alpha blending} (10 p.\,73; 15 p.\,11): $\ \mathbf{c}=\alpha\,\mathbf{c}_{new}+(1-\alpha)\,\mathbf{c}_{old}$. Order matters.
+\item \textbf{Normals} (A5): face normal $\ \mathbf{n}_f=\dfrac{(\mathbf{b}-\mathbf{a})\times(\mathbf{c}-\mathbf{a})}{\|\cdot\|}$; vertex normal = average of the face normals around it, \textbf{then normalise}.
+\end{itemize}
+\end{formulabox}
+\begin{srcbox}
+Slides: \textbf{10 Rasterization Theory} p.\,2 and 67 (ray tracing $\to$ rasterization), p.\,5--12 (canvas and pixel grid), p.\,21--26 (implicit rasterization, bounding box loop), p.\,28--41 (barycentric coordinates and interpolation; per-vertex vs per-pixel colour), p.\,42--61 (triangle rasterization), p.\,68 (depth sorting fails), p.\,73--74 (z-buffer, z-fighting), p.\,75 (supersampling); \textbf{11 Rasterization Implementation} p.\,15 (pipeline), p.\,16 (vertex input), p.\,24--29 (vertex and fragment shaders), p.\,33--37 (blending), p.\,43 (uniforms), p.\,56 (aspect ratio), p.\,58--59 (depth test); \textbf{15 Final} p.\,5--6 (ray tracing vs rasterization), p.\,47--55.\\
+Assignment: \textbf{A5} Ex.\,1 (load the A4 scenes, camera, orthographic projection, silhouette), Ex.\,2 (wireframe), Ex.\,3 (light equation, depth check, flat and per-vertex shading), Object Transformation (rotate about the barycenter, GIFs), Ex.\,4 (perspective camera). ``All transformations must be applied in the shaders.''
+\end{srcbox}
+
+\sect{8.1 Turning ray tracing inside out}
+\begin{ideabox}
+Ray tracing loops over \textbf{pixels}: ``for each pixel, which object does it see?'' Rasterization loops over \textbf{objects}: ``for each triangle, which pixels does it cover?'' (10 p.\,2). To answer that, we move the triangle's three corners onto the screen (Chapter 7), and fill in the pixels inside. Because each triangle is handled independently with the same simple steps, GPUs do it in hardware, extremely fast.
+\end{ideabox}
+\begin{center}
+\begin{tabularx}{\linewidth}{|p{0.2\linewidth}|X|X|}
+\hline\rowcolor{headbg} & \textbf{Ray tracing} (per pixel) & \textbf{Rasterization} (per object)\\\hline
+Outer loop & pixels & triangles\\\hline
+Visibility (what is in front) & smallest $t$ along the ray & depth test (z-buffer)\\\hline
+Geometry & anything you can intersect (implicit or explicit) & triangles (and lines); implicit surfaces must be meshed first\\\hline
+Shadows, mirrors, refraction & natural: shoot more rays & hard: need extra tricks/passes\\\hline
+Speed & expensive; easy to parallelise but hard to map to hardware & fast; what GPUs are built for\\\hline
+Acceleration & spatial structures (AABB tree) & not needed for visibility\\\hline
+Use it for & high-quality, physically richer images (film, offline) & real time (games, interactive apps, A5)\\\hline
+\end{tabularx}
+\end{center}
+\begin{qcheck}
+A game must run at 60 frames per second on a laptop. A film studio wants accurate mirror reflections and soft shadows and can wait hours per frame. Which method for each, and why?
+\end{qcheck}
+
+\sect{8.2 The pipeline stages (11 p.\,15), one at a time}
+\begin{center}
+\begin{tikzpicture}[node distance=3mm,box/.style={draw,rounded corners,align=center,font=\scriptsize,minimum height=12mm,text width=19mm},>=Stealth]
+\node[box,fill=greybg] (in) {\textbf{Input}\\vertex attributes\\+ uniforms};
+\node[box,fill=bluebg,right=of in] (vs) {\textbf{Vertex shader}\\once per vertex:\\transform};
+\node[box,fill=greybg,right=of vs] (pa) {\textbf{Primitive}\\\textbf{assembly}\\group 3 vertices\\into a triangle};
+\node[box,fill=greybg,right=of pa] (ra) {\textbf{Rasterization}\\covered pixels\\+ interpolate};
+\node[box,fill=bluebg,right=of ra] (fs) {\textbf{Fragment shader}\\once per fragment:\\colour};
+\node[box,fill=bluebg,right=of fs] (bs) {\textbf{Blending shader}\\depth test,\\blend, write};
+\draw[->,thick] (in)--(vs); \draw[->,thick] (vs)--(pa); \draw[->,thick] (pa)--(ra); \draw[->,thick] (ra)--(fs); \draw[->,thick] (fs)--(bs);
+\end{tikzpicture}\\{\small\color{muted}Blue: the three shaders you write in A5. Grey: done by the provided rasterizer.}
+\end{center}
+\begin{enumerate}
+\item \textbf{Input.} \emph{Vertex attributes} are per vertex: position, normal, colour (11 p.\,16). \emph{Uniforms} are the same for the whole draw call: the matrices, the light, the material (11 p.\,43).
+\item \textbf{Vertex shader.} Runs once per vertex. Its duty is to output the vertex's position in the canonical cube $[-1,1]^3$, so \textbf{all transformations happen here} (11 p.\,24): $M_{proj}M_{cam}M_{model}$. It also passes on anything the fragment shader needs (e.g.\ the transformed normal, or a colour if lighting per vertex).
+\item \textbf{Primitive assembly.} Groups the transformed vertices into triangles (every 3 vertices) or lines (every 2).
+\item \textbf{Rasterization.} The viewport maps the triangle to pixels; for each pixel centre in the triangle's bounding box, compute barycentric coordinates, keep the pixel if inside, and \textbf{interpolate} the vertex outputs to that pixel. Each covered pixel is a \textbf{fragment}.
+\item \textbf{Fragment shader.} Runs once per fragment and outputs its colour (values in $[0,1]$; 11 p.\,28--31). Per-pixel lighting goes here.
+\item \textbf{Blending shader.} Decides how the fragment is combined with what the framebuffer already holds at that pixel: the \textbf{depth test} (discard if farther than what is stored) and alpha blending (11 p.\,33, 58).
+\end{enumerate}
+\begin{qcheck}
+Attribute or uniform? (a) the light position; (b) a vertex normal; (c) the camera matrix; (d) the rotation angle of the current animation frame; (e) a vertex colour.
+\end{qcheck}
+
+\sect{8.3 Which pixels does a triangle cover? Barycentric coordinates}
+\begin{ideabox}
+Any point $\mathbf{p}$ in the plane of a triangle can be written as a weighted average of the three corners: $\mathbf{p}=\alpha\mathbf{a}+\beta\mathbf{b}+\gamma\mathbf{c}$ with weights summing to 1. The weights say ``how close to each corner'' the point is: at $\mathbf{a}$, $\alpha=1$; on the edge opposite $\mathbf{a}$, $\alpha=0$; beyond that edge, $\alpha<0$. So \textbf{all three weights $\ge0$ means inside}. And the same weights blend any value stored at the corners.
+\end{ideabox}
+\begin{center}
+\begin{tikzpicture}[scale=0.9,>=Stealth]
+\draw[step=1,black!10] (0,0) grid (8,6);
+\fill[exred!10] (1,1)--(7,1)--(1,5)--cycle;
+\draw[exred,thick] (1,1) node[below left]{$\mathbf{a}=(1,1)$}--(7,1) node[below right]{$\mathbf{b}=(7,1)$}--(1,5) node[above left]{$\mathbf{c}=(1,5)$}--cycle;
+\fill[exblue] (3,2) circle(2.5pt) node[above right,font=\scriptsize]{$\mathbf{p}=(3,2)$: inside};
+\fill[examber] (6,3) circle(2.5pt) node[right,font=\scriptsize]{$\mathbf{q}=(6,3)$: $\alpha<0$, beyond edge $bc$};
+\draw[dashed,black!50] (1,1) rectangle (7,5); \node[font=\scriptsize,black!60] at (4,5.35) {bounding box: only these pixels are tested};
+\end{tikzpicture}
+\end{center}
+\begin{workedbox}{barycentric coordinates by hand}
+$\mathbf{a}=(1,1)$, $\mathbf{b}=(7,1)$, $\mathbf{c}=(1,5)$, so $x_0=1,y_0=1,x_1=7,y_1=1,x_2=1,y_2=5$.
+\step{1}{$D$ (twice the triangle's signed area).} $D=(7-1)(5-1)-(1-1)(1-1)=24$.
+\step{2}{Point $\mathbf{p}=(3,2)$.} $x-x_0=2$, $y-y_0=1$.\\
+$\beta=\dfrac{2\cdot4-0\cdot1}{24}=\dfrac{8}{24}=\dfrac13$,\qquad $\gamma=\dfrac{6\cdot1-2\cdot0}{24}=\dfrac{6}{24}=\dfrac14$,\qquad $\alpha=1-\dfrac13-\dfrac14=\dfrac{5}{12}$.\\
+All $\ge0$: \textbf{inside}, the pixel is covered. Check: $\frac5{12}(1,1)+\frac13(7,1)+\frac14(1,5)=(\frac{5+28+3}{12},\frac{5+4+15}{12})=(3,2)$ \ok.
+\step{3}{Interpolate a colour.} If $\mathbf{a}$ is red $(1,0,0)$, $\mathbf{b}$ green $(0,1,0)$, $\mathbf{c}$ blue $(0,0,1)$, the fragment colour is $(\frac5{12},\frac13,\frac14)$: mostly red, because $\mathbf{p}$ is closest to $\mathbf{a}$.
+\step{4}{Point $\mathbf{q}=(6,3)$.} $x-x_0=5$, $y-y_0=2$. $\beta=\frac{5\cdot4-0}{24}=\frac56$, $\gamma=\frac{6\cdot2-5\cdot0}{24}=\frac12$, $\alpha=1-\frac56-\frac12=-\frac13<0$: \textbf{outside}, beyond the edge opposite $\mathbf{a}$ (edge $bc$).
+\end{workedbox}
+\begin{qcheck}
+Same triangle. Compute $\alpha,\beta,\gamma$ for $(2,4)$ and for $(4,1)$. Inside, outside, or on an edge?
+\end{qcheck}
+
+\begin{modelans}{rasterize one triangle (10 p.\,26, 61)}
+\textbf{Input:} three vertices already transformed to screen space, each with attributes (depth, colour, normal...).\quad\textbf{Output:} fragments with interpolated attributes.
+\begin{enumerate}
+\item Compute the triangle's bounding box on screen (min and max of the three $x$ and $y$), clipped to the image. Only these pixels can be covered.
+\item For each pixel $(x,y)$ in the box (row by row), take the pixel's centre.
+\item Compute its barycentric coordinates $\alpha,\beta,\gamma$ (from $D$ and the two formulas above, or as area ratios).
+\item If all three are $\ge0$, the centre is inside: create a fragment. Otherwise skip the pixel.
+\item For the fragment, interpolate every vertex attribute with the same weights: $q=\alpha q_a+\beta q_b+\gamma q_c$ (depth, colour, normal...).
+\item Send the fragment to the fragment shader and then the blending/depth test.
+\end{enumerate}
+\textbf{Why barycentrics:} one computation gives both the inside test (signs) and the interpolation weights. \textbf{Why the bounding box:} testing every pixel of the image for every triangle would waste time.
+\end{modelans}
+
+\sect{8.4 Who is in front? The depth test (z-buffer)}
+\begin{ideabox}
+Sorting whole objects by depth does not always work: triangles can overlap in cycles or cut through each other (10 p.\,68). Instead, decide \textbf{per pixel}: keep a second image, the \textbf{depth buffer}, holding for each pixel the depth of the closest fragment drawn so far. A new fragment is drawn only if it is closer; then its depth is stored. This always works, is cheap, and is in all graphics hardware (10 p.\,73).
+\end{ideabox}
+\begin{workedbox}{one pixel, three fragments arriving in draw order (smaller depth = closer)}
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\hline\rowcolor{headbg} Step & Fragment & Its depth & Stored depth before & Action\\\hline
+0 & (start) & -- & $\infty$ (far) & colour = background\\
+1 & red & 0.7 & $\infty$ & $0.7<\infty$: draw red, store 0.7\\
+2 & blue & 0.3 & 0.7 & $0.3<0.7$: draw blue, store 0.3\\
+3 & green & 0.5 & 0.3 & $0.5>0.3$: \textbf{discard}\\\hline
+\end{tabular}
+\end{center}
+Final colour: \textbf{blue}, the closest one, whatever order they arrived in.
+\end{workedbox}
+\textbf{z-fighting} (10 p.\,74): the depth buffer stores limited precision, so two surfaces at almost the same depth flicker between each other. \textbf{Transparency} breaks the ``order does not matter'' property, because $\mathbf{c}=\alpha\mathbf{c}_{new}+(1-\alpha)\mathbf{c}_{old}$ depends on what is already there: draw opaque objects first, then transparent ones back to front (11 p.\,36).
+\begin{warnbox}{Convention}
+In A5's camera space the camera looks down $-z$, so ``closer'' can mean a \emph{larger} $z$. In the exam, write ``closer to the camera'' and say which way your depth increases.
+\end{warnbox}
+\begin{qcheck}
+Same pixel, but the fragments arrive green (0.5), blue (0.3), red (0.7). Trace the buffer. What if the depth test is switched off?
+\end{qcheck}
+
+\sect{8.5 A5 piece by piece}
+\paragraph{Ex.\,1 silhouette.} Load the A4 mesh; in the vertex shader multiply each vertex by $M_{proj}M_{cam}M_{model}$ (orthographic first), with the aspect ratio fixed (7.4); the fragment shader returns one colour (red). Every covered pixel is painted: the silhouette.
+\paragraph{Ex.\,2 wireframe.} Draw only edges: each triangle $\mathbf{a},\mathbf{b},\mathbf{c}$ is sent as three \textbf{lines} $\mathbf{ab},\mathbf{bc},\mathbf{ca}$ (two vertices each, 6 vertices per triangle), rasterized as lines. A 1000-triangle mesh sends 3000 segments, 6000 vertices (shared edges are drawn twice; harmless).
+\paragraph{Ex.\,3 shading.} The same lighting idea as the ray tracer (ambient + diffuse + specular) computed in the shader, plus the depth test.
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{scope}
+\fill[exblue!20] (0,0)--(2,0)--(1,1.6)--cycle; \fill[exblue!45] (2,0)--(3,1.6)--(1,1.6)--cycle; \fill[exblue!70] (0,0)--(1,1.6)--(-1,1.6)--cycle;
+\draw (0,0)--(2,0)--(1,1.6)--cycle (2,0)--(3,1.6)--(1,1.6) (0,0)--(-1,1.6)--(1,1.6);
+\node[font=\small] at (1,-0.5) {flat: one colour per triangle};
+\end{scope}
+\begin{scope}[xshift=6cm]
+\shade[left color=exblue!70,right color=exblue!20] (-1,0) rectangle (3,1.6);
+\draw (0,0)--(2,0)--(1,1.6)--cycle (2,0)--(3,1.6)--(1,1.6) (0,0)--(-1,1.6)--(1,1.6);
+\node[font=\small] at (1,-0.5) {per-vertex: colours blend smoothly};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+\item \textbf{Flat shading:} every fragment of a triangle uses the \textbf{triangle's own normal} (the plane's normal), so each triangle has one colour: faceted look. Problem: the rasterizer only accepts \emph{per-vertex} attributes, and a vertex shared by 6 triangles would need 6 normals. Fix (README): \textbf{duplicate the vertices}, so every triangle has its own three copies, each carrying the face normal.
+\item \textbf{Per-vertex shading:} each vertex gets \textbf{one} normal: the \textbf{average of the face normals of all triangles touching it, normalised}. The colour is computed at the vertices and interpolated across the triangle: smooth look.
+\item \textbf{Same shader code for both}: only the normals sent in differ.
+\end{itemize}
+\begin{workedbox}{normals}
+Face normal of $\mathbf{a}=(0,0,0)$, $\mathbf{b}=(1,0,0)$, $\mathbf{c}=(0,1,0)$: $(1,0,0)\times(0,1,0)=(0,0,1)$.\\
+A cube corner touches faces with normals $(1,0,0)$, $(0,1,0)$, $(0,0,1)$. Sum $(1,1,1)$, length $\sqrt3$, vertex normal $\frac{1}{\sqrt3}(1,1,1)$. Without normalising, its length would be $\sqrt3$ and the lighting would be $\sqrt3$ times too bright.
+\end{workedbox}
+\paragraph{Object transformation.} Rotate about the barycenter: $M_{model}=T(\mathbf{c})R_y(\alpha)T(-\mathbf{c})$ (Chapter 6), passed as a uniform; for each GIF frame increase $\alpha$ and re-render. Normals must be rotated too.
+\paragraph{Ex.\,4 perspective camera.} Replace the orthographic projection by the perspective one, and do the lighting in \textbf{camera space}: there the eye is at $(0,0,0)$ and angles are not distorted (7, P7.4).
+\paragraph{Supersampling} (10 p.\,75; demo \texttt{supersample}): render at $n\times$ the resolution and average each $n\times n$ block into one pixel: smoother (anti-aliased) edges.
+
+\begin{modelans}{render a triangle mesh with rasterization (A5)}
+\textbf{Input:} a mesh (vertices $V$, triangles $F$), a camera, a light, an image size.\quad\textbf{Output:} the shaded image.
+\begin{enumerate}
+\item \textbf{Prepare attributes.} For flat shading, duplicate the vertices so each triangle has its own three, each carrying the face normal $(\mathbf{b}-\mathbf{a})\times(\mathbf{c}-\mathbf{a})$ normalised. For per-vertex shading, give each vertex the normalised average of the normals of its faces.
+\item \textbf{Prepare uniforms.} Build the model (e.g.\ rotation about the barycenter), camera and projection matrices (projection matched to the image's aspect ratio), and the light and material.
+\item \textbf{Clear} the colour buffer to the background and the depth buffer to ``far''.
+\item \textbf{Vertex shader}, for each vertex: transform the position by $M_{proj}M_{cam}M_{model}$ into the canonical cube; transform the normal; for per-vertex lighting compute the colour here.
+\item \textbf{Rasterize} each triangle: for the pixels in its screen bounding box, compute barycentric coordinates, keep the pixels with all three $\ge0$, and interpolate depth, normal/colour.
+\item \textbf{Fragment shader}, for each fragment: compute (or take the interpolated) colour from ambient + diffuse + specular.
+\item \textbf{Blending shader}, for each fragment: if its depth is closer than the stored depth, write its colour and depth; otherwise discard.
+\item Save the framebuffer as an image (or a GIF frame).
+\end{enumerate}
+\textbf{Why the depth test:} triangles arrive in arbitrary order; the per-pixel test keeps the closest surface regardless of order.
+\end{modelans}
+
+\clearpage
+\sect{Practice \textperiodcentered\ Chapter 8}
+\prob{P8.1}Triangle $\mathbf{a}=(0,0)$, $\mathbf{b}=(4,0)$, $\mathbf{c}=(0,4)$ on screen, depths $z_a=2$, $z_b=4$, $z_c=6$. (a) Pixel centre $(1,1)$: barycentrics, covered?, interpolated depth. (b) Pixel centre $(3,2)$: covered?
+\workspace{5cm}
+\prob{P8.2}Name the stages of the rasterization pipeline in order and say in one sentence what each does. Which ones did you program in A5?
+\workspace{6cm}
+\prob{P8.3}A pixel receives fragments in this order: yellow (depth 0.6), purple (0.9), cyan (0.2), orange (0.4). Smaller is closer. Trace the depth buffer and give the final colour.
+\workspace{4cm}
+\prob{P8.4}(a) Explain flat vs per-vertex shading and why A5 duplicates vertices for flat shading. (b) A vertex touches 4 triangles with face normals $(1,0,0)$, $(1,0,0)$, $(0,1,0)$, $(0,1,0)$. Compute its vertex normal.
+\workspace{6cm}
+\prob{P8.5 (exam style)}Compare ray tracing and rasterization: (a) how each decides what is visible at a pixel; (b) which handles shadows and mirror reflections more naturally, and why; (c) when you would use each.
+\workspace{6cm}
+
+\clearpage
+\sect{Solutions \textperiodcentered\ Chapter 8}
+\textbf{Quick checks.}
+\begin{itemize}
+\item \textbf{8.1:} Game: rasterization (fast, hardware). Film: ray tracing (shadows and reflections come naturally by shooting more rays; time is available).
+\item \textbf{8.2:} (a) uniform; (b) attribute; (c) uniform; (d) uniform; (e) attribute.
+\item \textbf{8.3:} $(2,4)$: $\beta=\frac{1\cdot4-0\cdot3}{24}=\frac16$, $\gamma=\frac{6\cdot3-1\cdot0}{24}=\frac34$, $\alpha=1-\frac16-\frac34=\frac1{12}$: inside. $(4,1)$: $\beta=\frac{3\cdot4-0}{24}=\frac12$, $\gamma=\frac{6\cdot0-3\cdot0}{24}=0$, $\alpha=\frac12$: on edge $ab$ (counts as inside with $\ge0$).
+\item \textbf{8.4:} green 0.5 (store 0.5), blue 0.3 (closer, store 0.3), red 0.7 (discard): blue again. Without the depth test the last one drawn wins: red.
+\end{itemize}
+\sol{P8.1}$D=4\cdot4-0=16$. (a) $\beta=\frac{1\cdot4-0\cdot1}{16}=\frac14$, $\gamma=\frac{4\cdot1-1\cdot0}{16}=\frac14$, $\alpha=\frac12$: covered. $z=\frac12\cdot2+\frac14\cdot4+\frac14\cdot6=1+1+1.5=3.5$. (b) $\beta=\frac{3\cdot4}{16}=\frac34$, $\gamma=\frac{4\cdot2}{16}=\frac12$, $\alpha=1-\frac34-\frac12=-\frac14<0$: not covered (beyond edge $bc$, since $3+2>4$).
+\sol{P8.2}Section 8.2. In A5 you wrote the vertex, fragment and blending shaders (and the attributes/uniforms).
+\sol{P8.3}yellow 0.6 ($<\infty$, draw, store 0.6); purple 0.9 (discard); cyan 0.2 (draw, store 0.2); orange 0.4 (discard). Final: cyan.
+\sol{P8.4}(a) Section 8.5: flat uses one normal per triangle (faceted); per-vertex uses averaged normals at the vertices and interpolates the colour (smooth). Attributes are per vertex, so to give a shared vertex a different normal in each triangle it must be copied once per triangle. (b) Sum $(2,2,0)$, length $2\sqrt2$, normal $\frac{1}{\sqrt2}(1,1,0)$.
+\sol{P8.5}(a) Ray tracing: shoot a ray through the pixel, intersect all objects, the smallest $t\ge0$ is visible. Rasterization: project each triangle, and for each covered pixel keep the fragment that passes the depth test. (b) Ray tracing: shadows are one extra ray toward each light, mirrors one extra recursive ray; rasterization only knows one triangle at a time, so it has no direct way to ask ``is something between me and the light?''. (c) Ray tracing: offline, quality matters (film, product renders). Rasterization: real time (games, interactive tools).

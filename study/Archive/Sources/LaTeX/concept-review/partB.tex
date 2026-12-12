@@ -1,0 +1,195 @@
+\mypart{Part II \quad Answers to the concept practice}{Every Part I practice question, answered the way you would write it on the exam, with each step explained. Try the question first.}
+
+%=====================================================================
+\chap{Answers · Concepts 1 and 2}
+
+\subsection*{1.1 · How a ray tracer colours one pixel}
+\begin{exambox}
+\textbf{Input:} the camera (eye $\mathbf{e}$, axes $\mathbf{u},\mathbf{v},\mathbf{w}$, field of view, image size), the objects with their materials, and the lights. \textbf{Output:} one colour per pixel.
+\begin{enumerate}
+\item \textbf{Generate the ray.} Compute the pixel centre $(x_s,y_s)$ on the image plane and build the ray $\mathbf{p}(t)=\mathbf{e}+t\mathbf{d}$ through it (perspective: origin $\mathbf{e}$, direction $x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w}$). \why{we want to know what is seen through this pixel.}
+\item \textbf{Find the closest hit.} Intersect the ray with every object and keep the smallest $t\ge\varepsilon$. \why{the closest object hides everything behind it; negative $t$ is behind the camera.}
+\item \textbf{Shade the hit point $\mathbf{x}$.} Start with ambient $k_aI_a$. For each light, send a shadow ray from $\mathbf{x}$ towards the light; if nothing blocks it, add diffuse $k_dI\max(0,\mathbf{n}\cdot\mathbf{l})$ and specular $k_sI\max(0,\mathbf{n}\cdot\mathbf{h})^p$. \why{a blocked light cannot illuminate the point.}
+\item \textbf{Reflect (mirrors only).} Trace the reflected ray $\mathbf{r}=\mathbf{d}-2(\mathbf{d}\cdot\mathbf{n})\mathbf{n}$ from $\mathbf{x}$ and add $k_m$ times its colour, stopping at a maximum depth. \why{a mirror shows what is in the reflected direction; the limit stops two facing mirrors from recursing forever.}
+\item \textbf{Write the colour} to the pixel; if the ray hit nothing, write the background colour.
+\end{enumerate}
+\end{exambox}
+
+\subsection*{1.2 · Closest hit}
+\step{1}{Write down the pieces.} $\mathbf{e}=(0,0,0)$, $\mathbf{d}=(0,0,-1)$, so $A=\mathbf{d}\cdot\mathbf{d}=1$ for both spheres.
+
+\step{2}{Sphere $S_1$: $\mathbf{c}=(0,0,-5)$, $R=1$.}
+\[\mathbf{e}-\mathbf{c}=(0,0,5),\qquad B=2\,\mathbf{d}\cdot(\mathbf{e}-\mathbf{c})=2(0+0-5)=-10,\qquad C=\|\mathbf{e}-\mathbf{c}\|^2-R^2=25-1=24.\]
+\[B^2-4AC=100-96=4,\qquad t=\frac{10\pm2}{2}\ \Rightarrow\ t=4\ \text{or}\ t=6.\]
+The ray enters $S_1$ at $t=4$ and leaves at $t=6$.
+
+\step{3}{Sphere $S_2$: $\mathbf{c}=(0,0,-10)$, $R=2$.}
+\[\mathbf{e}-\mathbf{c}=(0,0,10),\qquad B=2(-10)=-20,\qquad C=100-4=96.\]
+\[B^2-4AC=400-384=16,\qquad t=\frac{20\pm4}{2}\ \Rightarrow\ t=8\ \text{or}\ t=12.\]
+
+\step{4}{Keep the smallest positive $t$ over all objects.} The candidates are $4,6,8,12$; the smallest is $t=4$, on $S_1$.
+
+\step{5}{Hit point and normal.}
+\[\mathbf{p}=\mathbf{e}+4\mathbf{d}=(0,0,-4),\qquad \mathbf{n}=\frac{\mathbf{p}-\mathbf{c}}{R}=\frac{(0,0,-4)-(0,0,-5)}{1}=(0,0,1).\]
+\ans{the pixel shows $S_1$ at $(0,0,-4)$ with normal $(0,0,1)$. $S_2$ is hidden behind it.}
+\begin{checkbox}
+The normal $(0,0,1)$ points back towards the camera (which is at $z=0$), as it should for the front of a sphere. And $\|\mathbf{p}-\mathbf{c}\|=1=R$, so $\mathbf{p}$ is on the sphere.
+\end{checkbox}
+
+\subsection*{1.3 · Why trace from the camera?}
+A lamp sends light in all directions, and almost none of it ends up entering the camera through a particular pixel. Tracing from the light would waste nearly every ray. Tracing from the camera, \textbf{every ray belongs to a pixel}, so no work is wasted. It is allowed because light paths are \textbf{reversible}: a path from the light to the eye is the same path as one from the eye to the light, just walked the other way.
+
+\subsection*{2.1 · Drawing the two cameras}
+Draw a side view like this (five or six pixels is plenty), with two boxes of the same size:
+
+\begin{center}\includegraphics[width=0.9\linewidth]{fig/camdraw.pdf}\end{center}
+\begin{itemize}
+\item \textbf{Orthographic:} the rays are parallel and start at the pixels. Rays stay the same distance apart, so a box is hit by the same number of rays (here 2) whether it is near or far: \textbf{both boxes appear the same size}.
+\item \textbf{Perspective:} the rays fan out from the eye. They spread apart with distance, so the near box catches 3 rays but the far box only 1: \textbf{the far box appears smaller}.
+\end{itemize}
+Marks come from: rays starting in the right place (pixels vs eye), parallel vs fanning arrows, labels (eye, image plane, ray directions), and the sentence explaining the size difference. The full written answer is in the box in section 2.6.
+
+\subsection*{2.2 · Computing the rays for pixel $(0,3)$}
+\step{1}{Image plane size.} $h=f\tan(\theta/2)=1\cdot\tan45^\circ=1$ and $a=h\,n_x/n_y=1\cdot4/4=1$. The plane spans $[-1,1]\times[-1,1]$.
+\step{2}{Pixel centre.}
+\[x_s=-a+2a\frac{i+0.5}{n_x}=-1+2\cdot\frac{0.5}{4}=-0.75,\qquad y_s=-h+2h\frac{j+0.5}{n_y}=-1+2\cdot\frac{3.5}{4}=0.75.\]
+\step{3}{The rays.} With $\mathbf{u}=(1,0,0)$, $\mathbf{v}=(0,1,0)$, $\mathbf{w}=(0,0,1)$:
+\[\begin{array}{lll}\text{Orthographic:} & \text{origin }(-0.75,\,0.75,\,0), & \text{direction }(0,0,-1)\\ \text{Perspective:} & \text{origin }(0,0,0), & \text{direction }(-0.75,\,0.75,\,-1)\end{array}\]
+\ans{column 0 is the left edge and row 3 is the top row (rows count from the bottom), so this is the \textbf{top-left} pixel.}
+
+\subsection*{2.3 · Apparent size}
+Perspective: $y_s=f\,y/z$. The top of each ball is at height $y=1$.
+\[\text{near ball: } y_s=\frac{1\cdot1}{5}=0.2,\qquad \text{far ball: } y_s=\frac{1\cdot1}{10}=0.1 .\]
+The far ball looks \textbf{half as big}: twice the distance, half the size. Orthographic: the ray at height $y_s$ travels straight along $-\mathbf{w}$ at height $y_s$, so the top of each ball is at $y_s=1$: \textbf{both look the same size}. {\small\color{muted}(Using the top point is the usual exam simplification; the exact silhouette of a sphere is very slightly larger.)}
+
+\subsection*{2.4 · When to use each}
+\textbf{Orthographic:} (1) engineering or architectural plans, because lengths can be measured directly and parallel walls stay parallel; (2) 2D, isometric or strategy games and map views, where objects should not shrink as they move away. \textbf{Perspective:} (1) first-person games and VR, because it matches how eyes see depth; (2) film and product renders, because it matches a real camera.
+
+\subsection*{2.5 · A new camera}
+\step{1}{Screen.} $h=1\cdot\tan45^\circ=1$, $a=h\,n_x/n_y=1\cdot6/4=1.5$. One pixel is $2a/n_x=3/6=0.5$ wide (and $2h/n_y=2/4=0.5$ tall: square \text{\ding{51}}).
+\step{2}{Pixel centre of $(5,0)$.}
+\[x_s=-1.5+3\cdot\frac{5.5}{6}=-1.5+2.75=1.25,\qquad y_s=-1+2\cdot\frac{0.5}{4}=-0.75.\]
+Column 5 is the last column (right) and row 0 is the bottom row: the \textbf{bottom-right} pixel. Check: $1.25$ is half a pixel ($0.25$) in from the right edge $1.5$ \text{\ding{51}}.
+\step{3}{Rays.}
+\begin{itemize}
+\item Orthographic: origin $(1.25,\,-0.75,\,0)$, direction $(0,0,-1)$.
+\item Perspective: origin $(0,0,0)$, direction $(1.25,\,-0.75,\,-1)$.
+\end{itemize}
+
+%=====================================================================
+\chap{Answers · Concepts 3 and 4}
+
+\subsection*{3.1 · The five stages}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.2\linewidth}|>{\raggedright\arraybackslash}p{0.13\linewidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Stage}} & \textcolor{exred}{\textbf{Runs}} & \textcolor{exred}{\textbf{Takes in}} & \textcolor{exred}{\textbf{Produces}} \\ \hline
+1. Vertex shader (programmable) & per vertex & position, normal, colour, UV; uniforms (matrices, lights) & position in the canonical cube (after $M_{vp}M_{orth}PM_{cam}M_{model}$), values to interpolate \\ \hline
+2. Primitive assembly (fixed) & per triangle & transformed vertices & triangles (every 3 vertices), clipped \\ \hline
+3. Rasterization (fixed) & per triangle & a screen-space triangle & fragments: one per covered pixel, with interpolated depth and attributes \\ \hline
+4. Fragment shader (programmable) & per fragment & interpolated attributes, uniforms, textures & a colour (and alpha) for the fragment \\ \hline
+5. Blending (configurable) & per fragment & fragment colour and depth; current framebuffer & depth test against the z-buffer; blended colour written to the image \\ \hline
+\end{tabularx}
+
+\subsection*{3.2 · Counting}
+\step{1}{First triangle.} The vertex shader runs once per vertex: \textbf{3 times}. Rasterization makes one fragment per covered pixel, so the fragment shader runs \textbf{200 times}.
+\step{2}{Second triangle.} 3 more vertex shader runs and 50 more fragments. Total fragments: $200+50=\mathbf{250}$.
+\step{3}{Depth test.} For each of the 50 shared pixels, the second triangle's fragment is closer, so it wins the depth test whichever triangle was drawn first. \textbf{50 pixels} show the second triangle, 150 show the first.
+\why{this is why rasterization does wasted work (``overdraw''): fragments that later lose the depth test were still shaded.}
+
+\subsection*{3.3 · Which stage?}
+(a) Spinning the model changes the model matrix, which is applied in the \textbf{vertex shader}. (b) A texture is looked up per fragment with the interpolated UV: \textbf{fragment shader}. (c) See-through glass needs the fragment's colour mixed with what is behind it: an alpha value from the fragment shader and alpha \textbf{blending} in the last stage. (d) A shinier highlight means a larger exponent $p$ in the lighting, computed in the \textbf{fragment shader}.
+
+\subsection*{4.1 · Compare}
+Use the table in Concept 4. A full-mark answer gives at least four rows, for example: loop order (image vs object order), visibility (closest $t$ vs z-buffer), effects (shadows/reflections natural vs faked), shapes (any intersectable shape vs triangles only), speed and hardware (slow, offline vs fast, GPU, real time), and finishes with one example each.
+
+\subsection*{4.2 · Choose}
+\begin{itemize}
+\item[(a)] \textbf{Rasterization}: 90 frames per second leaves about 11\,ms per frame, which needs GPU hardware.
+\item[(b)] \textbf{Ray tracing}: a film frame is rendered offline and can take minutes or hours, so we pay for accurate shadows, reflections and depth of field.
+\item[(c)] \textbf{Ray tracing}: correct reflections of the surroundings in the glass come for free by tracing reflected rays; rasterization would have to fake them.
+\item[(d)] \textbf{Rasterization}: the view must update instantly as the mouse moves.
+\item[(e)] \textbf{Ray tracing}: a sphere has an exact ray intersection (a quadratic), while rasterization would first have to chop it into triangles.
+\end{itemize}
+
+\subsection*{4.3 · Cost}
+\step{1}{Brute force.} Each of the $10^6$ primary rays is tested against all $10^6$ triangles: $10^6\times10^6=10^{12}$ tests.
+\step{2}{With a BVH.} The ray descends a tree of boxes and only tests triangles in boxes it hits: about $\log_2(10^6)\approx20$ levels, so on the order of $10^6\times20=2\times10^7$ box and triangle tests, about 50\,000 times fewer.
+\step{3}{Rasterization.} Each triangle is projected \textbf{once} and only touches the pixels it covers, so the work is roughly (number of triangles) $+$ (number of fragments). It never asks ``which of a million triangles does this pixel see?''; the z-buffer sorts that out locally.
+
+%=====================================================================
+\chap{Answers · Concepts 5 and 6}
+
+\subsection*{5.1 · Diffuse by angle}
+Diffuse $=k_dI\max(0,\mathbf{n}\cdot\mathbf{l})=0.5\max(0,\mathbf{n}\cdot\mathbf{l})$. With $\mathbf{n}=(0,1,0)$, $\mathbf{n}\cdot\mathbf{l}$ is just the $y$-component of $\mathbf{l}$.
+
+\begin{tabularx}{\linewidth}{|X|X|X|X|}
+\hline
+\rowcolor{headbg}\textbf{Light} & $\mathbf{n}\cdot\mathbf{l}$ & \textbf{Angle $\theta$} & \textbf{Diffuse} \\ \hline
+$\mathbf{l}_1=(0,1,0)$ & $1$ & $0^\circ$ & $0.5$ (\textbf{maximum}) \\ \hline
+$\mathbf{l}_2=(0.6,0.8,0)$ & $0.8$ & $\approx36.9^\circ$ & $0.4$ \\ \hline
+$\mathbf{l}_3=(1,0,0)$ & $0$ & $90^\circ$ (grazing) & $0$ \\ \hline
+$\mathbf{l}_4=(0,-1,0)$ & $-1$ & $180^\circ$ (behind) & $\max(0,-1)\cdot0.5=0$ \\ \hline
+\end{tabularx}
+\ans{the maximum is $\mathbf{l}_1$, the light straight along the normal, because $\cos\theta$ is largest (=1) at $\theta=0$.}
+
+\subsection*{5.2 · Specular maximum}
+\step{1}{Where is the maximum?} Specular is largest when $\mathbf{n}\cdot\mathbf{h}=1$, i.e.\ $\mathbf{h}=\mathbf{n}$. That happens when $\mathbf{v}$ is the mirror image of $\mathbf{l}$:
+\[\mathbf{v}=\mathbf{r}=2(\mathbf{n}\cdot\mathbf{l})\mathbf{n}-\mathbf{l}=2(0.8)(0,1,0)-(0.6,0.8,0)=(-0.6,\,0.8,\,0).\]
+\step{2}{Specular at the mirror viewer.} $\mathbf{v}+\mathbf{l}=(0,1.6,0)$, so $\mathbf{h}=(0,1,0)=\mathbf{n}$ and $\mathbf{n}\cdot\mathbf{h}=1$:
+\[L_s=0.5\cdot1\cdot1^{10}=\mathbf{0.5}.\]
+\step{3}{Specular for $\mathbf{v}=(0,1,0)$.}
+\[\mathbf{v}+\mathbf{l}=(0.6,\,1.8,\,0),\quad \|\mathbf{v}+\mathbf{l}\|=\sqrt{0.36+3.24}=\sqrt{3.6}\approx1.897,\quad \mathbf{h}\approx(0.316,\,0.949,\,0).\]
+\[\mathbf{n}\cdot\mathbf{h}\approx0.949,\qquad 0.949^{10}\approx0.590,\qquad L_s\approx0.5\cdot0.590\approx\mathbf{0.295}.\]
+\step{4}{$p=1000$.} At the mirror viewer, $1^{1000}=1$, so still $0.5$: the peak does not change. For $\mathbf{v}=(0,1,0)$: $0.949^{1000}\approx10^{-23}$, essentially $0$. The highlight became a tiny sharp dot.
+
+\subsection*{5.3 · Walking around two balls}
+\textbf{Both balls:} ambient is the same everywhere and never changes. Diffuse depends only on $\mathbf{n}$ and $\mathbf{l}$, so the side facing the lamp stays bright and the far side stays dark as you walk; the shading is \textbf{glued to the ball}. \textbf{Matte ball:} $k_s\approx0$, so nothing else changes. \textbf{Shiny ball:} it also has a specular highlight at the point where $\mathbf{h}=\mathbf{n}$, which depends on $\mathbf{v}$; as you walk, the highlight \textbf{slides across the ball} to stay where your eye is in the mirror direction of the lamp.
+
+\subsection*{6.1 · Shadow test}
+\step{1}{Set up the shadow ray.} $\mathbf{D}=\mathbf{L}-\mathbf{x}=(0,10,0)$, ray $\mathbf{x}+\tau\mathbf{D}$. The light is at $\tau=1$. Use the sphere quadratic with $\mathbf{D}$ as the direction:
+\[A=\mathbf{D}\cdot\mathbf{D}=100,\qquad B=2\,\mathbf{D}\cdot(\mathbf{x}-\mathbf{c}),\qquad C=\|\mathbf{x}-\mathbf{c}\|^2-1.\]
+\step{2}{(a) $\mathbf{c}=(0,5,0)$.} $\mathbf{x}-\mathbf{c}=(0,-5,0)$: $B=2(10)(-5)=-100$, $C=25-1=24$.
+\[B^2-4AC=10000-9600=400,\qquad \tau=\frac{100\pm20}{200}=0.4\ \text{or}\ 0.6 .\]
+$0.4$ is between $\varepsilon$ and $1$: the sphere is between the floor and the light. \ans{(a) \textbf{in shadow}.}
+\step{3}{(b) $\mathbf{c}=(0,12,0)$.} $\mathbf{x}-\mathbf{c}=(0,-12,0)$: $B=2(10)(-12)=-240$, $C=144-1=143$.
+\[B^2-4AC=57600-57200=400,\qquad \tau=\frac{240\pm20}{200}=1.1\ \text{or}\ 1.3 .\]
+Both are $\ge1$: the sphere is \emph{above the light}. \ans{(b) \textbf{lit}: the hit is behind the light and does not count.}
+
+\subsection*{6.2 · Shadow acne and $\tau\ge1$}
+Computers round numbers, so the computed hit point can end up a hair \emph{inside} its own surface. The shadow ray then immediately hits that same surface at $\tau\approx0$ and the point wrongly shadows itself; because the rounding is random, you get speckled dark dots called \textbf{shadow acne}. Fix: start the shadow ray at $\mathbf{x}+\varepsilon\mathbf{n}$, or ignore hits with $\tau<\varepsilon$. Hits with $\tau\ge1$ are objects \textbf{beyond the light}; they cannot block light that never travels past the lamp.
+
+\subsection*{6.3 · Two lights}
+Light A is blocked, so its diffuse and specular are dropped. Light B is visible.
+\[L=\underbrace{0.1}_{\text{ambient}}+\underbrace{0}_{\text{A blocked}}+\underbrace{(0.3+0)}_{\text{B}}=\mathbf{0.4}.\]
+The point needed \textbf{two} shadow rays: one per light.
+
+%=====================================================================
+\chap{Answers · Concepts 7 and 8}
+
+\subsection*{7.1 · Depth of field}
+Draw the figure in Concept 7. Then write:
+\begin{enumerate}
+\item Replace the pinhole by a lens: a disc of radius $a$ around the eye, in the $\mathbf{u}\mathbf{v}$ plane.
+\item For each pixel, follow the normal pinhole ray to the focal plane at distance $d_f$; call that point $\mathbf{q}$.
+\item Shoot $N$ rays from random points on the lens disc, each aimed at $\mathbf{q}$, and average their colours.
+\end{enumerate}
+\textbf{On the focal plane:} every lens ray goes through $\mathbf{q}$, which lies on the object, so all rays see the same point: \textbf{sharp}. \textbf{In front of or behind it:} the rays cross at $\mathbf{q}$ but meet the object at different points spread over a small disc; averaging mixes neighbouring colours: \textbf{blurred}, more so the farther from the focal plane. \textbf{Aperture $\to0$:} all rays start at the eye, the pinhole camera returns, and everything is sharp.
+
+\subsection*{7.2 · One lens ray}
+\step{1}{Pinhole direction.} $\mathbf{d}=x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w}=(0.2,\,0.1,\,-1)$.
+\step{2}{Focus point.} Walk along $\mathbf{d}$ until the distance in front of the camera is $d_f=5$. Since $\mathbf{d}$ moves $f=1$ forward per unit of $t$, we need $t=d_f/f=5$:
+\[\mathbf{q}=\mathbf{e}+5\,\mathbf{d}=(1,\,0.5,\,-5).\]
+\step{3}{Lens ray.} Origin $\mathbf{s}=(0.1,0,0)$, direction $\mathbf{q}-\mathbf{s}=(0.9,\,0.5,\,-5)$.
+\step{4}{Check.} At $t=1$: $\mathbf{s}+1\cdot(\mathbf{q}-\mathbf{s})=\mathbf{q}$ \text{\ding{51}}. Every lens ray for this pixel reaches $(1,0.5,-5)$, whatever lens point it starts from.
+
+\subsection*{7.3 · Trade-offs}
+Each pixel now needs $N$ rays instead of one, so the render is about $N$ times slower. With too small an $N$ the average is rough and the blur looks \textbf{grainy/noisy}. A rasterizer has no per-pixel rays to move; it would have to render the whole scene again from many lens positions and average the images, or fake the effect with a blur filter driven by the depth buffer.
+
+\subsection*{8.1 · Reflect}
+\step{1}{Dot product.} $\mathbf{d}\cdot\mathbf{n}=0.6\cdot0+(-0.8)\cdot1+0=-0.8$.
+\step{2}{Formula.}
+\[\mathbf{r}=\mathbf{d}-2(\mathbf{d}\cdot\mathbf{n})\mathbf{n}=(0.6,-0.8,0)-2(-0.8)(0,1,0)=(0.6,-0.8,0)+(0,1.6,0)=(0.6,\,0.8,\,0).\]
+\step{3}{Check.} Only the $y$-component (the one along $\mathbf{n}$) flipped sign. Incoming angle: $(-\mathbf{d})\cdot\mathbf{n}=0.8$; outgoing: $\mathbf{r}\cdot\mathbf{n}=0.8$. Equal cosines, so equal angles ($\approx36.9^\circ$). $\|\mathbf{r}\|=1$ \text{\ding{51}}.
+
+\subsection*{8.2 · Recursion depth}
+Two mirrors facing each other would bounce a ray back and forth forever, so the program would never finish. A maximum depth (or stopping once $k_m^{\text{depth}}$ is tiny) ends it. With maximum depth 0, no reflected rays are traced: mirrors show only their local shading, with no reflections in them.

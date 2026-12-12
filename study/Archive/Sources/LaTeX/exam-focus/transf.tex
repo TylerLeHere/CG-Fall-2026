@@ -1,0 +1,165 @@
+\chap{4 · Transformations in scope (08 and 09)}
+
+\begin{scopebox}{Scope, as the prof stated it}
+\begin{tabularx}{\linewidth}{@{}p{0.47\linewidth}|X@{}}
+\textbf{\color{exgreen}IN} & \textbf{\color{exred}OUT}\\
+\textbf{08:} scaling, rotation, translation as matrices; \textbf{chaining} a sequence of them and \textbf{computing the result by matrix multiplication}. &
+The \textbf{exact formulas} (matrix entries) of $M_{model}$, $M_{cam}$, $M_{orth}$, $M_{per}$ / $P$, $M_{vp}$. \\
+\textbf{09:} the \textbf{spaces} and \textbf{transformations} that take a 3D world point to the image plane, and \textbf{what each does}; the other rasterization ideas in the deck (canonical view volume, viewport, the viewing algorithm, ortho vs perspective). & Pushing a point through $M_{orth}$ or $P$ with numbers; deriving the third row of $P$. Read those slides once for the idea only.\\
+\end{tabularx}
+\end{scopebox}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{Homogeneous coordinates (2D):} a point $(x,y)$ is written $(x,y,1)$; a direction (vector) is $(x,y,0)$, so translation does not move it.
+\item \textbf{Scale} by $s_x,s_y$:\quad $S=\begin{bmatrix}s_x&0&0\\0&s_y&0\\0&0&1\end{bmatrix}$\qquad
+\textbf{Translate} by $(t_x,t_y)$:\quad $T=\begin{bmatrix}1&0&t_x\\0&1&t_y\\0&0&1\end{bmatrix}$
+\item \textbf{Rotate} counter-clockwise by $\theta$ about the origin:\quad $R(\theta)=\begin{bmatrix}\cos\theta&-\sin\theta&0\\ \sin\theta&\cos\theta&0\\0&0&1\end{bmatrix}$;\quad $R(90^\circ):(x,y)\mapsto(-y,x)$.
+\item \textbf{Chaining:} to apply $M_1$ first, then $M_2$, then $M_3$: $\ M=M_3\,M_2\,M_1$, and $\ \mathbf{p}'=M\mathbf{p}$. \textbf{The rightmost matrix acts first.}
+\item \textbf{Matrix product entry:} $(AB)_{ij}=$ row $i$ of $A$ dotted with column $j$ of $B$.
+\item \textbf{Rotate about a pivot $\mathbf{c}$:} $\ T(\mathbf{c})\,R(\theta)\,T(-\mathbf{c})$.\qquad \textbf{Undo a chain:} $(M_3M_2M_1)^{-1}=M_1^{-1}M_2^{-1}M_3^{-1}$.
+\item \textbf{Viewing chain (names, not formulas):} object $\xrightarrow{M_{model}}$ world $\xrightarrow{M_{cam}}$ camera $\xrightarrow{M_{proj}}$ canonical view volume $\xrightarrow{M_{vp}}$ screen.
+\end{itemize}
+\end{formulabox}
+
+\section*{4.1 · Scaling}
+\begin{ideabox}
+Scaling multiplies each coordinate by its own factor: $(x,y)\mapsto(s_xx,\,s_yy)$. It stretches about the \textbf{origin}, so a shape not at the origin also moves.
+\end{ideabox}
+\textbf{Example.} $S=\operatorname{diag}(2,3)$ on $(1,1)$: $(2,3)$. On $(4,0)$: $(8,0)$.
+\begin{qcheck}
+Q4.1. Scale $(3,-2)$ by $s_x=0.5$, $s_y=2$.
+\end{qcheck}
+
+\section*{4.2 · Rotation}
+\begin{ideabox}
+The columns of $R(\theta)$ are where $(1,0)$ and $(0,1)$ go: $(\cos\theta,\sin\theta)$ and $(-\sin\theta,\cos\theta)$. Rotation turns about the \textbf{origin} and keeps lengths.
+\end{ideabox}
+\textbf{Example.} Rotate $(2,0)$ by $30^\circ$: $(2\cos30^\circ,\ 2\sin30^\circ)=(\sqrt3,\,1)\approx(1.732,\,1)$. Length before 2, after $\sqrt{3+1}=2$ \ok.
+\begin{qcheck}
+Q4.2. Rotate $(1,1)$ by $45^\circ$. Then rotate $(3,1)$ by $90^\circ$.
+\end{qcheck}
+
+\section*{4.3 · Translation, and why we need the third coordinate}
+\begin{ideabox}
+Translation adds a constant: $(x,y)\mapsto(x+t_x,\,y+t_y)$. No $2\times2$ matrix can do this (a $2\times2$ matrix always sends $(0,0)$ to $(0,0)$). Adding a third coordinate equal to 1 lets the third column of a $3\times3$ matrix add the constant. Now scale, rotate \textbf{and} translate are all matrices, so a whole chain becomes \textbf{one} matrix.
+\end{ideabox}
+\[\begin{bmatrix}1&0&t_x\\0&1&t_y\\0&0&1\end{bmatrix}\begin{pmatrix}x\\y\\1\end{pmatrix}=\begin{pmatrix}x+t_x\\y+t_y\\1\end{pmatrix}\]
+\begin{qcheck}
+Q4.3. Translate the point $(1,2)$ and the direction $(1,2)$ by $(5,0)$, both in homogeneous form. Why is the answer different?
+\end{qcheck}
+
+\section*{4.4 · Chaining: the worked example, every step}
+\textbf{Question.} Apply, in this order: (1) scale by $s_x=2$, $s_y=1$; (2) rotate $90^\circ$ counter-clockwise; (3) translate by $(3,1)$. Find the single matrix $M$ and apply it to $\mathbf{p}=(1,2)$.
+
+\step{1}{Write the order.} First applied goes on the right: $M=T\,R\,S$.
+\step{2}{Write each matrix.}
+\[S=\begin{bmatrix}2&0&0\\0&1&0\\0&0&1\end{bmatrix},\quad R=\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix},\quad T=\begin{bmatrix}1&0&3\\0&1&1\\0&0&1\end{bmatrix}\]
+\step{3}{Multiply the two on the right first: $RS$.} Row of $R$ dotted with column of $S$:
+\[RS=\begin{bmatrix}0\cdot2+(-1)\cdot0+0 & 0\cdot0+(-1)\cdot1+0 & 0\\ 1\cdot2+0\cdot0+0 & 1\cdot0+0\cdot1+0 & 0\\ 0&0&1\end{bmatrix}=\begin{bmatrix}0&-1&0\\2&0&0\\0&0&1\end{bmatrix}\]
+\step{4}{Then $T(RS)$.} Multiplying by a translation on the left just adds $(3,1)$ to the last column (check by doing the row-times-column products):
+\[M=T(RS)=\begin{bmatrix}0&-1&3\\2&0&1\\0&0&1\end{bmatrix}\]
+\step{5}{Apply to $\mathbf{p}=(1,2,1)$.}
+\[M\begin{pmatrix}1\\2\\1\end{pmatrix}=\begin{pmatrix}0\cdot1+(-1)\cdot2+3\cdot1\\2\cdot1+0\cdot2+1\cdot1\\1\end{pmatrix}=\begin{pmatrix}1\\3\\1\end{pmatrix}\ \Rightarrow\ \boxed{\mathbf{p}'=(1,3)}\]
+\step{6}{Check one step at a time.} Scale: $(1,2)\to(2,2)$. Rotate: $(2,2)\to(-2,2)$. Translate: $(-2,2)\to(1,3)$ \ok.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.55,>=Stealth]
+\foreach \dx/\lab/\A/\B/\C in {0/start/{(0,0)}/{(1,0)}/{(0,1)}, 5.5/{after $S$}/{(0,0)}/{(2,0)}/{(0,1)}, 11/{after $R$}/{(0,0)}/{(0,2)}/{(-1,0)}, 16.5/{after $T$}/{(3,1)}/{(3,3)}/{(2,1)}}{
+\begin{scope}[xshift=\dx cm]
+\draw[step=1,black!8] (-1.5,-0.5) grid (3.5,3.5);
+\draw[->,black!40] (-1.5,0)--(3.6,0); \draw[->,black!40] (0,-0.5)--(0,3.6);
+\fill[exblue!25,draw=exblue,thick] \A--\B--\C--cycle;
+\fill[exred] \B circle (3pt);
+\node[font=\scriptsize] at (1,-1.2) {\lab};
+\end{scope}}
+\end{tikzpicture}\\[1mm]{\small\color{muted}The triangle $(0,0),(1,0),(0,1)$ under the same chain. The red corner $(1,0)\to(2,0)\to(0,2)\to(3,3)$.}
+\end{center}
+\begin{qcheck}
+Q4.4. Use the $M$ above on the triangle's corners $(0,0)$, $(1,0)$, $(0,1)$ and check against the picture.
+\end{qcheck}
+
+\section*{4.5 · Order matters}
+\textbf{Example.} $\mathbf{p}=(1,0)$, $R=R(90^\circ)$, $T=T(2,0)$.
+\begin{itemize}
+\item Rotate, then translate ($M=TR$): $(1,0)\xrightarrow{R}(0,1)\xrightarrow{T}(2,1)$.
+\item Translate, then rotate ($M=RT$): $(1,0)\xrightarrow{T}(3,0)\xrightarrow{R}(0,3)$.
+\end{itemize}
+Different answers, so $TR\ne RT$. Matrix multiplication is \textbf{not commutative}. It \textbf{is} associative: $(T R)S=T(RS)$, so you can multiply the chain in any grouping, as long as you keep the order.
+\begin{qcheck}
+Q4.5. Scale by $\operatorname{diag}(2,2)$ and translate by $(1,0)$, applied to $(1,1)$. Do both orders. Same?
+\end{qcheck}
+
+\section*{4.6 · Rotating about a pivot (this is A5's ``rotate about the barycenter'')}
+\textbf{Example.} Rotate $(2,1)$ by $90^\circ$ about $\mathbf{c}=(1,1)$, as one matrix.
+\step{1}{Chain.} Move $\mathbf{c}$ to the origin, rotate, move back: $M=T(1,1)\,R(90^\circ)\,T(-1,-1)$.
+\step{2}{$R\,T(-1,-1)$.} $\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}\begin{bmatrix}1&0&-1\\0&1&-1\\0&0&1\end{bmatrix}=\begin{bmatrix}0&-1&1\\1&0&-1\\0&0&1\end{bmatrix}$.
+\step{3}{Add $(1,1)$ to the last column.} $M=\begin{bmatrix}0&-1&2\\1&0&0\\0&0&1\end{bmatrix}$.
+\step{4}{Apply.} $M(2,1,1)^T=(0-1+2,\ 2+0+0,\ 1)=(1,2)$.
+\step{5}{Check.} The pivot itself: $M(1,1,1)^T=(-1+2,\ 1+0)=(1,1)$, it stays put \ok.
+\begin{qcheck}
+Q4.6. Using the same $M$, where does $(1,3)$ go?
+\end{qcheck}
+
+\section*{4.7 · 09 · From a 3D world point to the image plane}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm,sp/.style={draw,rounded corners,fill=bluebg,font=\scriptsize,align=center,minimum height=10mm,text width=17mm},>=Stealth]
+\node[sp] (o) {object\\space};
+\node[sp,right=12mm of o] (w) {world\\space};
+\node[sp,right=12mm of w] (c) {camera\\space};
+\node[sp,right=12mm of c] (v) {canonical\\view volume};
+\node[sp,right=12mm of v] (s) {screen\\space};
+\draw[->,thick] (o)--node[above,font=\scriptsize]{model} (w);
+\draw[->,thick] (w)--node[above,font=\scriptsize]{camera} (c);
+\draw[->,thick] (c)--node[above,font=\scriptsize]{projection} (v);
+\draw[->,thick] (v)--node[above,font=\scriptsize]{viewport} (s);
+\end{tikzpicture}\\[1mm]{\small\color{muted}The ``Viewing Transformation'' slide (09, the chain slide; also recap slide 49).}
+\end{center}
+\begin{tabularx}{\linewidth}{|p{0.17\linewidth}|X|p{0.25\linewidth}|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Space}} & \textcolor{exred}{\textbf{What it is}} & \textcolor{exred}{\textbf{Why it exists}}\\\hline
+Object & Coordinates in the model's own frame (the bunny's file). & Easy to model; one model reused many times (instancing). \\\hline
+World & The assembled scene: all objects, lights and the camera. & One common frame for everything. \\\hline
+Camera & Same scene, described from the camera: eye at the origin, looking down $-z$, up is $+y$. & Projection is simple from here; lighting is done here. \\\hline
+Canonical view volume & The cube $[-1,1]^3$: what the camera sees, squeezed to a standard size. & Clipping and the next step are the same for every camera. \\\hline
+Screen & Pixel coordinates (plus depth). & What the rasterizer needs. \\\hline
+\end{tabularx}
+
+\begin{tabularx}{\linewidth}{|p{0.17\linewidth}|X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Transformation}} & \textcolor{exred}{\textbf{What it does (formula not required)}}\\\hline
+Model & Scales, rotates and translates the object into the scene. A chain of 08 transformations. \\\hline
+Camera & Moves and turns the whole world so that the camera ends up at the origin looking down $-z$. It is built from the eye position $\mathbf{e}$, gaze direction $\mathbf{g}$ and up vector $\mathbf{t}$, which give the camera's own axes $\mathbf{u},\mathbf{v},\mathbf{w}$. \\\hline
+Projection & Orthographic: squeezes the visible box into the cube (translate its centre to the origin, then scale). Perspective: first squashes the visible pyramid (frustum) into a box so far things shrink, then does the orthographic step; it needs a divide by $w$ at the end. \\\hline
+Viewport & Stretches the square $[-1,1]^2$ to the image's $n_x\times n_y$ pixels. Depth is kept for the z-buffer. \\\hline
+\end{tabularx}
+
+\textbf{The viewing algorithm (09, ``Algorithm'' slide).} Build $M_{vp}$, $M_{proj}$, $M_{cam}$ once; for each object build $M_{model}$; multiply them into one matrix $M=M_{vp}M_{proj}M_{cam}M_{model}$; apply $M$ to every vertex; (perspective: divide by $w$); then rasterize.
+
+\begin{qcheck}
+Q4.7. Which single transformation must change when: (a) the bunny spins; (b) the camera moves to the left; (c) the window is resized from $800\times600$ to $400\times400$; (d) you switch from orthographic to perspective?
+\end{qcheck}
+
+\section*{4.8 · Model answers}
+\begin{modelans}{Describe how a 3D point in the world is projected onto the image}
+\textbf{Input:} a vertex in the object's coordinates; the object's placement, the camera, the image size. \textbf{Output:} its pixel position and depth.
+\begin{enumerate}[leftmargin=1.6em]
+\item \textbf{Model transformation:} object space $\to$ world space. Scale, rotate and place the object in the scene.
+\item \textbf{Camera transformation:} world space $\to$ camera space. Re-express the point relative to the camera, so the eye is at the origin looking down $-z$.
+\item \textbf{Projection:} camera space $\to$ canonical view volume $[-1,1]^3$. Orthographic squeezes the visible box into the cube; perspective first makes far things smaller, then does the same, and divides by $w$.
+\item \textbf{Viewport transformation:} canonical volume $\to$ screen. Stretch $[-1,1]^2$ to the pixel grid; keep $z$ for the depth test.
+\end{enumerate}
+In practice the four matrices are multiplied once into one matrix (rightmost first) and applied to every vertex.\\
+\textbf{Sketch:} the five boxes with four labelled arrows.
+\end{modelans}
+
+\begin{modelans}{Describe how to compute the result of a sequence of transformations}
+\begin{enumerate}[leftmargin=1.6em]
+\item Write each step as a $3\times3$ homogeneous matrix (scale, rotate, translate).
+\item Put them in a product with the \textbf{first} step on the \textbf{right}: $M=M_k\cdots M_2M_1$.
+\item Multiply them (row times column), keeping the order; any grouping is fine.
+\item Write the point as $(x,y,1)$ and compute $M\mathbf{p}$; the first two entries are the answer.
+\item Check by applying the steps one at a time.
+\end{enumerate}
+\textbf{Why one matrix:} it is computed once and then applied to every vertex: one matrix--vector product per vertex instead of $k$.
+\end{modelans}

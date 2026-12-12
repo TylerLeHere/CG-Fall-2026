@@ -1,0 +1,162 @@
+\chap{Solutions 1 · Ray--sphere intersection}
+\markboth{Solutions 1 · Ray--sphere}{Solutions 1 · Ray--sphere}
+
+\subsection*{1.1}
+\step{1}{$\mathbf{m}=\mathbf{e}-\mathbf{c}$.} $(0,0,0)-(0,0,-10)=(0,0,10)$.
+\step{2}{Coefficients.} $A=\mathbf{d}\cdot\mathbf{d}=1$. $B=2\,\mathbf{d}\cdot\mathbf{m}=2(0+0+(-1)(10))=-20$. $C=\mathbf{m}\cdot\mathbf{m}-R^2=100-9=91$.
+\step{3}{Discriminant.} $\Delta=(-20)^2-4(1)(91)=400-364=36>0$: two hits.
+\step{4}{Roots.} $t=\frac{20\mp6}{2}=7$ or $13$. Both positive; keep the smaller, $t=7$.
+\step{5}{Hit and normal.} $\mathbf{p}=(0,0,-7)$, $\mathbf{n}=\frac{(0,0,-7)-(0,0,-10)}{3}=(0,0,1)$.
+\ans{$t=7$, $\mathbf{p}=(0,0,-7)$, $\mathbf{n}=(0,0,1)$. Check: $\|\mathbf{p}-\mathbf{c}\|=3=R$ \ok; the normal faces the camera \ok. ($t=13$ is the back of the sphere.)}
+
+\subsection*{1.2}
+\step{1}{$\mathbf{m}$.} $\mathbf{m}=(0,0,0)-(1,0,-6)=(-1,0,6)$.
+\step{2}{Coefficients.} $A=\mathbf{d}\cdot\mathbf{d}=4$ (not 1: $\mathbf{d}$ is not unit). $\mathbf{d}\cdot\mathbf{m}=(-2)(6)=-12$, so $B=-24$. $C=1+0+36-5=32$.
+\step{3}{Discriminant.} $\Delta=576-4(4)(32)=576-512=64$, $\sqrt\Delta=8$.
+\step{4}{Roots.} $t=\frac{24\mp8}{2\cdot4}=\frac{16}{8}=2$ or $\frac{32}{8}=4$. Keep $t=2$.
+\step{5}{(a) Hit point.} $\mathbf{p}=\mathbf{e}+2\mathbf{d}=(0,0,-4)$.
+\step{6}{(b) Normal.} $\mathbf{p}-\mathbf{c}=(-1,0,2)$, length $\sqrt{1+4}=\sqrt5=R$ \ok. $\mathbf{n}=\frac{1}{\sqrt5}(-1,0,2)\approx(-0.447,\,0,\,0.894)$.
+\step{7}{(c) Distance.} $t\,\|\mathbf{d}\|=2\cdot2=4$. Not 2: $t$ counts steps of length 2.
+\step{8}{(d) Wrong normal.} $\mathbf{p}/\|\mathbf{p}\|=(0,0,-4)/4=(0,0,-1)$. That points \emph{away} from the camera, into the sphere, because it is the direction from the world origin, not from the sphere's centre. $\mathbf{n}\cdot\mathbf{L}$ would be wrong (often negative), so the shading is wrong or black.
+\ans{$t=2$, $\mathbf{p}=(0,0,-4)$, $\mathbf{n}=(-1,0,2)/\sqrt5$, distance 4.}
+
+\subsection*{1.3}
+\textbf{(a)} $\mathbf{m}=(0,0,0)$ (the ray starts at the centre). $A=1$, $B=0$, $C=-1$, $\Delta=4$, $t=\pm1$. One negative, one positive: origin inside. \ans{hit, keep $t=1$ (the exit at $(1,0,-5)$).}
+\textbf{(b)} $\mathbf{m}=(0,3,5)$, $A=1$, $B=2(-5)=-10$, $C=9+25-1=33$, $\Delta=100-132=-32<0$. \ans{miss (the line passes 3 above the centre, more than $R=1$).}
+\textbf{(c)} $\mathbf{m}=(0,1,5)$, $B=-10$, $C=1+25-1=25$, $\Delta=100-100=0$, $t=\frac{10}{2}=5$. \ans{grazes the sphere at $(0,1,-5)$; keep $t=5$. The ray is exactly $R$ above the centre.}
+\textbf{(d)} $\mathbf{m}=(0,0,-5)$, $\mathbf{d}\cdot\mathbf{m}=5$, $B=10$, $C=24$, $\Delta=4$, $t=\frac{-10\mp2}{2}=-6$ or $-4$. Both negative. \ans{miss: the sphere is behind the ray. The \emph{line} crosses it, the ray does not.}
+
+\subsection*{1.4}
+\step{1}{Shadow ray.} $\mathbf{D}=\mathbf{l}-\mathbf{p}=(0,6,0)$. The light is at $\tau=1$. A blocker needs $\varepsilon\le\tau<1$.
+\step{2}{(a) Sphere at $(2,3,0)$.} $\mathbf{m}=\mathbf{p}-\mathbf{c}=(0,-3,0)$. $A=36$, $B=2(6)(-3)=-36$, $C=9-1=8$. $\Delta=1296-1152=144$, $\sqrt\Delta=12$. $\tau=\frac{36\mp12}{72}=\frac13$ or $\frac23$.
+Both in $[\varepsilon,1)$: the sphere is between floor and light. \ans{(a) \textbf{in shadow}: no diffuse, no specular from this light; ambient remains.}
+\step{3}{(b) Sphere at $(2,8,0)$.} $\mathbf{m}=(0,-8,0)$, $B=2(6)(-8)=-96$, $C=64-1=63$, $\Delta=9216-9072=144$. $\tau=\frac{96\mp12}{72}=1.17$ or $1.5$.
+Both $\ge1$: the sphere is \emph{above} the light (light at $y=6$, sphere from $y=7$ to $9$). \ans{(b) \textbf{lit}. Counting this hit as a shadow is a common deduction.}
+
+\subsection*{1.5}
+\textbf{(a)} $\frac{-B+\sqrt\Delta}{2A}$ is the \emph{larger} root: the back of the sphere. You see the inside of the far side: the normal $(\mathbf{p}-\mathbf{c})/R$ there points away from the camera, so the lighting is wrong (dark sphere, highlight in the wrong place), and a sphere can show through one in front of it. Fix: smallest root $\ge\varepsilon$.
+\textbf{(b)} Shadow acne. The shadow ray starts exactly on the surface, rounding error gives a hit at $t\approx0$ on the same surface, so random points think they are blocked. Fix: start at $\mathbf{p}+\varepsilon\mathbf{n}$, or reject hits with $t<\varepsilon$.
+\textbf{(c)} Objects are not stored in depth order. The first object in the list that the ray hits may be behind another one. Only the smallest valid $t$ over all objects is the surface you actually see.
+
+\subsection*{1.6}
+\step{1}{Substitute the ray.} $\|\mathbf{e}+t\mathbf{d}-\mathbf{c}\|^2=R^2$; write $\mathbf{m}=\mathbf{e}-\mathbf{c}$: $(\mathbf{m}+t\mathbf{d})\cdot(\mathbf{m}+t\mathbf{d})=R^2$.
+\step{2}{Expand.} $\mathbf{m}\cdot\mathbf{m}+2t\,\mathbf{d}\cdot\mathbf{m}+t^2\,\mathbf{d}\cdot\mathbf{d}=R^2$ (the two cross terms are equal because the dot product is symmetric).
+\step{3}{Collect powers of $t$.} $(\mathbf{d}\cdot\mathbf{d})t^2+(2\mathbf{d}\cdot\mathbf{m})t+(\mathbf{m}\cdot\mathbf{m}-R^2)=0$, so $A=\mathbf{d}\cdot\mathbf{d}$, $B=2\mathbf{d}\cdot\mathbf{m}$, $C=\mathbf{m}\cdot\mathbf{m}-R^2$.
+\ans{$A=\mathbf{d}\cdot\mathbf{d}=\|\mathbf{d}\|^2$, which is 1 when $\mathbf{d}$ is unit. $\Delta=0$ means a single repeated root: the ray just touches the sphere at its edge (tangent), like a line skimming a ball.}
+
+%-------------------------------------------------------------
+\chap{Solutions 2 · AABB trees}
+\markboth{Solutions 2 · AABB trees}{Solutions 2 · AABB trees}
+
+\subsection*{2.1}
+\step{1}{Per axis min and max.} $x$: $\{1,3,5\}\to[1,5]$. $y$: $\{4,1,2\}\to[1,4]$. $z$: $\{0,2,-1\}\to[-1,2]$.
+\step{2}{Centroid.} $\frac13(1+3+5,\ 4+1+2,\ 0+2-1)=(3,\ \tfrac73,\ \tfrac13)$.
+\step{3}{(b) Merge with $[(0,2,0),(2,6,1)]$.} \[\text{min of mins: }(\min(1,0),\min(1,2),\min(-1,0))=(0,1,-1),\]\[\text{max of maxes: }(\max(5,2),\max(4,6),\max(2,1))=(5,6,2).\]
+\ans{(a) AABB $[(1,1,-1),(5,4,2)]$, centroid $(3,2.33,0.33)$. (b) parent $[(0,1,-1),(5,6,2)]$. Check: it contains both corners of both boxes \ok.}
+
+\subsection*{2.2}
+\step{1}{Root: which axis?} Centroid $x$ values $1,4,7,10,13$: spread $12$. $y$ values $1,2,1,3,1$: spread $2$. \textbf{Split on $x$.}
+\step{2}{Sort and split.} Sorted by $x$: T1, T2, T3, T4, T5. Five is odd, so left gets three: \textbf{left $\{T1,T2,T3\}$, right $\{T4,T5\}$}.
+\step{3}{Left node $\{T1,T2,T3\}$.} Centroid $x$: $1,4,7$ (spread 6); $y$: $1,2,1$ (spread 1). Split on $x$: $\{T1,T2\}$ and $\{T3\}$. Then $\{T1,T2\}$ splits into leaves T1 and T2.
+\step{4}{Right node $\{T4,T5\}$.} Two items: leaves T4 and T5.
+\step{5}{Boxes, bottom up (merge children).}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+Node & Children & Box \\\midrule
+$N_{12}$ & T1 $[0,2]\times[0,2]$, T2 $[3,5]\times[1,3]$ & $[0,5]\times[0,3]$\\
+$N_{123}$ & $N_{12}$, T3 $[6,8]\times[0,2]$ & $[0,8]\times[0,3]$\\
+$N_{45}$ & T4 $[9,11]\times[2,4]$, T5 $[12,14]\times[0,2]$ & $[9,14]\times[0,4]$\\
+root & $N_{123}$, $N_{45}$ & $[0,14]\times[0,4]$\\\bottomrule\end{tabular}\end{center}
+\ans{Tree: root $\to$ ($N_{123}\to$ ($N_{12}\to$ T1, T2), T3), ($N_{45}\to$ T4, T5). It is the tree drawn in Chapter 2.2. Note the boxes come from the full triangle boxes, \emph{not} the centroids.}
+
+\subsection*{2.3}
+The ray is the horizontal line $y=2.5$ moving right from $x=-2$. On every box: $d_y=0$, so the $y$ axis only asks ``is $2.5$ inside the box's $y$ range?''; the $x$ interval is $t=lo_x+2$ to $hi_x+2$.
+\step{1}{(a) Slab tests in the order visited.}
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule
+Box & $x$ interval & $y$: is $2.5$ inside? & Verdict\\\midrule
+root $[0,14]\times[0,4]$ & $[2,16]$ & yes & hit $\to$ visit children\\
+$N_{123}$ $[0,8]\times[0,3]$ & $[2,10]$ & yes & hit\\
+$N_{12}$ $[0,5]\times[0,3]$ & $[2,7]$ & yes & hit\\
+T1 $[0,2]\times[0,2]$ & $[2,4]$ & \textbf{no} & miss: skip\\
+T2 $[3,5]\times[1,3]$ & $[5,7]$ & yes & hit $\to$ exact test\\
+T3 $[6,8]\times[0,2]$ & $[8,10]$ & \textbf{no} & miss: skip\\
+$N_{45}$ $[9,14]\times[0,4]$ & $[11,16]$ & yes & hit\\
+T4 $[9,11]\times[2,4]$ & $[11,13]$ & yes & hit $\to$ exact test\\
+T5 $[12,14]\times[0,2]$ & $[14,16]$ & \textbf{no} & miss: skip\\\bottomrule\end{tabular}\end{center}
+\step{2}{(b) Exact tests.} T2 gives $t=6$ (best so far $=6$). T4 gives $t=12>6$: keep 6. \ans{nearest hit is \textbf{T2 at $t=6$}, the point $(4,2.5)$.}
+\step{3}{(c) Count.} 2 exact triangle tests (T2, T4) plus 9 cheap box tests, against 5 exact tests for brute force. With 100{,}000 triangles the gap is enormous.
+\step{4}{(d) With pruning.} After T2 gives best $=6$, the traversal reaches $N_{45}$: $t_{enter}=11>6$. Nothing inside can be closer than 6, so \textbf{skip all of $N_{45}$} (T4 and T5 are never tested). Only 1 exact triangle test. Same answer.
+
+\subsection*{2.4}
+\textbf{(a)} $x$: $\frac{1-5}{-1}=4$, $\frac{3-5}{-1}=2$, sorted $[2,4]$ (negative $d_x$ flipped them). $y$: $\frac{1-2}{0.5}=-2$, $\frac{4-2}{0.5}=4$: $[-2,4]$. $z$: $\frac{1-0}{1}=1$, $\frac{3-0}{1}=3$: $[1,3]$.
+$t_{enter}=\max(2,-2,1)=2$, $t_{exit}=\min(4,4,3)=3$. $2\le3$ and $3\ge0$: \ans{\textbf{hit}. Entry $\mathbf{e}+2\mathbf{d}=(3,3,2)$: on the face $x=3$, with $y=3\in[1,4]$, $z=2\in[1,3]$ \ok.}
+\textbf{(b)} $x$: $\frac{1-5}{1}=-4$, $\frac{3-5}{1}=-2$: $[-4,-2]$. $y$: $d_y=0$ and $2\in[1,4]$: no limit. $z$: $[1,3]$. $t_{enter}=\max(-4,1)=1$, $t_{exit}=\min(-2,3)=-2$. \ans{\textbf{miss}: $t_{enter}>t_{exit}$ (and the $x$ slab is entirely behind the origin; the ray moves away from the box in $x$).}
+\textbf{(c)} $d_y=0$ and $e_y=5\notin[1,4]$. \ans{\textbf{miss} immediately: the ray stays at $y=5$, above the box, forever. No division needed.}
+
+\subsection*{2.5}
+\textbf{(a)} Two leaves whose boxes overlap along the ray: the traversal visits leaf A first (box entered at $t=1$) and its triangle is hit far back at $t=9$; leaf B's box is entered at $t=3$ and its triangle is hit at $t=4$. Returning at the first hit gives A, but B is in front. You see a hidden triangle through a closer one. Fix: keep visiting and return the smallest $t$.
+\textbf{(b)} A centroid is one point, so the ``box'' has zero size and almost every ray misses it. Triangles vanish: the mesh renders mostly empty or full of holes. Boxes must use all three vertices.
+\textbf{(c)} The whole speed-up rests on ``miss the parent $\Rightarrow$ miss everything below''. If a child stuck out of its parent, a ray could miss the parent yet hit that child's triangle, and the tree would wrongly skip it: missing triangles in the image.
+
+\subsection*{2.6}
+\begin{center}\small\begin{tabular}{@{}p{3cm}p{5.4cm}p{5.4cm}@{}}\toprule
+& Brute force & AABB tree\\\midrule
+Work per ray & $n$ exact triangle tests & about $\log_2 n$ levels of cheap box tests, a few exact tests\\
+Setup & none & build once ($\sim n\log n$, sorting), then reuse for every ray\\
+Image & correct & \textbf{identical}: same nearest hit\\
+Helps little when & -- & triangles are long, thin and overlapping, so many boxes overlap and the ray enters most of them; or the mesh is tiny\\\bottomrule\end{tabular}\end{center}
+\ans{The tree trades a one-time build for much less work per ray; it is an acceleration structure, not a change to what is rendered.}
+
+%-------------------------------------------------------------
+\chap{Solutions 3 · Shading and \texttt{shoot\_ray()}}
+\markboth{Solutions 3 · Shading and recursion}{Solutions 3 · Shading and recursion}
+
+\subsection*{3.1}
+\step{1}{$\mathbf{L}$ and $r$.} $\mathbf{l}-\mathbf{p}=(3,4,0)$, $r=5$, $\mathbf{L}=(0.6,0.8,0)$. Light factor $I/r^2=25/25=1$.
+\step{2}{$\mathbf{V}$.} The camera at $(0,5,0)$ looks down: $\mathbf{d}=(0,-1,0)$, so $\mathbf{V}=(0,1,0)$.
+\step{3}{$\mathbf{H}$.} $\mathbf{L}+\mathbf{V}=(0.6,1.8,0)$, length $\sqrt{0.36+3.24}=\sqrt{3.6}\approx1.897$. $\mathbf{H}\approx(0.316,\,0.949,\,0)$. $\mathbf{n}\cdot\mathbf{H}=1.8/\sqrt{3.6}=\sqrt{0.9}\approx0.949$.
+\step{4}{Terms.} Ambient $0.1$. Diffuse $0.5\cdot\max(0,0.8)=0.4$. Specular $0.4\cdot(\sqrt{0.9})^{10}=0.4\cdot0.9^5=0.4\cdot0.59049\approx0.236$.
+\ans{(a) $0.1+1\cdot(0.4+0.236)=\mathbf{0.736}$.}
+\step{5}{(b) Maximum specular.} Needs $\mathbf{H}=\mathbf{n}$, so $\mathbf{V}$ must be $\mathbf{L}$ mirrored about $\mathbf{n}$: $\mathbf{V}=(-0.6,0.8,0)$, e.g.\ camera at $(-3,4,0)$. Then $\mathbf{L}+\mathbf{V}=(0,1.6,0)$, $\mathbf{H}=(0,1,0)$, specular $=0.4\cdot1=0.4$. Diffuse is unchanged (it does not depend on the viewer).
+\ans{(b) camera on the mirror direction, e.g.\ $(-3,4,0)$; colour $0.1+0.4+0.4=\mathbf{0.9}$.}
+\step{6}{(c) Light at $(6,8,0)$.} Same direction $\mathbf{L}=(0.6,0.8,0)$ so the bracket is unchanged ($0.636$), but $r=10$: factor $25/100=0.25$.
+\ans{(c) $0.1+0.25\cdot0.636=\mathbf{0.259}$. Twice the distance, a quarter of the direct light; ambient does not change.}
+
+\subsection*{3.2}
+\textbf{(a)} Diffuse is largest when the light is straight along the normal ($\mathbf{L}=\mathbf{n}$, $\mathbf{n}\cdot\mathbf{L}=1$). The viewer does not matter: a matte surface looks equally bright from every direction.
+\textbf{(b)} Specular is largest when $\mathbf{H}=\mathbf{n}$: the eye sits exactly on the mirror reflection of the light direction.
+\textbf{(c)} The highlight becomes smaller and sharper (a shinier material); the peak value $k_s$ stays the same.
+\textbf{(d)} $\max(0,-0.5)=0$, so diffuse is 0, and specular is 0 too (a light behind the surface cannot light it; A3 also skips it). Forgetting $\max$ gives negative light that darkens the colour below ambient, or a highlight on the unlit side.
+
+\subsection*{3.3}
+\textbf{(a)} Only sphere A ($\tau=0.4$, between $\varepsilon$ and $1$). $\tau=0.00001<\varepsilon$ is the surface itself (shadow acne if counted). $\tau=1.2$ is beyond the light. \ans{blocked by A only: in shadow.}
+\textbf{(b)} With the unit direction, $t=\tau\cdot\|\mathbf{D}\|=\tau\cdot10$: $0.0001$, $4$, $12$. Compare with the light distance $10$: block iff $\varepsilon\le t<10$. Same verdict.
+\textbf{(c)} Ambient (and any reflected colour from \texttt{shoot\_ray} recursion). Only this light's diffuse and specular are removed.
+
+\subsection*{3.4}
+\textbf{(a)} $\mathbf{d}\cdot\mathbf{n}=(0)(0.6)+(-1)(0.8)=-0.8$. $\mathbf{r}=(0,-1,0)-2(-0.8)(0.6,0.8,0)=(0,-1,0)+(0.96,1.28,0)=(0.96,\,0.28,\,0)$. Length $\sqrt{0.9216+0.0784}=1$ \ok.
+\textbf{(b)} $\mathbf{d}\cdot\mathbf{n}=-\tfrac{1}{\sqrt2}$. $\mathbf{r}=\tfrac1{\sqrt2}(1,0,-1)+\tfrac{2}{\sqrt2}(0,0,1)=\tfrac{1}{\sqrt2}(1,0,1)$. The $z$ component (along $\mathbf{n}$) flips; $x$ (along the surface) stays.
+
+\subsection*{3.5}
+\step{1}{(a) Calls going down.}
+\begin{center}\small\begin{tabular}{@{}lllll@{}}\toprule
+Call & Budget $b$ & Hits & Local & Returns (computed on the way up)\\\midrule
+1 & 3 & A & 0.2 & $0.2+0.5\cdot0.5=0.45$\\
+2 & 2 & B & 0.3 & $0.3+0.4\cdot0.5=0.5$\\
+3 & 1 & C & 0.5 & $0.5+0.5\cdot0=0.5$\\
+4 & 0 & nothing & -- & background $0$\\\bottomrule\end{tabular}\end{center}
+\step{2}{Return values going up.} Call 4 returns 0. Call 3: $0.5+0.5(0)=0.5$. Call 2: $0.3+0.4(0.5)=0.5$. Call 1: $0.2+0.5(0.5)=0.45$.
+\ans{(b) pixel $=\mathbf{0.45}$.}
+\step{3}{(c) \texttt{max\_bounce}$=1$.} Call 1 ($b=1$) hits A, calls call 2 with $b=0$. Call 2 hits B and returns its local $0.3$ without recursing. Call 1: $0.2+0.5(0.3)=$ \textbf{0.35}.
+\step{4}{(d) \texttt{max\_bounce}$=2$.} Call 3 now has $b=0$ and returns its local $0.5$, the same value it returned before (its reflected ray only found black background). \ans{No change: $0.45$. An extra bounce only matters when the deeper ray hits something.}
+\step{5}{(e) Shadow rays.} Every call that hits a surface shades it: A, B, C, two lights each: $3\times2=\mathbf{6}$. Call 4 hit nothing, so it casts none. Shadow rays never recurse.
+\step{6}{(f) Recursing with $b$.} The budget never reaches 0, the two mirrors keep reflecting the ray into each other, and the recursion never ends: stack overflow or a hang. The decreasing budget is what guarantees termination.
+
+\subsection*{3.6}
+\step{1}{(a) Ray--sphere.} $\mathbf{m}=(0,0,6)$, $A=1$, $B=2(-6)=-12$, $C=36-4=32$, $\Delta=144-128=16$, $t=\frac{12\mp4}{2}=4$ or $8$. Keep 4. $\mathbf{p}=(0,0,-4)$, $\mathbf{n}=\frac{(0,0,2)}{2}=(0,0,1)$. (The wall $z=2$ is behind the camera: $t=-2<0$, not a candidate.)
+\step{2}{(b) Shadow ray.} $\mathbf{D}=\mathbf{l}-\mathbf{p}=(0,3,4)$, light at $\tau=1$, start at $\mathbf{p}+\varepsilon\mathbf{n}$.
+Sphere: $\mathbf{m}=\mathbf{p}-\mathbf{c}=(0,0,2)$, $A=25$, $B=2(8)=16$, $C=4-4=0$. Roots $\tau=0$ and $\tau=-0.64$: both $<\varepsilon$ (the surface itself and a point behind): no block.
+Wall $z=2$: $-4+4\tau=2\Rightarrow\tau=1.5\ge1$: beyond the light, no block. \ans{(b) \textbf{lit}.}
+\step{3}{(c) Local colour.} $r=5$, $I/r^2=1$, $\mathbf{L}=(0,0.6,0.8)$, $\mathbf{V}=-\mathbf{d}=(0,0,1)$. $\mathbf{n}\cdot\mathbf{L}=0.8$: diffuse $0.5\cdot0.8=0.4$. $\mathbf{L}+\mathbf{V}=(0,0.6,1.8)$, $\mathbf{n}\cdot\mathbf{H}=1.8/\sqrt{3.6}=\sqrt{0.9}$, $(\sqrt{0.9})^{10}=0.59049$: specular $0.2\cdot0.59049\approx0.118$. Local $=0.05+0.4+0.118=\mathbf{0.568}$.
+\step{4}{(d) Reflection.} $\mathbf{d}\cdot\mathbf{n}=-1$, $\mathbf{r}=(0,0,-1)+2(0,0,1)=(0,0,1)$: straight back. Call \texttt{shoot\_ray}$(\mathbf{p}+\varepsilon\mathbf{n},(0,0,1),0)$. It leaves the sphere, hits the wall at $z=2$ ($t=6$). Budget 0: it returns the wall's local colour $0.6$ with no further bounce.
+\step{5}{(e) Combine.} $0.568+k_r\cdot0.6=0.568+0.3\cdot0.6=0.568+0.18$.
+\ans{pixel $\approx\mathbf{0.748}$. The four ideas used, in order: ray--sphere for the hit, shadow ray for visibility, Blinn--Phong for the local colour, one recursive \texttt{shoot\_ray} for the reflection.}

@@ -1,0 +1,184 @@
+\chap{3 \textperiodcentered\ Ray--object intersection by hand}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{Ray:} $\mathbf{p}(t)=\mathbf{e}+t\mathbf{d}$, $t\ge0$.\quad \textbf{Sphere} (implicit; 05 p.\,16--22): centre $\mathbf{c}$, radius $r$: $\ f(\mathbf{p})=(\mathbf{p}-\mathbf{c})\cdot(\mathbf{p}-\mathbf{c})-r^2=0$.
+\item \textbf{Ray--sphere} (05 p.\,25--30): put the ray into the sphere and get $At^2+Bt+C=0$ with
+\[A=\mathbf{d}\cdot\mathbf{d},\qquad B=2\,\mathbf{d}\cdot(\mathbf{e}-\mathbf{c}),\qquad C=(\mathbf{e}-\mathbf{c})\cdot(\mathbf{e}-\mathbf{c})-r^2.\]
+\item \textbf{Solve:} $\ \Delta=B^2-4AC,\qquad t=\dfrac{-B\pm\sqrt{\Delta}}{2A}.$\quad $\Delta<0$: miss. $\Delta=0$: touches (one point). $\Delta>0$: two points (05 p.\,32).
+\item \textbf{Which $t$} (05 p.\,36): the \textbf{smallest $t\ge0$}. Both negative: the sphere is behind the ray, miss.
+\item \textbf{Hit point and normal:} $\ \mathbf{p}=\mathbf{e}+t\mathbf{d}$,\qquad $\mathbf{n}=\dfrac{\mathbf{p}-\mathbf{c}}{r}$ (sphere). Tube $y^2+z^2=r^2$ (mock Q1): $\mathbf{n}=\dfrac{(0,p_y,p_z)}{r}$.
+\item \textbf{Triangle} $\mathbf{a},\mathbf{b},\mathbf{c}$ (explicit; 05 p.\,25--34): $\ \mathbf{f}(u,v)=\mathbf{a}+u(\mathbf{b}-\mathbf{a})+v(\mathbf{c}-\mathbf{a})$. Solve $\ \mathbf{e}+t\mathbf{d}=\mathbf{a}+u(\mathbf{b}-\mathbf{a})+v(\mathbf{c}-\mathbf{a})$ (3 equations, 3 unknowns $u,v,t$). Hit iff $\ t\ge0,\ u\ge0,\ v\ge0,\ u+v\le1$.
+\item \textbf{Parallelogram} (A2): corner $\mathbf{o}$, sides $\mathbf{s}_1,\mathbf{s}_2$: same system, hit iff $t\ge0$, $0\le u\le1$, $0\le v\le1$. Normal of both: $\ \mathbf{n}=\dfrac{\mathbf{s}_1\times\mathbf{s}_2}{\|\mathbf{s}_1\times\mathbf{s}_2\|}$.
+\item \textbf{Many objects} (05 p.\,47): intersect all, keep the \textbf{minimum} $t\ge0$.
+\end{itemize}
+\end{formulabox}
+\begin{srcbox}
+Slides: \textbf{05 Ray Tracing} p.\,15--36 (ray--sphere, the derivation, the three $\Delta$ cases, which root), p.\,37--46 (ray--triangle), p.\,47 (multiple objects); \textbf{15 Final} p.\,24--26 (implicit models), p.\,60--67 (mock Q1 ray--tube and Q2 implicit vs explicit, with answers).\\
+Assignments: \textbf{A2} Ex.\,1 tasks 1--5 (sphere ``generic case'', parallelogram, its normal); \textbf{A3} Ex.\,0 (\texttt{ray\_sphere\_intersection}, \texttt{ray\_parallelogram\_intersection}: ``return $t$ (or $-1$), write the hit point and the normal'', 07 p.\,7); \textbf{A4} Ex.\,1 (ray--triangle, \texttt{find\_nearest\_object}).
+\end{srcbox}
+
+\sect{3.1 The one idea behind every intersection}
+\begin{ideabox}
+A ray is a list of points $\mathbf{e}+t\mathbf{d}$, one for every $t\ge0$. An object is a set of points that obey some rule. \textbf{Intersecting means: find the $t$ for which the ray's point obeys the object's rule.} For an implicit object (a rule like $f(\mathbf{p})=0$) you \textbf{plug the ray into the rule}. For an explicit object (a formula that produces its points) you \textbf{set the two formulas equal}.
+\end{ideabox}
+
+\sect{3.2 Ray--sphere: where the formula comes from}
+A point $\mathbf{p}$ is on the sphere when its distance to the centre is $r$: $\|\mathbf{p}-\mathbf{c}\|^2=r^2$, i.e.\ $(\mathbf{p}-\mathbf{c})\cdot(\mathbf{p}-\mathbf{c})-r^2=0$. Plug in $\mathbf{p}=\mathbf{e}+t\mathbf{d}$ and expand (exactly as on 05 p.\,25):
+\begin{align*}
+(\mathbf{e}+t\mathbf{d}-\mathbf{c})\cdot(\mathbf{e}+t\mathbf{d}-\mathbf{c})-r^2
+&=\big((\mathbf{e}-\mathbf{c})+t\mathbf{d}\big)\cdot\big((\mathbf{e}-\mathbf{c})+t\mathbf{d}\big)-r^2 &&\text{regroup}\\
+&=(\mathbf{e}-\mathbf{c})\cdot(\mathbf{e}-\mathbf{c})+2t\,\mathbf{d}\cdot(\mathbf{e}-\mathbf{c})+t^2\,\mathbf{d}\cdot\mathbf{d}-r^2 &&\text{distribute}\\
+&=\underbrace{(\mathbf{d}\cdot\mathbf{d})}_{A}t^2+\underbrace{2\,\mathbf{d}\cdot(\mathbf{e}-\mathbf{c})}_{B}t+\underbrace{(\mathbf{e}-\mathbf{c})\cdot(\mathbf{e}-\mathbf{c})-r^2}_{C}=0 &&\text{collect}
+\end{align*}
+\begin{whybox}
+Everything except $t$ is a known number once you know the ray and the sphere, so this is an ordinary quadratic in one unknown. A straight line can meet a sphere in 0, 1 or 2 points, which is exactly the number of real roots of a quadratic.
+\end{whybox}
+
+\sect{3.3 Reading the answer: $\Delta$ and which root}
+\begin{center}
+\begin{tikzpicture}[scale=0.62,>=Stealth]
+\begin{scope}
+\draw[thick] (0,0) circle(1); \draw[exred,->] (-3,1.6)--(2.5,1.6); \node at (0,-1.8) {\small $\Delta<0$: miss};
+\end{scope}
+\begin{scope}[xshift=6.5cm]
+\draw[thick] (0,0) circle(1); \draw[exred,->] (-3,1)--(2.5,1); \fill (0,1) circle(2pt); \node at (0,-1.8) {\small $\Delta=0$: touches};
+\end{scope}
+\begin{scope}[xshift=13cm]
+\draw[thick] (0,0) circle(1); \draw[exred,->] (-3,0.3)--(2.5,0.3); \fill (-0.954,0.3) circle(2pt) node[above left]{\scriptsize $t_1$}; \fill (0.954,0.3) circle(2pt) node[above right]{\scriptsize $t_2$}; \node at (0,-1.8) {\small $\Delta>0$: two points};
+\end{scope}
+\end{tikzpicture}\\[2mm]
+\begin{tikzpicture}[scale=0.62,>=Stealth]
+\begin{scope}
+\draw[thick] (0,0) circle(1); \fill (-3,0) circle(2pt) node[below]{\scriptsize $\mathbf{e}$}; \draw[exred,->] (-3,0)--(2.5,0); \node[align=center] at (0,-1.9) {\small $0\le t_1<t_2$:\\\small take $t_1$ (front face)};
+\end{scope}
+\begin{scope}[xshift=6.5cm]
+\draw[thick] (0,0) circle(1); \fill (0,0) circle(2pt) node[below]{\scriptsize $\mathbf{e}$}; \draw[exred,->] (0,0)--(2.5,0); \node[align=center] at (0,-1.9) {\small $t_1<0\le t_2$: ray starts\\\small inside, take $t_2$};
+\end{scope}
+\begin{scope}[xshift=13cm]
+\draw[thick] (0,0) circle(1); \fill (2,0) circle(2pt) node[below]{\scriptsize $\mathbf{e}$}; \draw[exred,->] (2,0)--(3.5,0); \node[align=center] at (0.5,-1.9) {\small $t_1<t_2<0$: sphere\\\small behind, miss};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\textbf{Rule:} since $A>0$, the ``$-$'' root is always the smaller one: $t_1=\frac{-B-\sqrt\Delta}{2A}\le t_2=\frac{-B+\sqrt\Delta}{2A}$. Use $t_1$ if $t_1\ge0$; else $t_2$ if $t_2\ge0$; else miss.
+
+\begin{workedbox}{a full ray--sphere computation (the kind the prof means by ``smallest $t$'')}
+Ray $\mathbf{e}=(0,0,0)$, $\mathbf{d}=(0,0,-1)$. Sphere $\mathbf{c}=(0,0,-5)$, $r=2$.
+\step{1}{The vector from the centre to the origin.} $\mathbf{e}-\mathbf{c}=(0,0,5)$.
+\step{2}{The coefficients.} $A=\mathbf{d}\cdot\mathbf{d}=1$. $\ B=2\,\mathbf{d}\cdot(\mathbf{e}-\mathbf{c})=2(0+0-5)=-10$. $\ C=(\mathbf{e}-\mathbf{c})\cdot(\mathbf{e}-\mathbf{c})-r^2=25-4=21$.
+\step{3}{The discriminant.} $\Delta=B^2-4AC=100-84=16>0$: two intersections.
+\step{4}{The roots.} $t=\dfrac{10\pm4}{2}$, so $t_1=3$, $t_2=7$.
+\step{5}{Pick.} Smallest $t\ge0$: $t=3$.
+\step{6}{Hit point and normal.} $\mathbf{p}=(0,0,0)+3(0,0,-1)=(0,0,-3)$. $\mathbf{n}=\dfrac{\mathbf{p}-\mathbf{c}}{r}=\dfrac{(0,0,2)}{2}=(0,0,1)$: it points back toward the camera, as the front of a sphere should.
+\step{7}{Sanity check.} The sphere spans $z\in[-7,-3]$ along this line; we hit the front at $-3$ and would exit at $-7$ ($t_2=7$) \ok.
+\end{workedbox}
+
+\begin{warnbox}{Three traps}
+\begin{itemize}
+\item \textbf{$\mathbf{d}$ not unit length.} The formula still works (that is why $A=\mathbf{d}\cdot\mathbf{d}$ is kept). With $\mathbf{d}=(0,0,-2)$: $A=4$, $B=-20$, $C=21$, $\Delta=400-336=64$, $t=\frac{20\pm8}{8}=1.5$ or $3.5$. The hit point $\mathbf{e}+1.5\mathbf{d}=(0,0,-3)$ is the same; only $t$ is scaled.
+\item \textbf{Sign of $B$.} $B$ uses $\mathbf{e}-\mathbf{c}$ (origin minus centre), not $\mathbf{c}-\mathbf{e}$.
+\item \textbf{Forgetting the 2} in $B$, and then using $-B/2A$ incorrectly. Write $A,B,C$ first, then plug into the formula.
+\end{itemize}
+\end{warnbox}
+\begin{qcheck}
+Ray $\mathbf{e}=(0,0,0)$, $\mathbf{d}=(1,0,0)$, sphere $\mathbf{c}=(5,3,0)$, $r=2$. Compute $A,B,C,\Delta$. Hit or miss? Does that agree with a sketch?
+\end{qcheck}
+
+\sect{3.4 The mock question: ray--tube (15 p.\,60--63)}
+\begin{ideabox}
+An infinite tube of radius $r$ around the $x$-axis is all points whose distance to the $x$-axis is $r$: $y^2+z^2=r^2$. The $x$ coordinate is free. Same recipe: plug the ray in, only $y$ and $z$ appear.
+\end{ideabox}
+\[(e_y+td_y)^2+(e_z+td_z)^2-r^2=0\ \Rightarrow\ A=d_y^2+d_z^2,\quad B=2(e_yd_y+e_zd_z),\quad C=e_y^2+e_z^2-r^2.\]
+\textbf{Misses} when $\Delta<0$; when \textbf{both roots are negative} (tube behind); and the special case \textbf{$A=0$}: $d_y=d_z=0$, the ray is parallel to the axis, the equation becomes $C=0$, so the ray either lies exactly on the tube or never touches it. \textbf{Normal:} $\mathbf{n}=(0,p_y,p_z)/r$, no $x$-part because the tube does not change along $x$.
+\begin{workedbox}{ray--tube numbers}
+$r=1$, $\mathbf{e}=(0,0,3)$, $\mathbf{d}=(1,0,-1)$. $A=0^2+(-1)^2=1$, $B=2(0\cdot0+3\cdot(-1))=-6$, $C=0+9-1=8$. $\Delta=36-32=4$, $t=\frac{6\pm2}{2}=2$ or $4$. Smallest: $t=2$, $\mathbf{p}=(2,0,1)$, $\mathbf{n}=(0,0,1)/1=(0,0,1)$. Check: $p_y^2+p_z^2=0+1=1=r^2$ \ok.
+\end{workedbox}
+
+\sect{3.5 Ray--triangle and ray--parallelogram (A2, A4)}
+\begin{ideabox}
+A triangle is \textbf{explicit}: every point of it is $\mathbf{a}+u(\mathbf{b}-\mathbf{a})+v(\mathbf{c}-\mathbf{a})$: start at corner $\mathbf{a}$, walk $u$ of the way along one side and $v$ along the other. You are inside the triangle when $u\ge0$, $v\ge0$ and $u+v\le1$. Set the ray equal to it: \textbf{3 equations} ($x,y,z$) in \textbf{3 unknowns} ($u,v,t$). Solve, then check the conditions.
+\end{ideabox}
+\begin{center}
+\begin{tikzpicture}[scale=1.25,>=Stealth]
+\fill[exred!8] (0,0)--(2,0)--(0,2)--cycle; \draw[exred,thick] (0,0) node[below left]{$\mathbf{a}$}--(2,0) node[below]{$\mathbf{b}$}--(0,2) node[left]{$\mathbf{c}$}--cycle;
+\draw[dashed,exblue] (2,0)--(2,2)--(0,2); \node[exblue,font=\scriptsize] at (2.3,2.1) {parallelogram adds this half};
+\fill (0.5,0.5) circle(1.5pt) node[right,font=\scriptsize]{$u=v=0.25$: inside both};
+\fill (1.5,1.5) circle(1.5pt) node[right,font=\scriptsize]{$u=v=0.75$: $u+v>1$};
+\node[font=\scriptsize] at (1,-0.4) {$u$ along $\mathbf{b}-\mathbf{a}$};
+\node[font=\scriptsize,rotate=90] at (-0.45,1) {$v$ along $\mathbf{c}-\mathbf{a}$};
+\end{tikzpicture}
+\end{center}
+\begin{workedbox}{ray--triangle (an easy-to-solve case)}
+Triangle $\mathbf{a}=(0,0,-2)$, $\mathbf{b}=(2,0,-2)$, $\mathbf{c}=(0,2,-2)$ (it lies in the plane $z=-2$). Ray $\mathbf{e}=(0.5,0.5,0)$, $\mathbf{d}=(0,0,-1)$.
+\step{1}{Set equal.} $(0.5,0.5,0)+t(0,0,-1)=(0,0,-2)+u(2,0,0)+v(0,2,0)$.
+\step{2}{Read off each coordinate.} $x$: $0.5=2u\Rightarrow u=0.25$. $\ y$: $0.5=2v\Rightarrow v=0.25$. $\ z$: $-t=-2\Rightarrow t=2$.
+\step{3}{Check.} $t=2\ge0$ \ok, $u,v\ge0$ \ok, $u+v=0.5\le1$ \ok: \textbf{hit} at $\mathbf{p}=(0.5,0.5,-2)$.
+\step{4}{Normal.} $(\mathbf{b}-\mathbf{a})\times(\mathbf{c}-\mathbf{a})=(2,0,0)\times(0,2,0)=(0,0,4)$, normalised $(0,0,1)$.
+\textbf{Now move the ray} to $\mathbf{e}=(1.5,1.5,0)$: $u=v=0.75$, $u+v=1.5>1$: it \textbf{misses the triangle}, but it \textbf{hits the parallelogram} with the same corner and sides (there we only need $u,v\in[0,1]$).
+\end{workedbox}
+In general the 3 equations are not this easy; the slides (05 p.\,32--33) write them as a $3\times3$ linear system $M\,(u,v,t)^T=\mathbf{a}-\mathbf{e}$ with columns $\mathbf{a}-\mathbf{b}$, $\mathbf{a}-\mathbf{c}$, $\mathbf{d}$, solved by a direct solver or Cramer's rule. On the exam expect easy numbers like these.
+\begin{qcheck}
+Same triangle, ray $\mathbf{e}=(1,0.5,1)$, $\mathbf{d}=(0,0,-1)$. Find $u,v,t$. Hit or miss? Where?
+\end{qcheck}
+
+\sect{3.6 Many objects: keep the closest (\texttt{find\_nearest\_object})}
+\begin{ideabox}
+The ray may hit several objects. The pixel shows the one \textbf{in front}, the one with the \textbf{smallest $t\ge0$} (05 p.\,47). In A4, \texttt{find\_nearest\_object} loops over all triangles, keeps the smallest $t$ with its point and normal, and returns \textbf{true/false} (``did we hit anything?'').
+\end{ideabox}
+\begin{modelans}{ray--sphere intersection and closest hit}
+\textbf{Input:} ray $\mathbf{e},\mathbf{d}$; a list of objects.\quad\textbf{Output:} whether something is hit; if so the closest hit point $\mathbf{p}$, its normal $\mathbf{n}$ and which object.
+\begin{enumerate}
+\item Set the best distance $t_{best}=+\infty$ and ``hit = false''.
+\item For each object, compute its intersection. For a sphere $(\mathbf{c},r)$:
+\begin{enumerate}
+\item compute $A=\mathbf{d}\cdot\mathbf{d}$, $B=2\mathbf{d}\cdot(\mathbf{e}-\mathbf{c})$, $C=\|\mathbf{e}-\mathbf{c}\|^2-r^2$ (from plugging the ray into the sphere equation);
+\item compute $\Delta=B^2-4AC$; if $\Delta<0$ the ray misses this sphere, go to the next object;
+\item compute $t_1=(-B-\sqrt\Delta)/2A$ and $t_2=(-B+\sqrt\Delta)/2A$; take $t_1$ if $t_1\ge0$, otherwise $t_2$ if $t_2\ge0$, otherwise miss.
+\end{enumerate}
+\item If this $t$ is smaller than $t_{best}$: set $t_{best}=t$, remember the object, set hit = true.
+\item After all objects: if hit, compute $\mathbf{p}=\mathbf{e}+t_{best}\mathbf{d}$ and the normal (sphere: $(\mathbf{p}-\mathbf{c})/r$). Return hit.
+\end{enumerate}
+\textbf{Why the smallest $t$:} $t$ measures distance along the ray, so the smallest non-negative $t$ is the first surface the ray meets; everything behind it is hidden.
+\end{modelans}
+
+\sect{3.7 Implicit vs explicit surfaces (mock Q2, 15 p.\,64--67)}
+\begin{center}
+\begin{tabularx}{\linewidth}{|p{0.17\linewidth}|X|X|}
+\hline
+\rowcolor{headbg} & \textbf{Implicit} $f(\mathbf{p})=0$ & \textbf{Explicit (parametric)} $\mathbf{f}(u,v)$\\\hline
+Example & sphere $\|\mathbf{p}-\mathbf{c}\|^2-r^2=0$; tube $y^2+z^2-r^2=0$ & triangle $\mathbf{a}+u(\mathbf{b}-\mathbf{a})+v(\mathbf{c}-\mathbf{a})$, $u,v\ge0$, $u+v\le1$\\\hline
+What it gives you & a \textbf{test}: plug in a point, the sign says inside ($<0$), on ($=0$), outside ($>0$) & a \textbf{generator}: plug in $(u,v)$, get a point on the surface\\\hline
+Advantages & easy inside/outside test; closed and watertight by construction; CSG is simple (union $=\min$, intersection $=\max$); compact & easy to produce points; texture mapping is natural ($u,v$ act as texture coordinates); triangle meshes map directly to GPU hardware\\\hline
+Ray tracing & natural: plug the ray in, get an equation in $t$ (a quadratic for spheres and tubes; otherwise march along the ray until the sign changes) & solve a small linear system per triangle\\\hline
+Rasterization & hard: rasterization needs the triangles' corner points to project; an implicit function only \emph{tests} points, it does not list them, so you must first convert it to a mesh & natural: project the vertices, fill the triangles\\\hline
+\end{tabularx}
+\end{center}
+
+\clearpage
+\sect{Practice \textperiodcentered\ Chapter 3}
+\prob{P3.1}Ray $\mathbf{e}=(0,1,0)$, $\mathbf{d}=(0,0,-1)$, sphere $\mathbf{c}=(0,0,-4)$, $r=\sqrt5$. Find $A,B,C,\Delta$, both roots, the hit point and the unit normal.
+\workspace{5.5cm}
+\prob{P3.2}Same ray and centre, but $r=1$. What is $\Delta$? Describe what happens geometrically.
+\workspace{3cm}
+\prob{P3.3}Ray $\mathbf{e}=(2,0,0)$. Sphere $\mathbf{c}=(0,0,0)$, $r=1$. (a) $\mathbf{d}=(-1,0,0)$. (b) $\mathbf{d}=(1,0,0)$. For each give the roots and the answer (which $t$, or miss and why).
+\workspace{5cm}
+\prob{P3.4}A ray starts at the centre of a sphere: $\mathbf{e}=\mathbf{c}=(0,0,-5)$, $r=2$, $\mathbf{d}=(0,0,-1)$. Find the roots. Which one do you take, and when in a ray tracer does a ray start inside an object?
+\workspace{4cm}
+\prob{P3.5}Ray $\mathbf{e}=(1,1,5)$, $\mathbf{d}=(0,0,-1)$ against the tube $y^2+z^2=4$ around the $x$-axis. Find the hit point and normal. Then: which rays can never hit this tube?
+\workspace{5cm}
+\prob{P3.6}Parallelogram with corner $\mathbf{o}=(0,0,-3)$, sides $\mathbf{s}_1=(4,0,0)$, $\mathbf{s}_2=(0,2,0)$. Ray $\mathbf{e}=(3,1.5,0)$, $\mathbf{d}=(0,0,-1)$. Hit? Would the triangle $\mathbf{o},\mathbf{o}+\mathbf{s}_1,\mathbf{o}+\mathbf{s}_2$ be hit?
+\workspace{4cm}
+
+\clearpage
+\sect{Solutions \textperiodcentered\ Chapter 3}
+\textbf{Quick checks.}
+\begin{itemize}
+\item \textbf{3.3:} $\mathbf{e}-\mathbf{c}=(-5,-3,0)$. $A=1$, $B=2(1\cdot(-5))=-10$, $C=25+9-4=30$, $\Delta=100-120=-20<0$: \textbf{miss}. Sketch: the ray runs along the $x$-axis; the sphere's centre is 3 above it with radius 2, so it never reaches down to the axis \ok.
+\item \textbf{3.5:} $x$: $1=2u\Rightarrow u=0.5$; $y$: $0.5=2v\Rightarrow v=0.25$; $z$: $1-t=-2\Rightarrow t=3$. $u+v=0.75\le1$, all $\ge0$: hit at $(1,0.5,-2)$.
+\end{itemize}
+\sol{P3.1}$\mathbf{e}-\mathbf{c}=(0,1,4)$. $A=1$, $B=2(-4)=-8$, $C=1+16-5=12$. $\Delta=64-48=16$. $t=\frac{8\pm4}{2}=2,6$. Take $t=2$: $\mathbf{p}=(0,1,-2)$. $\mathbf{n}=(\mathbf{p}-\mathbf{c})/r=(0,1,2)/\sqrt5$. Check $\|(0,1,2)\|=\sqrt5=r$ \ok.
+\sol{P3.2}$C=1+16-1=16$, $\Delta=64-64=0$: one root $t=8/2=4$, $\mathbf{p}=(0,1,-4)$. The ray just grazes (is tangent to) the sphere: it passes at distance 1 from the centre, which equals $r$.
+\sol{P3.3}$\mathbf{e}-\mathbf{c}=(2,0,0)$, $A=1$, $C=4-1=3$. (a) $B=2(-2)=-4$, $\Delta=16-12=4$, $t=\frac{4\pm2}{2}=1,3$. Take $t=1$: $\mathbf{p}=(1,0,0)$, $\mathbf{n}=(1,0,0)$. (b) $B=4$, $\Delta=4$, $t=\frac{-4\pm2}{2}=-1,-3$. Both negative: the sphere is behind the ray, \textbf{miss}.
+\sol{P3.4}$\mathbf{e}-\mathbf{c}=\mathbf{0}$: $A=1$, $B=0$, $C=-4$, $\Delta=16$, $t=\pm2$. $t_1=-2<0$, so take $t_2=2$: $\mathbf{p}=(0,0,-7)$ (the far wall). Rays start inside objects for refraction, and a shadow or reflection ray that starts on a surface can numerically start ``just inside''; that is why those rays start a small $\varepsilon$ away (Chapter 4).
+\sol{P3.5}$A=d_y^2+d_z^2=1$, $B=2(1\cdot0+5\cdot(-1))=-10$, $C=1+25-4=22$, $\Delta=100-88=12$, $t=\frac{10\pm\sqrt{12}}{2}=5\pm\sqrt3$. Smallest $t=5-\sqrt3\approx3.27$: $\mathbf{p}=(1,1,\sqrt3)$. Check $1+3=4$ \ok. $\mathbf{n}=(0,1,\sqrt3)/2$. Never hit: rays parallel to the $x$-axis ($A=0$) that are not on the tube, rays with $\Delta<0$, and rays pointing away (both roots negative).
+\sol{P3.6}$x$: $3=4u\Rightarrow u=0.75$; $y$: $1.5=2v\Rightarrow v=0.75$; $z$: $-t=-3\Rightarrow t=3$. Parallelogram: $u,v\in[0,1]$, \textbf{hit} at $(3,1.5,-3)$. Triangle: $u+v=1.5>1$, \textbf{miss}.

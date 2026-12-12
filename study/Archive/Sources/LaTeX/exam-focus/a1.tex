@@ -1,0 +1,134 @@
+\chap{1 · A1 Point in polygon \hfill{\large\color{exred}prof: pay attention}}
+\markboth{1 · A1 Point in polygon}{1 · A1 Point in polygon}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{Even-odd rule:} draw a segment from the query point $Q$ to a point $O$ that is surely \textbf{outside} the polygon. Count how many polygon edges it crosses. \textbf{Odd $\Rightarrow$ inside, even (including 0) $\Rightarrow$ outside.}
+\item \textbf{Bounding box} of the polygon: $x_{min}=\min_i x_i$, $x_{max}=\max_i x_i$, same for $y$. Any point beyond it is outside, e.g.\ $O=(x_{max}+1,\ y_{max}+1)$.
+\item \textbf{2D cross product (orientation)} of three points:
+\[\operatorname{o}(\mathbf{a},\mathbf{b},\mathbf{c})=(b_x-a_x)(c_y-a_y)-(b_y-a_y)(c_x-a_x).\]
+Positive: $\mathbf{c}$ is to the \textbf{left} of the line $\mathbf{a}\to\mathbf{b}$. Negative: to the right. Zero: on the line.
+\item \textbf{Two segments $\mathbf{ab}$ and $\mathbf{cd}$ intersect} when \textbf{each one separates the other's endpoints}:
+\[\operatorname{o}(\mathbf{a},\mathbf{b},\mathbf{c})\ \text{and}\ \operatorname{o}(\mathbf{a},\mathbf{b},\mathbf{d})\ \text{have opposite signs,\ and}\ \operatorname{o}(\mathbf{c},\mathbf{d},\mathbf{a})\ \text{and}\ \operatorname{o}(\mathbf{c},\mathbf{d},\mathbf{b})\ \text{have opposite signs.}\]
+\item \textbf{Cost:} one segment test per polygon edge, so $O(n)$ per query point for an $n$-edge polygon.
+\end{itemize}
+\end{formulabox}
+
+\section*{1.1 · What A1 asks you to build}
+\begin{ideabox}
+Input: a \textbf{point cloud} (many 2D points) and a \textbf{polygon} (a closed chain of edges). Output: the points that are \textbf{inside} the polygon (the yellow points in the README image). The whole assignment is five small pieces: read points, save points, test two segments, find an outside point, and the point-in-polygon test that uses the last two.
+\end{ideabox}
+The data formats (good to mention, easy marks):
+\begin{itemize}
+\item \texttt{.xyz}: the first line is the number of points $N$; then $N$ lines of \texttt{x y z}. A1 ignores $z$.
+\item \texttt{.obj}: lines \texttt{v x y z} list the vertices; lines \texttt{l i j} list edges between vertex $i$ and vertex $j$. \textbf{OBJ indices start at 1}, so subtract 1 before using them as array indices.
+\end{itemize}
+\begin{qcheck}
+Q1.1. An OBJ file has \texttt{v 0 0 0}, \texttt{v 4 0 0}, \texttt{v 4 3 0} and the line \texttt{l 2 3}. Which two points does this edge join, and which array indices do you use?
+\end{qcheck}
+
+\section*{1.2 · The even-odd rule: why counting works}
+\begin{ideabox}
+Walk along the segment from $Q$ to the outside point $O$. Every time you cross an edge you switch between inside and outside. You \textbf{end} outside (at $O$). So if you crossed an \textbf{odd} number of times you must have \textbf{started} inside; an even number means you started outside.
+\end{ideabox}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.72,>=Stealth]
+\draw[step=1,black!8] (-0.5,-0.5) grid (9.6,7.5);
+\fill[exblue!10] (0,0)--(8,0)--(8,6)--(4,2)--(0,6)--cycle;
+\draw[exblue,very thick] (0,0)--(8,0)--(8,6)--(4,2)--(0,6)--cycle;
+\node[exblue,font=\scriptsize,below] at (4,0) {$e_1$};
+\node[exblue,font=\scriptsize,right] at (8,3) {$e_2$};
+\node[exblue,font=\scriptsize] at (6.6,3.5) {$e_3$};
+\node[exblue,font=\scriptsize] at (1.6,3.6) {$e_4$};
+\node[exblue,font=\scriptsize,left] at (0,3) {$e_5$};
+\draw[examber,dashed] (0,0) rectangle (8,6); \node[examber,font=\scriptsize,anchor=north east] at (8,-0.25) {bounding box};
+\fill[exred] (9,7) circle (3pt) node[above left,font=\scriptsize] {$O=(9,7)$};
+\foreach \x/\y/\c/\n in {2/1/exgreen/A,6/2/exgreen/C,4/5/exred/B,2/5/exred/D}{
+  \draw[\c,thick,->] (\x,\y)--(9,7);
+  \fill[\c] (\x,\y) circle (3pt) node[below left,font=\scriptsize\bfseries] {\n};}
+\end{tikzpicture}
+\end{center}
+Polygon $(0,0),(8,0),(8,6),(4,2),(0,6)$: a box with a V-shaped notch cut from the top. The bounding box is $[0,8]\times[0,6]$, so $O=(9,7)$ is surely outside.
+\begin{itemize}
+\item $A=(2,1)$: the segment to $O$ crosses only $e_4$ (it leaves into the notch). \textbf{1 crossing, odd: inside.}
+\item $C=(6,2)$: crosses only $e_2$. \textbf{1, odd: inside.}
+\item $B=(4,5)$ and $D=(2,5)$ sit in the notch: \textbf{0 crossings, even: outside.}
+\end{itemize}
+\begin{qcheck}
+Q1.2. Without computing, how many crossings would a point at $(1,1)$ give with $O=(9,7)$? Hint: the segment passes through the polygon's interior, then the notch, then the outside.
+\end{qcheck}
+
+\section*{1.3 · Why the far point must be outside, and how to pick it}
+\begin{ideabox}
+The counting argument needs the walk to \textbf{end outside}. The README says: ``compute the bounding box of the input polygon, then find a point that is guaranteed to be outside''. The polygon lives entirely inside its bounding box, so any point beyond the box is outside.
+\end{ideabox}
+Compute $x_{min},x_{max},y_{min},y_{max}$ over all polygon vertices (one pass). Then take a point past one corner, e.g.\ $(x_{max}+1,\,y_{max}+1)$. If $O$ were inside, every answer would flip.
+\begin{qcheck}
+Q1.3. Vertices $(2,1)$, $(7,3)$, $(5,8)$, $(1,6)$. Give the bounding box and one point guaranteed to be outside.
+\end{qcheck}
+
+\section*{1.4 · Do two segments intersect? (README task 3)}
+\begin{ideabox}
+Segments $\mathbf{ab}$ and $\mathbf{cd}$ cross exactly when $\mathbf{c}$ and $\mathbf{d}$ are on \textbf{opposite sides} of the line through $\mathbf{a},\mathbf{b}$, \textbf{and} $\mathbf{a}$ and $\mathbf{b}$ are on opposite sides of the line through $\mathbf{c},\mathbf{d}$. ``Which side'' is the sign of the 2D cross product.
+\end{ideabox}
+\begin{center}
+\begin{tikzpicture}[scale=0.62,>=Stealth]
+\draw[black!8,step=1] (-0.5,-0.5) grid (4.5,4.5);
+\draw[exblue,very thick] (0,0) node[below left,font=\scriptsize]{$\mathbf{a}=(0,0)$}--(4,4) node[above right,font=\scriptsize]{$\mathbf{b}=(4,4)$};
+\draw[exred,very thick] (0,4) node[above left,font=\scriptsize]{$\mathbf{c}=(0,4)$}--(4,0) node[below right,font=\scriptsize]{$\mathbf{d}=(4,0)$};
+\node[font=\scriptsize\bfseries] at (2,-1.2) {crossing};
+\begin{scope}[xshift=8cm]
+\draw[black!8,step=1] (-0.5,-1.5) grid (3.5,1.5);
+\draw[exblue,very thick] (0,0) node[left,font=\scriptsize]{$\mathbf{a}=(0,0)$}--(2,0) node[below,font=\scriptsize]{$\mathbf{b}=(2,0)$};
+\draw[exred,very thick] (3,-1) node[below,font=\scriptsize]{$\mathbf{c}=(3,-1)$}--(3,1) node[above,font=\scriptsize]{$\mathbf{d}=(3,1)$};
+\node[font=\scriptsize\bfseries] at (1.5,-2.2) {no crossing};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\textbf{Worked example (left picture).}
+\step{1}{Sides of $\mathbf{c}$ and $\mathbf{d}$ relative to $\mathbf{ab}$.} $\mathbf{b}-\mathbf{a}=(4,4)$.
+$\operatorname{o}(\mathbf{a},\mathbf{b},\mathbf{c})=4\cdot4-4\cdot0=16>0$ (left). $\operatorname{o}(\mathbf{a},\mathbf{b},\mathbf{d})=4\cdot0-4\cdot4=-16<0$ (right). Opposite signs \ok.
+\step{2}{Sides of $\mathbf{a}$ and $\mathbf{b}$ relative to $\mathbf{cd}$.} $\mathbf{d}-\mathbf{c}=(4,-4)$.
+$\operatorname{o}(\mathbf{c},\mathbf{d},\mathbf{a})=4\cdot(0-4)-(-4)\cdot(0-0)=-16$. $\operatorname{o}(\mathbf{c},\mathbf{d},\mathbf{b})=4\cdot(4-4)-(-4)\cdot(4-0)=16$. Opposite signs \ok.
+\step{3}{Conclude.} Both tests pass, so the segments \textbf{intersect} (at $(2,2)$).
+
+\textbf{Why both tests?} In the right picture, $\mathbf{c}$ and $\mathbf{d}$ \emph{are} on opposite sides of the line through $\mathbf{a},\mathbf{b}$ (that infinite line reaches $x=3$), but $\mathbf{a}$ and $\mathbf{b}$ are on the \emph{same} side of the line $x=3$. The second test catches it: no intersection.
+\begin{qcheck}
+Q1.4. Do the numbers for the right picture: compute all four orientations and confirm ``no crossing''.
+\end{qcheck}
+
+\section*{1.5 · The tricky cases (one sentence each on the exam)}
+\begin{itemize}
+\item \textbf{The segment passes exactly through a polygon vertex.} Two edges meet there, so the crossing could be counted twice (wrong) or zero times. Example: in the figure, $(7,5)\to(9,7)$ passes exactly through the vertex $(8,6)$: all orientations involving it are $0$. Fixes: pick $O$ slightly ``off-grid'' (e.g.\ $x_{max}+1.37$) so this almost never happens, or use the rule ``count an edge only if one endpoint is strictly above the segment's line and the other is on or below''.
+\item \textbf{The query point lies exactly on an edge.} The answer is a convention (boundary counts as inside or as outside). Say which one you chose.
+\item \textbf{The polygon is not convex.} The even-odd rule still works (the notch example above). That is why A1 uses counting rather than ``is the point on the left of every edge'', which only works for convex polygons.
+\end{itemize}
+
+\section*{1.6 · Model answers}
+\begin{modelans}{Describe the point-in-polygon algorithm (A1)}
+\textbf{Goal.} Decide whether a query point $Q$ is inside a polygon $P$, using the even-odd rule.\\
+\textbf{Input:} the polygon's vertices and edges, and the point $Q$. \textbf{Output:} inside or outside.
+\begin{enumerate}[leftmargin=1.6em]
+\item Compute the bounding box of $P$ (minimum and maximum $x$ and $y$ over its vertices).
+\item Choose a point $O$ outside that box, e.g.\ just past its top-right corner. Since $P$ lies inside its box, $O$ is guaranteed to be outside $P$.
+\item Form the segment from $Q$ to $O$.
+\item For every edge of $P$, test whether it intersects the segment $QO$ (segment--segment test below) and count the intersections.
+\item If the count is odd, $Q$ is inside; if it is even, $Q$ is outside.
+\end{enumerate}
+\textbf{Segment--segment test.} Two segments intersect when the endpoints of each lie on opposite sides of the line through the other. ``Side'' is the sign of the 2D cross product $(\mathbf{b}-\mathbf{a})\times(\mathbf{c}-\mathbf{a})$.\\
+\textbf{Why it works.} Each crossing switches between inside and outside, and the walk ends outside at $O$, so an odd number of switches means it started inside.\\
+\textbf{Edge case.} If $QO$ passes exactly through a vertex, that crossing can be counted twice; avoid it by choosing $O$ off the grid, or by counting an edge only when its endpoints are strictly on opposite sides.\\
+\textbf{Sketch:} the notch polygon with one inside point (1 crossing) and one outside point (0 crossings), as in 1.2.
+\end{modelans}
+
+\begin{modelans}{Describe the whole of A1, from files to output}
+\begin{enumerate}[leftmargin=1.6em]
+\item Read the point cloud from the \texttt{.xyz} file: the first number is the count $N$, then $N$ lines of coordinates; keep $x$ and $y$.
+\item Read the polygon from the \texttt{.obj} file: the \texttt{v} lines give vertices, the \texttt{l} lines give edges by vertex number; subtract 1 because OBJ numbers from 1.
+\item Compute the polygon's bounding box and pick a point $O$ outside it.
+\item For each point of the cloud, run the point-in-polygon test with $O$; keep it if inside.
+\item Write the kept points to a new \texttt{.xyz} file (count first, then one point per line).
+\end{enumerate}
+Cost: each point checks every edge once, so $N$ points and $n$ edges take $O(Nn)$ segment tests.
+\end{modelans}

@@ -1,0 +1,197 @@
+%=====================================================================
+\chap{Q4 · Barycentric coordinates and rasterization (solutions)}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{Barycentric coordinates:} $\mathbf{p}=\alpha\mathbf{a}+\beta\mathbf{b}+\gamma\mathbf{c}$ with $\alpha+\beta+\gamma=1$.
+\item \textbf{Area formula:} each weight is the area of the sub-triangle \textbf{opposite} its vertex, divided by the whole area:
+\[\alpha=\frac{\operatorname{area}(\mathbf{p},\mathbf{b},\mathbf{c})}{\operatorname{area}(\mathbf{a},\mathbf{b},\mathbf{c})},\qquad \beta=\frac{\operatorname{area}(\mathbf{p},\mathbf{c},\mathbf{a})}{\operatorname{area}(\mathbf{a},\mathbf{b},\mathbf{c})},\qquad \gamma=1-\alpha-\beta.\]
+\item \textbf{Signed area in 2D} (positive when the corners go counter-clockwise):
+\[\operatorname{area}(\mathbf{a},\mathbf{b},\mathbf{c})=\tfrac12\big[(b_x-a_x)(c_y-a_y)-(c_x-a_x)(b_y-a_y)\big].\]
+\item \textbf{Inside test:} $\mathbf{p}$ is inside $\iff\alpha,\beta,\gamma\ge0$ (equivalently all in $[0,1]$). A negative weight says which edge you are beyond: $\alpha<0$ means beyond edge $\mathbf{bc}$, the one opposite $\mathbf{a}$.
+\item \textbf{Interpolation:} any vertex value $q$ (colour, depth, normal, UV): $q(\mathbf{p})=\alpha q_a+\beta q_b+\gamma q_c$.
+\item \textbf{Ray--triangle:} solve $\mathbf{e}+t\mathbf{d}=\mathbf{a}+\beta(\mathbf{b}-\mathbf{a})+\gamma(\mathbf{c}-\mathbf{a})$ for $\beta,\gamma,t$; hit iff $t\ge\varepsilon$, $\beta,\gamma\ge0$, $\beta+\gamma\le1$.
+\end{itemize}
+\end{formulabox}
+
+\qrestate{Predicted exam question}{Triangle $\mathbf{a}=(0,0)$, $\mathbf{b}=(4,0)$, $\mathbf{c}=(0,4)$. (a) Barycentrics of $\mathbf{p}=(1,1)$, verify. (b) Same for $\mathbf{q}=(3,3)$; inside? which edge? (c) Red/green/blue at $\mathbf{a},\mathbf{b},\mathbf{c}$, depths $1,5,9$: colour and depth at $\mathbf{p}$. (d) How are barycentrics used to rasterize?}
+
+\step{0}{Whole triangle area.} $\operatorname{area}(\mathbf{a},\mathbf{b},\mathbf{c})=\tfrac12[(4-0)(4-0)-(0-0)(0-0)]=\tfrac12\cdot16=8$.
+
+\subsection*{(a) $\mathbf{p}=(1,1)$}
+\step{1}{$\alpha$: area of $(\mathbf{p},\mathbf{b},\mathbf{c})$.} Edge vectors from $\mathbf{p}$: $\mathbf{b}-\mathbf{p}=(3,-1)$, $\mathbf{c}-\mathbf{p}=(-1,3)$.
+\[\operatorname{area}=\tfrac12\big[3\cdot3-(-1)(-1)\big]=\tfrac12(9-1)=4,\qquad \alpha=\frac48=0.5 .\]
+\step{2}{$\beta$: area of $(\mathbf{p},\mathbf{c},\mathbf{a})$.} $\mathbf{c}-\mathbf{p}=(-1,3)$, $\mathbf{a}-\mathbf{p}=(-1,-1)$.
+\[\operatorname{area}=\tfrac12\big[(-1)(-1)-(3)(-1)\big]=\tfrac12(1+3)=2,\qquad \beta=\frac28=0.25 .\]
+\step{3}{$\gamma$.} $\gamma=1-0.5-0.25=0.25$.
+\step{4}{Verify by recombining.} $0.5(0,0)+0.25(4,0)+0.25(0,4)=(1,1)$ \text{\ding{51}}. All three are $\ge0$: inside.
+
+\subsection*{(b) $\mathbf{q}=(3,3)$}
+\step{1}{$\alpha$.} $\mathbf{b}-\mathbf{q}=(1,-3)$, $\mathbf{c}-\mathbf{q}=(-3,1)$: $\operatorname{area}=\tfrac12[1\cdot1-(-3)(-3)]=\tfrac12(1-9)=-4$, so $\alpha=-0.5$.
+\step{2}{$\beta$.} $\mathbf{c}-\mathbf{q}=(-3,1)$, $\mathbf{a}-\mathbf{q}=(-3,-3)$: $\operatorname{area}=\tfrac12[(-3)(-3)-(1)(-3)]=\tfrac12(9+3)=6$, so $\beta=0.75$.
+\step{3}{$\gamma$.} $\gamma=1-(-0.5)-0.75=0.75$.
+\step{4}{Verify.} $-0.5(0,0)+0.75(4,0)+0.75(0,4)=(3,3)$ \text{\ding{51}}.
+\ans{\textbf{outside}, because $\alpha<0$. The negative weight belongs to $\mathbf{a}$, so $\mathbf{q}$ is beyond the edge opposite $\mathbf{a}$: edge $\mathbf{bc}$, the line $x+y=4$ (and indeed $3+3=6>4$).}
+
+\subsection*{(c) Interpolate at $\mathbf{p}$}
+Use the weights from (a): $(\alpha,\beta,\gamma)=(0.5,0.25,0.25)$.
+\[\text{colour}=0.5\,(1,0,0)+0.25\,(0,1,0)+0.25\,(0,0,1)=(0.5,\,0.25,\,0.25)\quad\text{(a pinkish red)}.\]
+\[\text{depth}=0.5\cdot1+0.25\cdot5+0.25\cdot9=0.5+1.25+2.25=4 .\]
+\why{$\mathbf{p}$ is closest to $\mathbf{a}$, so $\mathbf{a}$'s values get the biggest weight.}
+
+\subsection*{(d) Rasterizing with barycentrics}
+\begin{enumerate}
+\item Project the three vertices to 2D screen positions.
+\item Loop over the pixels in the triangle's bounding box. For each pixel centre compute $(\alpha,\beta,\gamma)$ (they change linearly from pixel to pixel, so this can be done incrementally).
+\item If $\alpha,\beta,\gamma\ge0$, the pixel is covered: make a fragment.
+\item Interpolate its depth with the same weights for the z-buffer test, and interpolate colour, normal and UV for the fragment shader.
+\end{enumerate}
+
+\subsection*{P4.1 · Count pixels}
+\step{1}{Inside condition.} The triangle is $x\ge0$, $y\ge0$, $x+y\le4$. Pixel centre $(i+0.5,\,j+0.5)$ has $x+y=i+j+1$, so covered iff $i+j+1\le4$, i.e.\ $i+j\le3$.
+\step{2}{Count.} $i=0$: $j=0..3$ (4); $i=1$: 3; $i=2$: 2; $i=3$: 1. Total $\mathbf{10}$.
+\step{3}{On the edge.} The four with $i+j=3$ have $x+y=4$ exactly: $\alpha=0$, on edge $\mathbf{bc}$. A neighbouring triangle sharing that edge would claim them too, drawing them twice (wrong with blending). A consistent tie rule (e.g.\ top-left rule) gives each such pixel to exactly one triangle.
+
+\subsection*{P4.2 · Ray--triangle hit}
+\step{1}{Write the equation.} $\mathbf{e}+t\mathbf{d}=\mathbf{a}+\beta(\mathbf{b}-\mathbf{a})+\gamma(\mathbf{c}-\mathbf{a})$: $(0.2,\,0.3,\,1-t)=(\beta,\,\gamma,\,0)$.
+\step{2}{Read off.} $\beta=0.2$, $\gamma=0.3$, $1-t=0\Rightarrow t=1$; $\alpha=1-0.2-0.3=0.5$.
+\step{3}{Test.} $t\ge\varepsilon$ \text{\ding{51}}, $\beta,\gamma\ge0$ \text{\ding{51}}, $\beta+\gamma=0.5\le1$ \text{\ding{51}}: \textbf{hit} at $(0.2,0.3,0)$.
+
+\subsection*{P4.3 · A miss}
+Same steps: $\beta=\gamma=0.8$, $t=1$. But $\beta+\gamma=1.6>1$ (so $\alpha=-0.6<0$): \textbf{miss}, beyond edge $\mathbf{bc}$. The ray hits the triangle's \emph{plane}, just outside the triangle.
+
+\subsection*{P4.4 · Why $\alpha=1$ at $\mathbf{a}$ and $0$ on $\mathbf{bc}$}
+At $\mathbf{p}=\mathbf{a}$, the sub-triangle $(\mathbf{p},\mathbf{b},\mathbf{c})$ \emph{is} the whole triangle: ratio $1$. On edge $\mathbf{bc}$, $\mathbf{p}$, $\mathbf{b}$, $\mathbf{c}$ lie on one line, so the sub-triangle is flat: area $0$. In between, the area grows linearly.
+
+\subsection*{P4.5 · Three uses}
+(1) Ray--triangle intersection (05, Assignment 4). (2) The rasterization inside test and depth interpolation (10). (3) Interpolating colours, normals and texture UVs across a triangle (11, 13).
+
+%=====================================================================
+\chap{Q5 · Blinn--Phong shading and shadow rays (solutions)}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{Unit vectors at $\mathbf{p}$:} $\mathbf{l}=\dfrac{\mathbf{L}_{pos}-\mathbf{p}}{\|\mathbf{L}_{pos}-\mathbf{p}\|}$ (to the light), $\mathbf{v}=\dfrac{\mathbf{e}-\mathbf{p}}{\|\mathbf{e}-\mathbf{p}\|}$ (to the eye), $\mathbf{h}=\dfrac{\mathbf{v}+\mathbf{l}}{\|\mathbf{v}+\mathbf{l}\|}$.
+\item \textbf{Blinn--Phong:} $L=k_aI_a+k_dI\max(0,\mathbf{n}\cdot\mathbf{l})+k_sI\max(0,\mathbf{n}\cdot\mathbf{h})^p$.
+\item \textbf{Shadow ray:} $\mathbf{p}+\tau(\mathbf{L}_{pos}-\mathbf{p})$; blocked iff an object is hit with $\varepsilon\le\tau<1$. Blocked $\Rightarrow$ drop that light's diffuse and specular, keep ambient.
+\item \textbf{Ray--sphere} with direction $\mathbf{D}$: $A=\mathbf{D}\cdot\mathbf{D}$, $B=2\mathbf{D}\cdot(\mathbf{p}-\mathbf{c})$, $C=\|\mathbf{p}-\mathbf{c}\|^2-R^2$.
+\item \textbf{Mirror direction} of $\mathbf{l}$: $\mathbf{r}=2(\mathbf{n}\cdot\mathbf{l})\mathbf{n}-\mathbf{l}$.
+\item \textbf{Maxima:} diffuse when $\mathbf{l}=\mathbf{n}$; specular when $\mathbf{v}=\mathbf{r}$ ($\mathbf{h}=\mathbf{n}$); ambient constant.
+\end{itemize}
+\end{formulabox}
+
+\qrestate{Predicted exam question}{$\mathbf{p}=(0,0,0)$, $\mathbf{n}=(0,1,0)$, point light at $(0,4,3)$ with $I=1$, camera at $(0,3,-4)$; $k_a=0.1$, $I_a=1$, $k_d=0.6$, $k_s=0.4$, $p=10$. (a) $\mathbf{l},\mathbf{v},\mathbf{h}$ and $L$. (b) Add a sphere of radius 0.5 at $(0,2,1.5)$; shadow? new $L$? (c) Why start shadow rays $\varepsilon$ away? (d) Why add ambient only once?}
+
+\subsection*{(a) Shade the point}
+\step{1}{$\mathbf{l}$.} $\mathbf{L}_{pos}-\mathbf{p}=(0,4,3)$, length $\sqrt{16+9}=5$, so $\mathbf{l}=(0,\,0.8,\,0.6)$.
+\step{2}{$\mathbf{v}$.} $\mathbf{e}-\mathbf{p}=(0,3,-4)$, length $5$, so $\mathbf{v}=(0,\,0.6,\,-0.8)$.
+\step{3}{$\mathbf{h}$.} $\mathbf{v}+\mathbf{l}=(0,\,1.4,\,-0.2)$, length $\sqrt{1.96+0.04}=\sqrt2\approx1.414$, so $\mathbf{h}\approx(0,\,0.990,\,-0.141)$.
+\step{4}{Dot products.} $\mathbf{n}\cdot\mathbf{l}=0.8$; $\mathbf{n}\cdot\mathbf{h}\approx0.990$; $0.990^{10}\approx0.904$.
+\step{5}{Add the three terms.}
+\[L=\underbrace{0.1\cdot1}_{\text{ambient}}+\underbrace{0.6\cdot1\cdot0.8}_{\text{diffuse}}+\underbrace{0.4\cdot1\cdot0.904}_{\text{specular}}=0.1+0.48+0.362=\boxed{0.942}\]
+\begin{checkbox}
+The mirror direction of the light is $\mathbf{r}=2(0.8)\mathbf{n}-\mathbf{l}=(0,0.8,-0.6)$, and the eye direction $(0,0.6,-0.8)$ is close to it, so $\mathbf{h}$ is close to $\mathbf{n}$ and the specular term is large (0.362 of a possible 0.4). Makes sense.
+\end{checkbox}
+
+\subsection*{(b) Shadow ray}
+\step{1}{Shadow ray.} $\mathbf{D}=\mathbf{L}_{pos}-\mathbf{p}=(0,4,3)$; ray $\mathbf{p}+\tau\mathbf{D}$; the light is at $\tau=1$.
+\step{2}{Sphere coefficients.} $\mathbf{c}=(0,2,1.5)$, $R=0.5$, $\mathbf{p}-\mathbf{c}=(0,-2,-1.5)$.
+\[A=\mathbf{D}\cdot\mathbf{D}=25,\quad B=2\big(4(-2)+3(-1.5)\big)=2(-12.5)=-25,\quad C=4+2.25-0.25=6 .\]
+\step{3}{Solve.} $\Delta=625-600=25$, $\tau=\frac{25\pm5}{50}=0.4$ or $0.6$.
+\step{4}{Decide.} $0.4\in[\varepsilon,1)$: the sphere sits between the point and the light. \textbf{In shadow.}
+\step{5}{New shading.} Drop this light's diffuse and specular; keep ambient: $L=\boxed{0.1}$.
+
+\subsection*{(c) Why $\varepsilon$?}
+Rounding error can place the computed hit point slightly inside its own surface. A shadow ray from there would hit that same surface at $\tau\approx0$, and the point would shadow itself: random dark speckles called shadow acne. Starting at $\mathbf{p}+\varepsilon\mathbf{n}$, or ignoring hits with $\tau<\varepsilon$, removes this false hit.
+
+\subsection*{(d) Why ambient once?}
+Ambient stands for indirect light bouncing around the whole scene, not light from one particular source. Adding it per light would make the scene brighter just because more lights exist, even blocked ones, and points in full shadow would no longer have a consistent base level.
+
+\subsection*{P5.1 · Light below the surface}
+$\mathbf{l}=(0,-2,0)/2=(0,-1,0)$, $\mathbf{n}\cdot\mathbf{l}=-1$, so diffuse $=0.6\max(0,-1)=0$. The light is behind the surface; Blinn--Phong also gives no specular from a light behind (renderers check $\mathbf{n}\cdot\mathbf{l}>0$ before adding it). It adds \textbf{nothing}.
+
+\subsection*{P5.2 · Effect of $p$}
+$0.9^1=0.9$; $0.9^{10}\approx0.349$; $0.9^{100}\approx0.0000266$. At the same angle away from the mirror direction, a high exponent kills the highlight. So larger $p$ $\Rightarrow$ smaller, sharper highlight (shinier surface).
+
+\subsection*{P5.3 · Move the camera}
+Only \textbf{specular} changes, because only it uses $\mathbf{v}$ (through $\mathbf{h}$). Ambient is constant, and diffuse uses only $\mathbf{n}$ and $\mathbf{l}$.
+
+\subsection*{P5.4 · Mirror direction}
+\step{1}{} $\mathbf{n}\cdot\mathbf{l}=0.8$; $\mathbf{r}=2(0.8)(0,1,0)-(0,0.8,0.6)=(0,\,1.6,\,0)-(0,\,0.8,\,0.6)=(0,\,0.8,\,-0.6)$.
+\step{2}{With $\mathbf{v}=\mathbf{r}$.} $\mathbf{r}\cdot\mathbf{v}=\|\mathbf{r}\|^2=1$. And $\mathbf{v}+\mathbf{l}=(0,1.6,0)$, so $\mathbf{h}=(0,1,0)=\mathbf{n}$ and $\mathbf{n}\cdot\mathbf{h}=1$. Both Phong and Blinn--Phong are at their maximum in the mirror direction.
+
+\subsection*{P5.5 · Summing lights}
+$L=0.1+(0.3+0.1)+(0.2+0)=0.7$. If light 2 is shadowed: $L=0.1+0.4=0.5$.
+
+%=====================================================================
+\chap{Q6 · Viewing pipeline and transformation chains (solutions)}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{Pipeline} (applied right to left): $\mathbf{x}_{screen}=M_{vp}\,M_{proj}\,M_{cam}\,M_{model}\,\mathbf{x}$, with $M_{proj}=M_{orth}P$.
+\item \textbf{Homogeneous coordinates:} point $(x,y,z,1)$, vector $(x,y,z,0)$; $(X,Y,Z,W)$ means the point $(X/W,\,Y/W,\,Z/W)$.
+\item \textbf{Similar triangles:} $y_s=\dfrac{d\,y}{z}$ (image plane at distance $d$).
+\item \textbf{Scale, rotate, translate} ($3\times3$, point $=(x,y,1)$): $S=\begin{bmatrix}s_x&0&0\\0&s_y&0\\0&0&1\end{bmatrix}$, $R(\theta)=\begin{bmatrix}\cos\theta&-\sin\theta&0\\ \sin\theta&\cos\theta&0\\0&0&1\end{bmatrix}$, $T=\begin{bmatrix}1&0&t_x\\0&1&t_y\\0&0&1\end{bmatrix}$.
+\item \textbf{Chaining:} apply $M_1$, then $M_2$, then $M_3$ $\Rightarrow$ $M=M_3M_2M_1$ (first step on the right); entry $(i,j)$ = row $i$ $\cdot$ column $j$.
+\item \textbf{Not required (prof, Dec 7):} the entries of $M_{cam}$, $M_{orth}$, $P$/$M_{per}$, $M_{vp}$. Know what each does: camera = world seen from the eye; projection = visible region $\to$ cube $[-1,1]^3$ (perspective also divides by $w$); viewport = cube $\to$ pixels.
+\item \textbf{Rotation about a pivot $\mathbf{c}$:} $T(\mathbf{c})\,R\,T(-\mathbf{c})$ (move pivot to origin, rotate, move back). 90$^\circ$ CCW: $(x,y)\mapsto(-y,x)$.
+\item \textbf{Normals} transform with $(M^{-1})^T$, then renormalise.
+\end{itemize}
+\end{formulabox}
+
+\qrestate{Predicted exam question}{(a) The four transformations and the spaces they connect. (b) Derive $y_s=dy/z$ and write it as a homogeneous matrix. (c) Why can't an affine matrix do perspective? (d) Scale $(1,2)$ by $(2,1)$, rotate $90^\circ$, translate by $(3,1)$: single matrix $M$ and the result.}
+
+\subsection*{(a) Four transformations}
+\begin{tabularx}{\linewidth}{|p{0.22\linewidth}|X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Transformation}} & \textcolor{exred}{\textbf{From $\to$ to, and what it does}} \\ \hline
+1. Model $M_{model}$ & object space (the model's own coordinates) $\to$ world space: scales, rotates and places the object in the scene \\ \hline
+2. Camera $M_{cam}$ & world space $\to$ camera space: re-describes the scene from the camera (eye at the origin, looking down $-z$, axes $\mathbf{u},\mathbf{v},\mathbf{w}$) \\ \hline
+3. Projection $M_{proj}$ & camera space $\to$ canonical view volume $[-1,1]^3$: squeezes what the camera sees into the cube (perspective: squash the pyramid into a box first, divide by $w$ at the end) \\ \hline
+4. Viewport $M_{vp}$ & canonical cube $\to$ screen space: stretches $[-1,1]^2$ to the pixel grid, keeps depth \\ \hline
+\end{tabularx}
+
+\subsection*{(b) Derive and write as a matrix}
+\step{1}{Picture.} Eye at the origin, image plane at distance $d$. A point at height $y$ and depth $z$ projects to height $y_s$ on the plane, along the line through the eye.
+\step{2}{Similar triangles.} Triangle (eye, plane centre, $y_s$) and triangle (eye, depth $z$, $y$) have the same angle at the eye, so their sides are in proportion:
+\[\frac{y_s}{d}=\frac{y}{z}\quad\Rightarrow\quad y_s=\frac{d\,y}{z}.\]
+\step{3}{Matrix.} Put $dy$ in the first row and $z$ in the last ($w$) row; dividing by $w$ produces the division:
+\[\begin{bmatrix}d&0&0\\0&1&0\end{bmatrix}\begin{pmatrix}y\\z\\1\end{pmatrix}=\begin{pmatrix}dy\\z\end{pmatrix}\ \sim\ \begin{pmatrix}dy/z\\1\end{pmatrix}.\]
+
+\subsection*{(c) Why not affine?}
+An affine matrix (last row $0\ 0\ 1$) always gives $w=1$, so its outputs are linear combinations of $x,y,z$ plus constants. Perspective needs to \textbf{divide by $z$}, which is not linear. Homogeneous coordinates allow it by copying $z$ into $w$ and then dividing every coordinate by $w$.
+
+\subsection*{(d) Chain three transformations}
+\step{1}{Order.} The first step goes on the right: $M=T\,R\,S$.
+\step{2}{Write the matrices.} $S=\begin{bmatrix}2&0&0\\0&1&0\\0&0&1\end{bmatrix}$, $R=\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}$, $T=\begin{bmatrix}1&0&3\\0&1&1\\0&0&1\end{bmatrix}$.
+\step{3}{Multiply $RS$ (row of $R$ times column of $S$).}
+\[RS=\begin{bmatrix}0\cdot2+(-1)\cdot0 & 0\cdot0+(-1)\cdot1 & 0\\ 1\cdot2+0\cdot0 & 1\cdot0+0\cdot1 & 0\\0&0&1\end{bmatrix}=\begin{bmatrix}0&-1&0\\2&0&0\\0&0&1\end{bmatrix}.\]
+\step{4}{Multiply by $T$ on the left.} A translation on the left adds $(3,1)$ to the last column: $M=\begin{bmatrix}0&-1&3\\2&0&1\\0&0&1\end{bmatrix}$.
+\step{5}{Apply to $(1,2,1)$.} $\big(0\cdot1+(-1)\cdot2+3,\ \ 2\cdot1+0\cdot2+1,\ \ 1\big)=(1,3,1)$.
+\[\boxed{(1,\ 3)}\]
+\begin{checkbox}
+One step at a time: scale $(1,2)\to(2,2)$; rotate $(x,y)\mapsto(-y,x)$: $(2,2)\to(-2,2)$; translate: $(-2,2)\to(1,3)$ \text{\ding{51}}.
+\end{checkbox}
+
+\subsection*{P6.1}
+Direct: $y_s=\frac{2\cdot3}{6}=1$. Matrix: $\begin{bmatrix}2&0&0\\0&1&0\end{bmatrix}(3,6,1)^T=(6,6)\sim(1,1)$: $y_s=1$ \text{\ding{51}}.
+
+\subsection*{P6.2 · Rotate about a pivot}
+\step{1}{Order.} $T(\mathbf{c})\,R(90^\circ)\,T(-\mathbf{c})$, applied right to left.
+\step{2}{Apply.} $T(-\mathbf{c})$: $(2,1)-(1,1)=(1,0)$. $R$: $(1,0)\mapsto(-0,1)=(0,1)$. $T(\mathbf{c})$: $(0,1)+(1,1)=(1,2)$.
+\ans{$(1,2)$. Check: distance from $\mathbf{c}$ is still 1, and the point moved from ``right of $\mathbf{c}$'' to ``above $\mathbf{c}$'': a quarter turn counter-clockwise \text{\ding{51}}.}
+
+\subsection*{P6.3 · Normals under non-uniform scale}
+\step{1}{Transform both with $S$.} $S\mathbf{t}=(2,-1)$, $S\mathbf{n}=(2,1)$. Dot: $4-1=3\ne0$: \textbf{no longer perpendicular}.
+\step{2}{Fix.} $(S^{-1})^T=\operatorname{diag}(0.5,1)$, so $\mathbf{n}'=(0.5,1)$. Dot with $(2,-1)$: $1-1=0$ \text{\ding{51}}. Renormalise afterwards.
+
+\subsection*{P6.4 · Point vs vector}
+Translation matrix with $(5,0)$ in the last column. Point $(1,2,1)\mapsto(6,2,1)$: moved. Vector $(1,2,0)\mapsto(1,2,0)$: the $0$ switches off the translation, because a direction has no position.
+
+\subsection*{P6.5 · Order matters}
+\step{1}{$TR\mathbf{p}$ (rotate first).} $R$: $(1,0)\mapsto(0,1)$. $T$: $(0,1)+(2,0)=(2,1)$.
+\step{2}{$RT\mathbf{p}$ (translate first).} $T$: $(1,0)+(2,0)=(3,0)$. $R$: $(3,0)\mapsto(0,3)$.
+\ans{$(2,1)$ vs $(0,3)$. Matrix multiplication is not commutative, so the order of a chain changes the result. In $RT$ the translation itself gets rotated.}
+
+\subsection*{P6.6 · Which transformation changes?}
+(a) Object spins: \textbf{model} (places and turns the object in the world). (b) Camera moves: \textbf{camera} (re-describes the world from the new eye position). (c) Window resized: \textbf{viewport} (maps the canonical square onto the new pixel grid), and the projection's width so the aspect ratio stays right. (d) Ortho $\to$ perspective: \textbf{projection} (now squeezes a pyramid instead of a box, and divides by $w$).

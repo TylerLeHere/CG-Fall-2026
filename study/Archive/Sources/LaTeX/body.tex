@@ -1,0 +1,1937 @@
+\chapter*{How to use this book}\addcontentsline{toc}{chapter}{How to use this book}\markboth{How to use this book}{How to use this book}
+
+Every question chapter is built the same way, the way a good lecture is built: first the \textbf{why}, then the \textbf{what}, then you try it.
+
+
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Section}} & \textcolor{exred}{\textbf{What it does for you}} \\ \hline
+\textbf{Before you start} (grey box) & What the question is testing, which ideas you must already know, and \textbf{exactly which slides in your study decks} to review first. \\ \hline
+\textbf{Intuition} (blue box) & The picture in plain English. If you understand this box, the formulas will feel obvious. \\ \hline
+\textbf{Key result} (red frame) & The formula to memorise. Everything in a red frame goes on your mental formula sheet. \\ \hline
+\textbf{Watch out} (orange box) & The mistakes students make most often on this topic. \\ \hline
+\textbf{Exam question} (red box) & Cover the page below it and answer on paper first. Then read the worked solution. \\ \hline
+\textbf{Extra practice} & More problems in the same (a)/(b)/(c) style. Full solutions follow straight after, so cover them while you work. \\ \hline
+\end{tabularx}
+
+
+\begin{tipbox}{The routine, every day}
+\begin{enumerate}
+\item Review the deck slides listed in \textbf{Before you start} (15 to 20 min).
+\item Read the chapter's teaching sections slowly. Say each idea out loud in your own words.
+\item Do the exam question closed-book, as if it were the real exam (about 15 min).
+\item Mark what you missed in a different colour. Then do the extra practice.
+\item Write every miss on one ``Missed'' sheet. Redo yesterday's misses first thing the next day.
+\end{enumerate}
+\end{tipbox}
+
+\section*{The exam at a glance}
+
+\begin{keybox}{New (Dec 7) · the instructor's own guidance, read this first}
+\begin{enumerate}
+\item The \textbf{15 -- Final recap deck is a superset}: it covers most exam concepts, but not every recap concept will be asked.
+\item \textbf{Assignments, especially A1 and A5.} No code, but be ready to \textbf{describe an algorithm in words}, like the A4 README's ``Top-Down Construction''. Illustrations help. Practise this in \emph{Exam Focus from the Prof's Guidance.pdf} (A1 point in polygon, A5 rasterization, and A2--A4).
+\item \textbf{Transformations.} \textbf{In:} 08 scale, rotate, translate and \textbf{chaining} them by matrix multiplication; 09 the spaces and transformations from a 3D world point to the image plane, and the other raster ideas in 09. \textbf{Out:} the \textbf{exact formulas} of the model, camera, projection and viewport matrices (e.g.\ $M_{orth}$, $M_{cam}$, $P$, $M_{vp}$): know \textbf{what each does}, not its entries. Q6 below has been rewritten to match.
+\end{enumerate}
+\end{keybox}
+
+\textbf{Range (recap slide 2).} Lectures 01 to 14 and \textbf{all assignments, including A1}. Crossed out on the slide, so \textbf{not} on the final: \textbf{05 Ray Tracing II} (path tracing; mirror reflection is in 05 Ray Tracing and stays in range), \textbf{07 Meshes} (half-edges, manifolds), the Extra Image Generation deck, and any slide labelled ``Extra''.
+
+
+\textbf{Format.} 8 questions, 10 marks each, no code. Each mock question has three parts: \textbf{(a)} derive or compute, \textbf{(b)} explain a condition or a case, \textbf{(c)} explain a difference or give a normal.
+
+
+\textbf{What a past student remembers.} A student who took this course's final with the same slides and assignments says it was \textbf{conceptual, with no code}, and shorter than expected. They remember: naming every stage of the rasterization pipeline, explaining how ray tracing works, \textbf{drawing} perspective vs parallel rays, comparing ray tracing with rasterization and when to use each, shadow rays, depth of field, and ambient, diffuse and specular lighting, including when a term is at its maximum. Their advice: know \textbf{when and why} each step of each assignment happens. Chapter \textbf{C (Concept round)} collects exactly these questions. Expect less algebra than the mock questions suggest, but still be able to write the key formulas.
+
+
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Q}} & \textcolor{exred}{\textbf{Topic}} & \textcolor{exred}{\textbf{Status}} & \textcolor{exred}{\textbf{Study decks to review}} \\ \hline
+1 & Ray–tube intersection and normals & Mock (given) & 05 (with mock Q1) · 02 \\ \hline
+2 & Implicit vs explicit surfaces & Mock (given) & 06, 08 and 14 deck · 05 · 10 \\ \hline
+3 & Orthographic vs perspective ray generation & Mock (given) & 05 (with mock Q3) · 09 · Assignment 4 deck \\ \hline
+4 & Barycentric coordinates and rasterization & Predicted & 10 · Assignment 4 deck · 02 \\ \hline
+5 & Blinn–Phong shading and shadow rays & Predicted & 05 \\ \hline
+6 & Viewing pipeline (what each transformation does) and 2D transformation chains & Predicted (rescoped Dec 7) & 09 · 06, 08 and 14 deck · 12 (ideas only) \\ \hline
+7 & Images, compositing and visibility & Predicted & 01 and 04 · 10 · 11 \\ \hline
+8 & Textures and procedural synthesis & Predicted & 13 · 06, 08 and 14 deck \\ \hline
+C & Concept round: pipeline stages, how ray tracing works, drawing the two cameras, ray tracing vs rasterization, lighting maxima, shadow rays, depth of field & From a past student & 05 · 11 · 10 · 07 \\ \hline
+B & BVH slab test, point in polygon (A1, now emphasised: see \emph{Exam Focus}) & Backup & Assignment 4 deck · 02 \\ \hline
+\end{tabularx}
+
+
+{\small\color{muted}Deck names refer to the files in your study folder, e.g. ``05'' is \emph{05 - Ray Tracing Study Guide.pptx}. Slide numbers are the slide numbers inside those decks. Slide numbers match the decks as updated on Dec 1. The 07 Meshes deck is out of range and now sits in \emph{Archive}; the 03 C++ deck is not needed for any question.}
+
+\chapter*{Chapter 0 · The math toolkit}\addcontentsline{toc}{chapter}{Chapter 0 · The math toolkit}\markboth{Chapter 0 · The math toolkit}{Chapter 0 · The math toolkit}
+
+Every question on this exam is built from five small tools. If any of them feels shaky, fix it here first. It will save you more marks than anything else.
+
+
+\begin{prepbox}{Review in your decks}
+\textbf{02 Basic Linear Algebra}: slides 5 to 16 (vectors, length, dot product, projection, cross product, triangle normal and area), slides 26 to 31 (inverse, determinant, Cramer's rule).
+\end{prepbox}
+
+\section*{Tool 1 · Vectors and points}
+
+A \textbf{point} is a place. A \textbf{vector} is a displacement: ``go this far in this direction''. Subtracting two points gives the vector from one to the other: $\mathbf{b}-\mathbf{a}$ points from $\mathbf{a}$ to $\mathbf{b}$. Adding a vector to a point gives a new point.
+
+
+\begin{keybox}{Key result · length and normalising}
+\[\|\mathbf{v}\| = \sqrt{v_x^2+v_y^2+v_z^2} \qquad\qquad \hat{\mathbf{v}} = \frac{\mathbf{v}}{\|\mathbf{v}\|}\ \ \text{(a unit vector, length 1)}\]
+\end{keybox}
+
+\section*{Tool 2 · The dot product: ``how aligned are two vectors?''}
+
+\begin{keybox}{Key result}
+\[\mathbf{a}\cdot\mathbf{b} = a_xb_x + a_yb_y + a_zb_z = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta\]
+\end{keybox}
+
+\begin{intuitionbox}{Intuition}
+For unit vectors the dot product \emph{is} the cosine of the angle between them: 1 when they point the same way, 0 when perpendicular, −1 when opposite. Shading (Q5) is built entirely on this: a surface facing the light gets $\mathbf{n}\cdot\mathbf{l}\approx 1$, a surface edge-on gets 0. Also $\mathbf{v}\cdot\mathbf{v}=\|\mathbf{v}\|^2$, which is how squared lengths appear in every intersection formula.
+\end{intuitionbox}
+
+\section*{Tool 3 · The cross product: ``give me a perpendicular''}
+
+\begin{keybox}{Key result}
+\[\mathbf{a}\times\mathbf{b} = \begin{pmatrix} a_yb_z-a_zb_y\\ a_zb_x-a_xb_z\\ a_xb_y-a_yb_x\end{pmatrix}, \qquad \|\mathbf{a}\times\mathbf{b}\| = \text{area of the parallelogram}\]
+\end{keybox}
+
+It is perpendicular to both inputs and follows the right-hand rule, so \textbf{order matters}: $\mathbf{b}\times\mathbf{a} = -\,\mathbf{a}\times\mathbf{b}$. Uses on this exam: the triangle normal $(\mathbf{b}-\mathbf{a})\times(\mathbf{c}-\mathbf{a})$, the camera frame (Q3), and triangle areas for barycentric coordinates (Q4). In 2D, the ``cross product'' is the single number $a_xb_y-a_yb_x$: the \textbf{signed} area of the parallelogram.
+
+
+\section*{Tool 4 · The quadratic formula}
+
+\begin{keybox}{Key result}
+\[At^2+Bt+C=0 \quad\Longrightarrow\quad t=\frac{-B\pm\sqrt{\Delta}}{2A},\qquad \Delta = B^2-4AC\]
+\end{keybox}
+
+$\Delta< 0$: no real solution (the ray misses). $\Delta=0$: one solution (the ray just grazes). $\Delta> 0$: two solutions (in and out). Q1 is entirely this tool.
+
+
+\section*{Tool 5 · Homogeneous coordinates}
+
+Add one extra coordinate: points get $w=1$, vectors get $w=0$.
+
+
+\begin{intuitionbox}{Intuition}
+The extra coordinate lets one matrix do two things a normal matrix cannot: \textbf{translate} (move) a point, and \textbf{divide} by something. Translation is what the camera matrix needs; division is what perspective needs (Q6). Vectors have $w=0$, so translation does not affect them, which is correct: a direction does not change when you move.
+\end{intuitionbox}
+\mypart{Part I \quad Learn the ideas}{Each chapter teaches what one exam question needs: the intuition first, then the key results, then the mistakes to avoid. There are no answers to the practice in this part. When a chapter is done, go to the matching section of Part II and try the questions on paper.}
+\chapter*{Q1 · Ray–Tube Intersection \hfill{\large\color{muted}mock question}}\addcontentsline{toc}{chapter}{Q1 · Ray–Tube Intersection}\markboth{Q1 · Ray–Tube Intersection}{Q1 · Ray–Tube Intersection}
+
+\begin{prepbox}{Before you start}
+\textbf{What this question tests.} Can you find where a ray hits a curved surface, decide when it misses, and compute the surface normal at the hit? This is the core of every ray tracer (A2, A3, A4).
+
+
+
+\textbf{You should already know.} Tool 2 (dot product), Tool 4 (quadratic formula), and what a gradient is (the vector of partial derivatives).
+
+
+
+\textbf{Review in your decks.}
+
+
+
+\begin{itemize}
+\item \textbf{05 Ray Tracing}: slide 3 (ray tracing in three steps), slide 5 (a ray is a point that moves), \textbf{slides 12 to 15} (ray–sphere derivation, reading the solutions, practice), then \textbf{slides 16 to 17} (this exact mock question with its model answer). Q1 is the ray–sphere derivation with a tube instead of a sphere.
+\item \textbf{02 Linear Algebra}: slides 8 to 9 (length and dot product).
+\item \textbf{Recap slides}: ``Ray'', ``Implicit model'', ``Sphere'', and the Q1 mock slides.
+\end{itemize}
+\end{prepbox}
+
+\section*{1.1 · The ray: a point that moves}
+
+\begin{intuitionbox}{Intuition}
+Imagine a laser pointer. It starts at your hand $\mathbf{e}$ and shoots in a direction $\mathbf{d}$. After ``time'' $t$ the light has reached the point $\mathbf{e}+t\mathbf{d}$. Every question about a ray becomes a question about one number: \textbf{at what value of $t$ does something happen?}
+\end{intuitionbox}
+
+\begin{keybox}{Key result · parametric ray}
+\[\mathbf{p}(t) = \mathbf{e} + t\,\mathbf{d},\qquad t\ge 0\]
+\end{keybox}
+
+\begin{center}\includegraphics[width=0.62\linewidth,height=5.2cm,keepaspectratio]{fig/fig1.pdf}\\[1mm]{\small\color{muted}Only \emph{t} ≥ 0 is in front of the ray. Negative \emph{t} is behind the eye.}\end{center}
+
+\section*{1.2 · Implicit surfaces: a test that says inside or outside}
+
+An \textbf{implicit surface} is described by a function $f:\mathbb{R}^3\to\mathbb{R}$. The surface is every point where $f(\mathbf{p})=0$. The sign tells you which side you are on: $f< 0$ inside, $f> 0$ outside.
+
+
+The sphere of radius $R$ at the origin is $f(x,y,z)=x^2+y^2+z^2-R^2$: ``your squared distance from the centre, minus $R^2$``. The tube of radius $r$ along the x-axis is
+
+
+\begin{intuitionbox}{Intuition · why there is no x}
+$y^2+z^2$ is the squared distance from the x-axis. The tube is ``every point exactly $r$ away from the x-axis'', and that does not care how far along the axis you are. So $x$ simply does not appear. Look at the tube end-on (down the x-axis) and you see a circle of radius $r$.
+\end{intuitionbox}
+
+\section*{1.3 · The recipe: substitute the ray into the surface}
+
+The hit point is on the ray \textbf{and} on the surface. So plug the ray into $f$ and ask for zero. Every unknown disappears except $t$. This one recipe works for every implicit surface:
+
+
+\begin{keybox}{Key result · ray vs implicit surface}
+\[f(\mathbf{e}+t\mathbf{d}) = 0 \quad\Longrightarrow\quad \text{solve for } t,\ \ \text{keep the smallest } t\ge\varepsilon\]
+\end{keybox}
+
+For a sphere, tube, ellipsoid or cone (the \textbf{quadrics}) the result is a quadratic in $t$, so Tool 4 finishes the job.
+
+
+\section*{1.4 · The normal is the gradient}
+
+\begin{intuitionbox}{Intuition}
+The gradient $\nabla f$ points in the direction where $f$ grows fastest. On the surface $f=0$, moving \emph{along} the surface keeps $f$ at 0 (no change), so the direction of fastest change must be straight \emph{out} of the surface: the normal. Since $f>0$ is outside, the gradient points outward.
+\end{intuitionbox}
+
+\begin{keybox}{Key result}
+\[\mathbf{n} = \frac{\nabla f(\mathbf{p})}{\|\nabla f(\mathbf{p})\|},\qquad \nabla f = \left(\frac{\partial f}{\partial x},\frac{\partial f}{\partial y},\frac{\partial f}{\partial z}\right)\]
+\end{keybox}
+
+\begin{center}\includegraphics[width=0.62\linewidth,height=5.2cm,keepaspectratio]{fig/fig2.pdf}\\[1mm]{\small\color{muted}Looking down the x-axis: the tube is a circle, the normal points straight out from the axis.}\end{center}
+
+\begin{warnbox}{Watch out}
+\begin{itemize}
+\item Forgetting the \textbf{2} in $B$. It comes from the cross term of the square.
+\item Writing the normal as $\mathbf{p}/\|\mathbf{p}\|$. That is only true for a sphere centred at the origin. Always use the gradient.
+\item Saying ``miss'' only for $\Delta<0$. The mock answer lists three cases; give all three.
+\end{itemize}
+\end{warnbox}
+\chapter*{Q2 · Implicit vs Explicit Surfaces \hfill{\large\color{muted}mock question}}\addcontentsline{toc}{chapter}{Q2 · Implicit vs Explicit Surfaces}\markboth{Q2 · Implicit vs Explicit Surfaces}{Q2 · Implicit vs Explicit Surfaces}
+
+\begin{prepbox}{Before you start}
+\textbf{What this question tests.} The two ways to describe a shape, what each is good at, and why that decides how you render it. It is a ``describe and compare'' question: mostly words, with one formula per example.
+
+
+
+\textbf{You should already know.} Q1 (implicit surfaces and the ray recipe), the parametric triangle, and the idea of ray tracing vs rasterization.
+
+
+
+\textbf{Review in your decks.}
+
+
+
+\begin{itemize}
+\item \textbf{06, 08 and 14 deck}: \textbf{slides 3 to 7} (implicit vs explicit, CSG and sphere tracing, then this exact mock question with its model answer).
+\item \textbf{05 Ray Tracing}: slides 12 to 18 (ray–sphere = implicit; ray–triangle = explicit).
+\item \textbf{10 Rasterization Theory}: slide 6 (implicit shapes and implicit rasterization), slide 10 (the explicit triangle), slides 30 to 31 (ray tracing vs rasterization).
+\item \textbf{Assignment 4 deck}: slide 10 (every point of a triangle from two numbers).
+\end{itemize}
+\end{prepbox}
+
+\section*{2.1 · Two ways to describe a shape}
+
+\noindent\begin{minipage}[t]{0.485\linewidth}
+
+\begin{intuitionbox}[unbreakable]{Implicit: a test}
+``Give me any point and I will tell you if it is inside, outside or on the surface.'' The shape is $\{\mathbf{p}: f(\mathbf{p})=0\}$.\\
+\\
+
+Example: sphere $f(\mathbf{p})=\|\mathbf{p}-\mathbf{c}\|^2-r^2$.
+\end{intuitionbox}
+
+\end{minipage}\hfill\begin{minipage}[t]{0.485\linewidth}
+
+\begin{intuitionbox}[unbreakable]{Explicit: a recipe}
+``Give me two numbers $(u,v)$ and I will hand you a point on the surface.'' The shape is the image of a map $\mathbf{f}(u,v)$.\\
+\\
+
+Example: triangle $\mathbf{f}(u,v)=\mathbf{a}+u(\mathbf{b}-\mathbf{a})+v(\mathbf{c}-\mathbf{a})$, $u,v\ge0,\ u+v\le1$.
+\end{intuitionbox}
+
+\end{minipage}
+
+
+A good memory hook: \textbf{an implicit surface \emph{tests} points; an explicit surface \emph{lists} points.} Every advantage and disadvantage follows from that one sentence.
+
+
+\section*{2.2 · CSG: building shapes with min and max}
+
+With the convention $f<0$ inside, combining two solids is one operation per point:
+
+
+\begin{keybox}{Key result · constructive solid geometry}
+\[A\cup B:\ \min(f_A,f_B)\qquad A\cap B:\ \max(f_A,f_B)\qquad A-B:\ \max(f_A,\,-f_B)\]
+\end{keybox}
+
+\begin{intuitionbox}{Intuition}
+Union: you are inside if you are inside \emph{either}, i.e. if \emph{at least one} value is negative, which is exactly when the smaller one is negative. Intersection: inside \emph{both} means \emph{both} are negative, so the larger one is negative. Difference: inside A and \emph{outside} B; flipping the sign of $f_B$ turns ``outside B'' into ``inside'', then intersect.
+\end{intuitionbox}
+
+\section*{2.3 · Normals both ways}
+
+Implicit: $\mathbf{n}\propto\nabla f$ (Q1). Explicit: the two partial derivatives $\partial\mathbf{f}/\partial u$ and $\partial\mathbf{f}/\partial v$ are tangent to the surface, so their cross product is normal. For the triangle this is $(\mathbf{b}-\mathbf{a})\times(\mathbf{c}-\mathbf{a})$.
+
+
+\section*{2.4 · Rendering: ray marching and sphere tracing}
+
+When $f(\mathbf{e}+t\mathbf{d})=0$ has no closed-form solution, walk along the ray and watch for the sign of $f$ to flip. If $f$ is a true \textbf{signed distance function} (SDF), you can walk safely by exactly $f(\mathbf{p})$ each step: \textbf{sphere tracing}. Since $f(\mathbf{p})$ is the distance to the \emph{nearest} surface point, a ball of that radius around $\mathbf{p}$ is empty, so you can never jump through the surface.
+
+
+\begin{warnbox}{Watch out}
+In (c), the examiner wants the \textbf{mechanism}, not ``ray tracing is better''. Say the two key phrases: ``substitute the ray, get an equation in $t$`` and ``rasterization needs explicit points / triangles''.
+\end{warnbox}
+\chapter*{Q3 · Orthographic vs Perspective Ray Generation \hfill{\large\color{muted}mock question}}\addcontentsline{toc}{chapter}{Q3 · Orthographic vs Perspective Ray Generation}\markboth{Q3 · Orthographic vs Perspective Ray Generation}{Q3 · Orthographic vs Perspective Ray Generation}
+
+\begin{prepbox}{Before you start}
+\textbf{What this question tests.} Step 1 of every ray tracer: turning a pixel number $(i,j)$ into a ray in 3D. You must place the image plane using the field of view, find the centre of a pixel, then write the ray for both camera types.
+
+
+
+\textbf{You should already know.} Tool 1 (points and vectors), Tool 3 (cross product), basic trigonometry ($\tan$ = opposite / adjacent), and the ray $\mathbf{e}+t\mathbf{d}$ from Q1.
+
+
+
+\textbf{Review in your decks.}
+
+
+
+\begin{itemize}
+\item \textbf{05 Ray Tracing}: slides 6 to 8 (orthographic and perspective cameras, build the ray for a pixel), then \textbf{slides 9 to 10} (this exact mock question with its model answer).
+\item \textbf{Assignment 4 deck}: slides 6 to 8 (the field of view fixes the image plane size, a worked derivation).
+\item \textbf{09 Viewing Transformations}: slide 11 (building the camera frame), slides 5 to 7 (a frame is an origin plus a basis).
+\item \textbf{01 and 04}: slide 8 (pixel coordinates: centres at +0.5).
+\item \textbf{Recap slides}: ``Camera transformation'', ``Ex 1: Field of view'', ``Direction of projection'', Q3 mock slides.
+\end{itemize}
+\end{prepbox}
+
+\section*{3.1 · The camera's own axes}
+
+\begin{intuitionbox}{Intuition}
+``Left/right'' and ``up/down'' on your screen are not the world's x and y: they depend on where the camera points. So we build three perpendicular unit vectors that belong to the camera: $\mathbf{u}$ (right), $\mathbf{v}$ (up) and $\mathbf{w}$ (\textbf{backwards}, out of the back of the camera). Pointing $\mathbf{w}$ backwards makes $(\mathbf{u},\mathbf{v},\mathbf{w})$ right-handed, and it means the camera looks along $-\mathbf{w}$.
+\end{intuitionbox}
+
+You are given the eye $\mathbf{e}$, the gaze direction $\mathbf{g}$ and a rough ``up'' hint $\mathbf{t}$:
+
+
+\begin{keybox}{Key result · camera frame (recap slide 14)}
+\[\mathbf{w} = -\frac{\mathbf{g}}{\|\mathbf{g}\|},\qquad \mathbf{u} = \frac{\mathbf{t}\times\mathbf{w}}{\|\mathbf{t}\times\mathbf{w}\|},\qquad \mathbf{v} = \mathbf{w}\times\mathbf{u}\]
+\end{keybox}
+
+Why a cross product for $\mathbf{u}$? ``Right'' must be perpendicular to both ``up'' and ``backwards''. Why recompute $\mathbf{v}$? The hint $\mathbf{t}$ may not be exactly perpendicular to the gaze; $\mathbf{w}\times\mathbf{u}$ gives the true up.
+
+
+\section*{3.2 · How big is the image plane?}
+
+Put the image plane a distance $f$ in front of the eye. The vertical field of view $\theta$ is the angle between the top and bottom rays. Cut it in half and you get a right triangle with adjacent side $f$ and opposite side $h$ (half the plane's height):
+
+
+\begin{center}\includegraphics[width=0.62\linewidth,height=5.2cm,keepaspectratio]{fig/fig3.pdf}\\[1mm]{\small\color{muted}Side view. tan(θ/2) = h / f.}\end{center}
+
+\begin{keybox}{Key result · image plane size}
+\[h = f\tan\!\left(\frac{\theta}{2}\right),\qquad a = h\cdot\frac{n_x}{n_y}\]
+\end{keybox}
+
+$a$ is the half width. Pixels are square, so the width-to-height ratio of the plane equals that of the image, $n_x/n_y$.
+
+
+\section*{3.3 · From pixel $(i,j)$ to a point on the plane}
+
+\begin{tipbox}{What the symbols really are}
+\textbf{$n_x,\ n_y$} = \emph{how many} pixels across and up (counts: a $640\times480$ image has $n_x=640$, $n_y=480$). \textbf{$i,\ j$} = \emph{which} pixel: column $i$ from the left, row $j$ from the \textbf{bottom}, both starting at 0. \textbf{$x_s,\ y_s$} = \emph{where} that pixel's centre is on the screen, measured from the middle of the screen ($x_s$ right, $y_s$ up; negative = left/down; ``s'' for screen). The formula below turns ``which one'' into ``where it is''.
+\end{tipbox}
+
+\begin{center}\includegraphics[width=0.72\linewidth]{fig/pixgrid.pdf}\\[1mm]{\small\color{muted}The $4\times4$ case with $a=h=1$. One pixel is $2a/n_x=0.5$ wide. Pixel centres (red dots) sit half a pixel in from each edge.}\end{center}
+
+The plane spans $[-a,a]$ horizontally and $[-h,h]$ vertically. Cut the width into $n_x$ equal columns of size $2a/n_x$. To reach column $i$, start at the left edge $-a$ and walk $i$ whole pixels: column $i$ starts at $-a+2a\cdot i/n_x$. Its \textbf{centre} is half a pixel further: replace $i$ by $i+0.5$. Same for rows, starting from the bottom. Example ($n_x=4$, $a=1$): $i=0,1,2,3$ give $x_s=-0.75,\,-0.25,\,0.25,\,0.75$, so pixel $(0,3)$ is at $(-0.75,0.75)$, the top-left pixel.
+
+
+\begin{keybox}{Key result · pixel centre}
+\[x_s = -a + 2a\,\frac{i+0.5}{n_x},\qquad y_s = -h + 2h\,\frac{j+0.5}{n_y}\]
+\[\text{world position:}\quad \mathbf{s} = \mathbf{e} + x_s\mathbf{u} + y_s\mathbf{v} - f\,\mathbf{w}\]
+\end{keybox}
+
+\section*{3.4 · Two ways to shoot the ray}
+
+\noindent\begin{minipage}[t]{0.485\linewidth}
+
+\begin{intuitionbox}[unbreakable]{Orthographic}
+All rays are \textbf{parallel}, all pointing along $-\mathbf{w}$. Each pixel gets its own \textbf{origin} on the plane.
+\[\mathbf{r}(t) = (\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v}) + t(-\mathbf{w})\]
+\end{intuitionbox}
+
+\end{minipage}\hfill\begin{minipage}[t]{0.485\linewidth}
+
+\begin{intuitionbox}[unbreakable]{Perspective}
+All rays start at the \textbf{eye}. Each pixel gets its own \textbf{direction}: towards its point on the plane.
+\[\mathbf{r}(t) = \mathbf{e} + t(x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w})\]
+\end{intuitionbox}
+
+\end{minipage}
+
+
+\begin{warnbox}{Watch out}
+\begin{itemize}
+\item Forgetting the \textbf{+0.5}: you would shoot through pixel corners, not centres.
+\item Using $+f\mathbf{w}$: the camera looks along $-\mathbf{w}$.
+\item Using $\tan\theta$ instead of $\tan(\theta/2)$: $h$ is \textbf{half} the height, so it goes with \textbf{half} the angle.
+\item Some APIs number rows from the top (``Y is flipped''): then $y_s = h-2h\,(j+0.5)/n_y$.
+\end{itemize}
+\end{warnbox}
+
+\section*{3.5 · The drawing question and what the final might ask}
+A past student had to \textbf{draw} perspective rays next to fixed parallel rays. Draw a side view with two boxes of the same size, one near and one far, and show which pixels each box covers:
+
+\begin{center}\includegraphics[width=0.92\linewidth]{fig/camdraw.pdf}\\[1mm]{\small\color{muted}Model answer. Orthographic: same number of rays hit each box, so both look the same size. Perspective: rays spread with distance, so the far box covers fewer pixels and looks smaller.}\end{center}
+
+\begin{keybox}{Likely questions on this topic}
+(a) Position of the centre of pixel $(i,j)$. (b) Ray origin and direction for both cameras. (c) Draw both cameras and explain why far objects shrink only in perspective. (d) How the images differ and when to use each (perspective: realism, games, film; orthographic: measuring, CAD, plans). (e) The same with numbers. (f) Does changing $f$ change the image? (No, with $\theta$ fixed.)
+\end{keybox}
+\begin{warnbox}{The traps}
+Missing $+0.5$; $\tan\theta$ instead of $\tan(\theta/2)$; counting $j$ from the top without saying so; $+f\mathbf{w}$ instead of $-f\mathbf{w}$; perspective rays drawn from the image plane; mixing up $n_x$ (a count) and $x_s$ (a position).
+\end{warnbox}
+
+\chapter*{Q4 · Barycentric Coordinates and Rasterization \hfill{\large\color{muted}predicted}}\addcontentsline{toc}{chapter}{Q4 · Barycentric Coordinates and Rasterization}\markboth{Q4 · Barycentric Coordinates and Rasterization}{Q4 · Barycentric Coordinates and Rasterization}
+
+\begin{prepbox}{Before you start}
+\textbf{What this question tests.} The recap spends five slides on barycentric coordinates, more than any other single idea. They connect three lectures: ray–triangle intersection (05, A4), triangle rasterization (10) and texture/colour interpolation (13). Expect a numeric computation plus ``how is it used''.
+
+
+
+\textbf{You should already know.} Tool 3 (cross product as area), Q2 (the parametric triangle), what a pixel centre is.
+
+
+
+\textbf{Review in your decks.}
+
+
+
+\begin{itemize}
+\item \textbf{10 Rasterization Theory}: \textbf{slides 9 to 21} (from the explicit triangle to three weights, ratios of areas, the formula, practice, interpolating vertex data, the rasterization algorithm). This is the main deck for Q4.
+\item \textbf{Assignment 4 deck}: slides 10 to 14 (ray–triangle: set the ray equal to the triangle, the four tests, practice).
+\item \textbf{05 Ray Tracing}: slide 18 (ray–triangle).
+\item \textbf{02 Linear Algebra}: slides 15 to 16 (triangle area from the cross product), slides 29 to 31 (Cramer's rule).
+\end{itemize}
+\end{prepbox}
+
+\section*{4.1 · Coordinates that belong to a triangle}
+
+\begin{intuitionbox}{Intuition}
+Put weights $\alpha,\beta,\gamma$ on the three corners, adding to 1. The point $\mathbf{p}$ is their balance point. If $\alpha=1$ you are at $\mathbf{a}$; if all three are $\tfrac13$ you are at the centre. If any weight is negative you have been ``pushed'' outside the triangle. These three numbers tell you \textbf{where you are relative to the triangle}, which is exactly what you need to test coverage and to blend vertex data.
+\end{intuitionbox}
+
+\begin{keybox}{Key result · definition}
+\[\mathbf{p} = \alpha\mathbf{a} + \beta\mathbf{b} + \gamma\mathbf{c},\qquad \alpha+\beta+\gamma = 1\]
+\[\text{as a linear system (2D):}\quad \begin{bmatrix} a_x & b_x & c_x\\ a_y & b_y & c_y\\ 1 & 1 & 1\end{bmatrix}\begin{bmatrix}\alpha\\ \beta\\ \gamma\end{bmatrix} = \begin{bmatrix}p_x\\ p_y\\ 1\end{bmatrix}\]
+\end{keybox}
+
+Link to Q2: substituting $\alpha=1-\beta-\gamma$ gives $\mathbf{p}=\mathbf{a}+\beta(\mathbf{b}-\mathbf{a})+\gamma(\mathbf{c}-\mathbf{a})$, the parametric triangle with $u=\beta,\ v=\gamma$.
+
+
+\section*{4.2 · The area formula: the one you compute with}
+
+\begin{center}\includegraphics[width=0.62\linewidth,height=5.2cm,keepaspectratio]{fig/fig4.pdf}\\[1mm]{\small\color{muted}α is the shaded share: the sub-triangle \textbf{opposite} a.}\end{center}
+
+\begin{keybox}{Key result · ratio of areas}
+\[\alpha=\frac{\operatorname{area}(\mathbf{p},\mathbf{b},\mathbf{c})}{\operatorname{area}(\mathbf{a},\mathbf{b},\mathbf{c})},\quad \beta=\frac{\operatorname{area}(\mathbf{p},\mathbf{c},\mathbf{a})}{\operatorname{area}(\mathbf{a},\mathbf{b},\mathbf{c})},\quad \gamma=\frac{\operatorname{area}(\mathbf{p},\mathbf{a},\mathbf{b})}{\operatorname{area}(\mathbf{a},\mathbf{b},\mathbf{c})}\]
+\[\operatorname{area}(\mathbf{a},\mathbf{b},\mathbf{c}) = \tfrac12\big[(b_x-a_x)(c_y-a_y)-(c_x-a_x)(b_y-a_y)\big]\]
+\end{keybox}
+
+\begin{intuitionbox}{Intuition · why area?}
+As $\mathbf{p}$ slides towards $\mathbf{a}$, the triangle opposite $\mathbf{a}$ grows until it is the whole triangle ($\alpha=1$). As $\mathbf{p}$ slides onto edge $\mathbf{bc}$, that triangle flattens to nothing ($\alpha=0$). Keep the areas \textbf{signed}: if $\mathbf{p}$ crosses edge $\mathbf{bc}$, the sub-triangle flips orientation and its area goes negative, so $\alpha<0$ means ``outside, beyond edge $\mathbf{bc}$``.
+\end{intuitionbox}
+
+\begin{keybox}{Key result · three uses}
+\begin{itemize}
+\item \textbf{Inside test:} $\mathbf{p}$ is inside iff $\alpha,\beta,\gamma\in[0,1]$.
+\item \textbf{Interpolation:} any vertex value $q$ (colour, depth, normal, UV) at $\mathbf{p}$ is $q(\mathbf{p})=\alpha q_a+\beta q_b+\gamma q_c$.
+\item \textbf{Linear:} $\alpha(x,y)$ is a linear function, so moving one pixel right adds a constant. That makes rasterization fast.
+\end{itemize}
+\end{keybox}
+
+\section*{4.3 · The two places they are used}
+
+\textbf{Rasterization} (recap slide ``Triangle rasterization''):
+
+
+\begin{prepbox}{}
+\ttfamily\small for each pixel (x, y) in the triangle's bounding box:\\
+
+  compute (α, β, γ) at the pixel centre\\
+
+  if α, β, γ all in [0, 1]: interpolate depth and attributes, z-test, shade, set\_pixel(x, y)
+\end{prepbox}
+
+\textbf{Ray–triangle} (A4): set the ray equal to the parametric triangle, $\mathbf{e}+t\mathbf{d}=\mathbf{a}+\beta(\mathbf{b}-\mathbf{a})+\gamma(\mathbf{c}-\mathbf{a})$. Moving the unknowns to one side gives a 3×3 system:
+
+
+\begin{warnbox}{Watch out}
+\begin{itemize}
+\item Mixing up which sub-triangle goes with which weight: $\alpha$ uses the triangle that does \textbf{not} contain $\mathbf{a}$.
+\item Using unsigned areas. Then an outside point looks inside.
+\item Always \textbf{verify} by recombining $\alpha\mathbf{a}+\beta\mathbf{b}+\gamma\mathbf{c}$. It takes 20 seconds and catches every arithmetic slip.
+\end{itemize}
+\end{warnbox}
+\chapter*{Q5 · Blinn–Phong Shading and Shadow Rays \hfill{\large\color{muted}predicted}}\addcontentsline{toc}{chapter}{Q5 · Blinn–Phong Shading and Shadow Rays}\markboth{Q5 · Blinn–Phong Shading and Shadow Rays}{Q5 · Blinn–Phong Shading and Shadow Rays}
+
+\begin{prepbox}{Before you start}
+\textbf{What this question tests.} Step 3 of ray tracing: once you know which surface point a pixel sees, what colour is it? The ``Final shading equation'' slide appears \textbf{twice} in the recap, followed by Shadows and A3 Ex 2, so expect a numeric shading computation and a shadow-ray explanation.
+
+
+
+\textbf{You should already know.} Tool 1 (normalising), Tool 2 (dot product as cosine), Q1 (ray–sphere, used for the shadow test).
+
+
+
+\textbf{Review in your decks.}
+
+
+
+\begin{itemize}
+\item \textbf{05 Ray Tracing}: \textbf{slides 19 to 29} (the shading vectors, Lambert's cosine law, the Blinn–Phong highlight, the final equation, shade-a-point practice, diffuse vs specular, shadow rays) and \textbf{slides 30 to 32} (mirror reflection, which is in range: it belongs to 05 Ray Tracing, not Ray Tracing II).
+\item \textbf{Recap slides}: ``Shading variables'', ``Specular shading'', ``Final shading equation'', ``Shadows'', ``Ex 2: Shadow rays''.
+\end{itemize}
+\end{prepbox}
+
+\section*{5.1 · The three vectors}
+
+\noindent\begin{minipage}[t]{0.485\linewidth}
+
+\begin{center}\includegraphics[width=0.62\linewidth,height=5.2cm,keepaspectratio]{fig/fig5.pdf}\\[1mm]{\small\color{muted}All unit vectors pointing \textbf{away} from the surface point.}\end{center}
+
+\end{minipage}\hfill\begin{minipage}[t]{0.485\linewidth}
+
+\begin{itemize}
+\item $\mathbf{n}$: the surface normal.
+\item $\mathbf{l}$: towards the light, $\mathbf{l}=\dfrac{\mathbf{L}_{pos}-\mathbf{p}}{\|\mathbf{L}_{pos}-\mathbf{p}\|}$.
+\item $\mathbf{v}$: towards the camera, $\mathbf{v}=\dfrac{\mathbf{e}-\mathbf{p}}{\|\mathbf{e}-\mathbf{p}\|}$.
+\item $\mathbf{h}$: the half vector, halfway between $\mathbf{v}$ and $\mathbf{l}$: $\mathbf{h}=\dfrac{\mathbf{v}+\mathbf{l}}{\|\mathbf{v}+\mathbf{l}\|}$.
+\end{itemize}
+
+\end{minipage}
+
+
+\section*{5.2 · Three terms, three physical ideas}
+
+\begin{intuitionbox}{Intuition · diffuse (matte)}
+Shine a torch straight down on a table: a small bright spot. Tilt it: the same light spreads over a bigger area, so each bit is dimmer. The brightness falls off with $\cos\theta=\mathbf{n}\cdot\mathbf{l}$ (Lambert's law). A matte surface scatters light equally in all directions, so \textbf{the viewer's position does not matter}.
+\end{intuitionbox}
+
+\begin{intuitionbox}{Intuition · specular (shiny highlight)}
+A shiny surface reflects light mostly in the mirror direction. You see a highlight only when your eye is near that direction, i.e. when the half vector $\mathbf{h}$ lines up with $\mathbf{n}$. Raising $\mathbf{n}\cdot\mathbf{h}$ to a power $p$ makes it fall off fast: big $p$ means a small, sharp highlight (polished metal); small $p$ means a broad soft one (plastic). \textbf{This term depends on the viewer.}
+\end{intuitionbox}
+
+\begin{intuitionbox}{Intuition · ambient}
+In reality, light bounces off walls and lights up even the parts facing away from the lamp. Simulating that is expensive, so we add a small constant instead. It does not belong to any one light, so it is added \textbf{once}.
+\end{intuitionbox}
+
+\begin{keybox}{Key result · the final shading equation (recap)}
+\[L = \underbrace{k_a I_a}_{\text{ambient}} + \sum_{\text{lights}}\Big[\underbrace{k_d\, I\max(0,\mathbf{n}\cdot\mathbf{l})}_{\text{diffuse}} + \underbrace{k_s\, I\max(0,\mathbf{n}\cdot\mathbf{h})^{p}}_{\text{specular}}\Big]\]
+
+Multiple lights: sum them. Ambient: only once. $\max(0,\cdot)$: a light behind the surface contributes nothing.
+\end{keybox}
+
+{\small\color{muted}Phong vs Blinn–Phong: classic Phong uses $(\mathbf{r}\cdot\mathbf{v})^p$ with the mirror direction $\mathbf{r}=2(\mathbf{n}\cdot\mathbf{l})\mathbf{n}-\mathbf{l}$. Blinn–Phong uses $(\mathbf{n}\cdot\mathbf{h})^p$: cheaper, and better behaved at grazing angles. Both peak when $\mathbf{v}=\mathbf{r}$.}
+
+
+\section*{5.3 · Shadow rays}
+
+Before adding a light's diffuse and specular terms, ask: \textbf{can this point see the light?} Cast a ray from $\mathbf{p}$ towards the light. If it hits anything before reaching the light, skip that light (ambient stays).
+
+
+\begin{keybox}{Key result · shadow test}
+\[\mathbf{s}(\tau)=\mathbf{p}+\tau(\mathbf{L}_{pos}-\mathbf{p}),\qquad \text{in shadow iff some object is hit with } \varepsilon\le\tau<1\]
+\end{keybox}
+
+\begin{intuitionbox}{Intuition · why ε}
+Computers round. The computed hit point is often a hair \emph{below} the surface. A shadow ray from there immediately hits its own surface at $\tau\approx0$, and the point wrongly shadows itself, giving speckled ``shadow acne''. Ignoring hits closer than $\varepsilon$ (or starting at $\mathbf{p}+\varepsilon\mathbf{n}$) lets the ray escape. And with this unnormalised direction, the light is at $\tau=1$: something \emph{behind} the light ($\tau>1$) cannot block it.
+\end{intuitionbox}
+
+\section*{5.4 · Mirror reflection (also in range)}
+
+A mirror is ``just one more ray''. Split the incoming direction $\mathbf{d}$ into a part along the normal, $(\mathbf{d}\cdot\mathbf{n})\mathbf{n}$, and a part along the surface. A mirror keeps the surface part and flips the normal part:
+
+
+\begin{keybox}{Key result · reflected ray}
+\[\mathbf{r} = \mathbf{d} - 2(\mathbf{d}\cdot\mathbf{n})\,\mathbf{n},\qquad L = L_{local} + k_m\,\text{raycolor}(\mathbf{p}+s\,\mathbf{r}),\ \ s\ge\varepsilon\]
+
+Limit the recursion depth: two facing mirrors would bounce forever. Example: $\mathbf{d}=(1,-1,0)/\sqrt2$, $\mathbf{n}=(0,1,0)$ gives $\mathbf{d}\cdot\mathbf{n}=-1/\sqrt2$ and $\mathbf{r}=(1,1,0)/\sqrt2$.
+\end{keybox}
+
+{\small\color{muted}Note the sign convention: here $\mathbf{d}$ points \emph{into} the surface (the incoming ray), while in Phong's $\mathbf{r}=2(\mathbf{n}\cdot\mathbf{l})\mathbf{n}-\mathbf{l}$ the vector $\mathbf{l}$ points \emph{away}. Same mirror, opposite sign.}
+
+
+\begin{warnbox}{Watch out}
+\begin{itemize}
+\item Not normalising $\mathbf{l}$, $\mathbf{v}$ or $\mathbf{h}$. Dot products are only cosines for unit vectors.
+\item Making $\mathbf{l}$ or $\mathbf{v}$ point \emph{into} the surface. Both point \textbf{away} from $\mathbf{p}$.
+\item Counting a blocker behind the light as a shadow (check $\tau<1$).
+\end{itemize}
+\end{warnbox}
+\chapter*{Q6 · Viewing Pipeline and Transformation Chains \hfill{\large\color{muted}predicted}}\addcontentsline{toc}{chapter}{Q6 · Viewing Pipeline and Transformation Chains}\markboth{Q6 · Viewing Pipeline and Transformation Chains}{Q6 · Viewing Pipeline and Transformation Chains}
+
+\begin{prepbox}{Before you start}
+\textbf{What this question tests.} How rasterization gets a 3D point onto the screen: the five spaces and four transformations (\textbf{what each does}, not its formula), the one trick (dividing by depth) that makes far things small, and \textbf{chaining} 2D scale, rotate and translate matrices by multiplication. The recap shows ``Viewing transformation'', ``Until now…'' and the 2D perspective matrix from similar triangles.
+
+\textbf{Scope (prof, Dec 7).} The exact formulas of $M_{model}$, $M_{cam}$, $M_{orth}$/$M_{per}$ and $M_{vp}$ are \textbf{not required}. This chapter no longer asks you to compute with them.
+
+
+
+\textbf{You should already know.} Tool 5 (homogeneous coordinates), matrix–vector multiplication, Q3 (the camera frame), similar triangles from high school geometry.
+
+
+
+\textbf{Review in your decks.}
+
+
+
+\begin{itemize}
+\item \textbf{06, 08 and 14 deck}: \textbf{slides 11 to 17} (lecture 08: scale, rotate, translate, homogeneous coordinates, \textbf{composition}, pivots, normals). Must know.
+\item \textbf{09 Viewing Transformations}: \textbf{slides 3 to 4 and 24 to 29} (five spaces, four transformations, the viewing algorithm, camera vs projection), slide 11 (camera frame). Slides 12, 17--19 and 21--23 show the matrix formulas: read once for the idea, \textbf{do not memorise}.
+\item \textbf{12 Perspective Projection}: slides 5--9 (similar triangles, homogeneous divide) and 25, 29--30 (ortho vs perspective). Slides 13--20 (the entries of $P$, its third row) are \textbf{not required}.
+\item \textbf{02 Linear Algebra}: slides 24 to 27 (matrix product).
+\item \textbf{Exam Focus}, Chapter 4: every chaining step worked out, plus practice.
+\end{itemize}
+\end{prepbox}
+
+\section*{6.1 · The pipeline: four matrices, five spaces}
+
+\begin{intuitionbox}{Intuition}
+Think of a film set. \textbf{Model}: the props are built in a workshop (object space) and placed on the set (world space). \textbf{Camera}: we re-describe everything as seen from the camera, which sits at the origin looking down $-z$. \textbf{Projection}: the visible region (a box, or a pyramid for perspective) is squashed into a standard cube $[-1,1]^3$. \textbf{Viewport}: the cube's front face is stretched to the pixel grid.
+\end{intuitionbox}
+
+\begin{keybox}{Key result}
+\[\mathbf{p}_{screen} = M_{vp}\; M_{proj}\; M_{cam}\; M_{model}\;\mathbf{p}_{object}\qquad\text{(rightmost applies first)}\]
+
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Transformation}} & \textcolor{exred}{\textbf{From → to}} & \textcolor{exred}{\textbf{What it does (formula not required)}} \\ \hline
+Model & object → world & Scales, rotates and translates the object into the scene: a chain of lecture-08 transformations. \\ \hline
+Camera & world → camera & Moves and turns the whole world so the camera sits at the origin looking down $-z$. Built from the eye $\mathbf{e}$, gaze $\mathbf{g}$ and up $\mathbf{t}$ (the camera axes $\mathbf{u},\mathbf{v},\mathbf{w}$). \\ \hline
+Projection & camera → canonical $[-1,1]^3$ & Squeezes the visible box into the standard cube. Perspective first squashes the visible pyramid into a box (far things shrink), then divides by $w$. \\ \hline
+Viewport & canonical → pixels & Stretches the square $[-1,1]^2$ over the $n_x\times n_y$ pixel grid; keeps $z$ for the depth test. \\ \hline
+\end{tabularx}
+\end{keybox}
+
+\begin{warnbox}{Not required (prof, Dec 7)}
+The entries of $M_{cam}$, $M_{orth}$, $P$/$M_{per}$ and $M_{vp}$ (deck 09 slides 12, 17, 21; deck 12 slides 13--20). If a question names one of them, answer with \textbf{what it does and which spaces it connects}, as in the table above.
+\end{warnbox}
+
+
+\section*{6.2 · Perspective from similar triangles}
+
+\begin{center}\includegraphics[width=0.62\linewidth,height=5.2cm,keepaspectratio]{fig/fig6.pdf}\\[1mm]{\small\color{muted}Same angle at the eye, so the two triangles are similar.}\end{center}
+
+\begin{keybox}{Key result · the perspective rule}
+\[\frac{y_s}{d}=\frac{y}{z}\quad\Longrightarrow\quad y_s=\frac{d\,y}{z}\]
+\[\begin{pmatrix}y_s\\1\end{pmatrix}\sim\begin{bmatrix}d&0&0\\0&1&0\end{bmatrix}\begin{pmatrix}y\\z\\1\end{pmatrix}=\begin{pmatrix}d\,y\\z\end{pmatrix}\]
+\end{keybox}
+
+Further away (bigger $z$) means smaller on screen. That is foreshortening.
+
+
+\section*{6.3 · Making a matrix divide: the ``Until now…'' slide}
+
+An ordinary (affine) matrix has last row $(0\ 0\ 1)$, so it only ever produces sums like $a_1x+b_1y+c_1$. It can never divide by $z$. The trick: put something else in the last row. It becomes the $w$ coordinate, and the homogeneous rule $(x,y,w)\sim(x/w,\,y/w,\,1)$ does the dividing:
+
+
+\begin{keybox}{Key idea · what the 3D perspective step does (formula not required)}
+The perspective matrix puts the depth $z$ into the last coordinate $w$. After the matrix, every coordinate is divided by $w$, so $x$ and $y$ end up divided by the depth: exactly $y_s=dy/z$ from the similar triangles. Then the orthographic step squeezes the result into the canonical cube. In words: \textbf{perspective = squash the pyramid into a box, then orthographic, then divide by $w$}.
+\end{keybox}
+
+\begin{intuitionbox}{Intuition · depth after perspective}
+Some depth is kept for the z-buffer, and front-to-back order is preserved, but the spacing is \textbf{not linear}: more precision near the camera, less far away. That explains z-fighting (Q7).
+\end{intuitionbox}
+
+\section*{6.4 · From lecture 08: scale, rotate, translate, and chaining them (in scope)}
+
+\begin{keybox}{Key result · the three $3\times3$ homogeneous matrices}
+\[S=\begin{bmatrix}s_x&0&0\\0&s_y&0\\0&0&1\end{bmatrix},\qquad R(\theta)=\begin{bmatrix}\cos\theta&-\sin\theta&0\\ \sin\theta&\cos\theta&0\\0&0&1\end{bmatrix},\qquad T=\begin{bmatrix}1&0&t_x\\0&1&t_y\\0&0&1\end{bmatrix}\]
+A point is $(x,y,1)$. To apply $M_1$, then $M_2$, then $M_3$: $M=M_3M_2M_1$ (\textbf{rightmost first}), then $\mathbf{p}'=M\mathbf{p}$.
+\end{keybox}
+
+\textbf{Worked example.} Scale by $(2,1)$, then rotate $90^\circ$, then translate by $(3,1)$; apply to $(1,2)$.
+$RS=\begin{bmatrix}0&-1&0\\2&0&0\\0&0&1\end{bmatrix}$, $M=T(RS)=\begin{bmatrix}0&-1&3\\2&0&1\\0&0&1\end{bmatrix}$, $M(1,2,1)^T=(1,3,1)$. Check step by step: $(1,2)\to(2,2)\to(-2,2)\to(1,3)$ ✓. (Every multiplication is written out in \emph{Exam Focus}, Chapter 4.)
+
+\begin{itemize}
+\item \textbf{Order matters.} $M_2M_1\mathbf{p}$ applies $M_1$ first. Rotating then translating is not the same as translating then rotating.
+\item \textbf{Rotate about a pivot $\mathbf{c}$:} move the pivot to the origin, rotate, move back: $T(\mathbf{c})\,R\,T(-\mathbf{c})$.
+\item \textbf{Rotation matrix:} $R(\theta)=\begin{bmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{bmatrix}$. Its columns are where $(1,0)$ and $(0,1)$ go. It is orthogonal: $R^{-1}=R^T$.
+\item \textbf{Normals use the inverse transpose:} $\mathbf{n}'=(M^{-1})^T\mathbf{n}$. Under a non-uniform scale, transforming the normal with $M$ breaks perpendicularity.
+\end{itemize}
+
+\begin{warnbox}{Watch out}
+\begin{itemize}
+\item Writing a chain in the order you read it. The \textbf{first} transformation goes on the \textbf{right}: ``scale, then rotate, then translate'' is $TRS$.
+\item Multiplying matrices entry by entry. Each entry is a \textbf{row times a column}.
+\item Forgetting the homogeneous divide in perspective: it is what makes far things smaller.
+\end{itemize}
+\end{warnbox}
+\chapter*{Q7 · Images, Compositing and Visibility \hfill{\large\color{muted}predicted}}\addcontentsline{toc}{chapter}{Q7 · Images, Compositing and Visibility}\markboth{Q7 · Images, Compositing and Visibility}{Q7 · Images, Compositing and Visibility}
+
+\begin{prepbox}{Before you start}
+\textbf{What this question tests.} The ``output'' end of rendering: what an image is, how colours combine, and how the renderer decides which surface is in front. Covers recap slides ``Two major approaches'', ``Images'', ``Pixel coordinates'', ``RGB vs CMYK'', ``Alpha compositing'', ``Rasterization pipeline'', ``z-buffering'' and ``z-fighting''.
+
+
+
+\textbf{You should already know.} Q4 (interpolating depth), Q6 (non-linear depth), linear interpolation.
+
+
+
+\textbf{Review in your decks.}
+
+
+
+\begin{itemize}
+\item \textbf{01 and 04 Introduction and Images}: slide 5 (two approaches), slides 8 to 9 (pixels, framebuffer), \textbf{slides 16 to 22} (RGB vs CMYK, alpha compositing, practice).
+\item \textbf{10 Rasterization Theory}: \textbf{slides 22 to 31} (depth sorting, z-buffer, practice, ray tracing vs rasterization).
+\item \textbf{11 Rasterization Implementation}: slides 5 to 13 (the pipeline stages, vertex vs fragment shader), \textbf{slides 14 to 17} (blending, opaque and transparent objects).
+\end{itemize}
+\end{prepbox}
+
+\section*{7.1 · Two ways to render}
+
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{}} & \textcolor{exred}{\textbf{Ray tracing (per pixel)}} & \textcolor{exred}{\textbf{Rasterization (per object)}} \\ \hline
+Loop & for each pixel → for each object & for each triangle → for each pixel it covers \\ \hline
+Strength & Directly models shadows, reflections, refraction; high-quality images & Maps easily to GPU hardware; fast enough for interactive use \\ \hline
+Weakness & Expensive; hard to map to hardware & Complex effects must be approximated \\ \hline
+\end{tabularx}
+
+
+\section*{7.2 · Colour}
+
+\noindent\begin{minipage}[t]{0.485\linewidth}
+
+\begin{intuitionbox}[unbreakable]{RGB is additive (light)}
+Screens \textbf{emit} light. Start from black and add: red + green = yellow, all three = white.
+\end{intuitionbox}
+
+\end{minipage}\hfill\begin{minipage}[t]{0.485\linewidth}
+
+\begin{intuitionbox}[unbreakable]{CMYK is subtractive (ink)}
+Ink \textbf{absorbs} light. Start from white paper and remove: cyan removes red, magenta removes green, yellow removes blue. K (black) is added because C+M+Y makes a muddy dark brown.
+\end{intuitionbox}
+
+\end{minipage}
+
+
+\begin{keybox}{Key result · conversion}
+\[C=1-R,\quad M=1-G,\quad Y=1-B;\qquad K=\min(C,M,Y),\quad C'=\frac{C-K}{1-K}\ \text{(same for } M',Y'\text{)}\]
+\end{keybox}
+
+\section*{7.3 · Alpha compositing: see-through layers}
+
+\begin{keybox}{Key result · ``over''}
+\[\mathbf{c} = \alpha\,\mathbf{c}_{new} + (1-\alpha)\,\mathbf{c}_{old}\qquad \alpha=1\text{ opaque},\ \alpha=0\text{ invisible}\]
+\end{keybox}
+
+This is a linear interpolation between what is already there and the new colour. Because the new layer is mixed with \emph{whatever is currently in the buffer}, the \textbf{order of drawing changes the result} (``Ordering matters'' on the recap slide).
+
+
+\section*{7.4 · Who is in front? The z-buffer}
+
+\begin{intuitionbox}{Intuition}
+Painting back to front (the painter's algorithm) needs sorting, and fails when objects overlap cyclically. Instead, keep a second image, the \textbf{depth buffer}, holding the depth of the closest thing drawn so far at each pixel. Each new fragment just compares itself with that one number. No sorting, any order, cheap: it is in all graphics hardware.
+\end{intuitionbox}
+
+\begin{keybox}{Key result · z-buffer per fragment}
+\[\text{if } z_{frag}< z_{buffer}[x,y]:\quad z_{buffer}[x,y]\leftarrow z_{frag},\quad \text{colour}[x,y]\leftarrow c_{frag}\]
+
+Initialise every depth to ``far'' (∞ or 1). Smaller = closer here.
+\end{keybox}
+
+\textbf{z-fighting.} The depth buffer stores a limited number of bits, so depths are \textbf{quantised}. Two surfaces very close together can round to the same value, and the winner flips from pixel to pixel: stripes or flicker. Perspective makes it worse far away (Q6). Fixes: move the near plane out (smaller far/near ratio), more depth bits, polygon offset, avoid coplanar geometry.
+
+
+\textbf{Transparency.} The z-buffer keeps only one surface per pixel, so it cannot handle see-through objects alone: draw all \textbf{opaque} objects first, then \textbf{transparent ones sorted back to front} with blending on.
+
+\chapter*{Q8 · Textures and Procedural Synthesis \hfill{\large\color{muted}predicted}}\addcontentsline{toc}{chapter}{Q8 · Textures and Procedural Synthesis}\markboth{Q8 · Textures and Procedural Synthesis}{Q8 · Textures and Procedural Synthesis}
+
+\begin{prepbox}{Before you start}
+\textbf{What this question tests.} Adding surface detail without adding triangles: noise generated by a formula (Perlin), detail painted in an image (UV mapping), and detail that changes lighting or geometry (bump vs displacement). Covers recap slides ``Noise requirements'', ``Perlin noise'', ``Bump mapping'', ``Displacement mapping'', ``What do you need?'', ``What is a good parametrization?'' and ``Harmonic mapping''.
+
+
+
+\textbf{You should already know.} Q4 (barycentric interpolation), linear interpolation $\operatorname{lerp}(a,b,s)=a+s(b-a)$, Tool 2 (dot product), Q5 (the normal drives shading).
+
+
+
+\textbf{Review in your decks.}
+
+
+
+\begin{itemize}
+\item \textbf{13 Texture Mapping}: \textbf{slides 3 to 23} (bump vs displacement, UV coordinates, seams, nearest and bilinear filtering, mipmaps, magnification vs minification). This is the main deck.
+\item \textbf{10 Rasterization Theory}: slide 15 (interpolating vertex data, which is how UVs are interpolated).
+\item \textbf{06, 08 and 14 deck}: \textbf{slides 8 to 10} (Perlin noise with a worked practice) and \textbf{slides 18 to 22} (good parametrization, harmonic mapping, practice).
+\end{itemize}
+\end{prepbox}
+
+\section*{8.1 · Perlin noise: randomness that looks natural}
+
+\begin{intuitionbox}{Intuition}
+Pure random values per pixel look like TV static. Natural textures (marble, clouds, wood) are random but \textbf{smooth}: nearby points look alike. Perlin noise gets this by putting randomness only at the corners of a grid, as random \emph{slopes}, and smoothly blending in between. The recap lists what we want: controllable appearance, compact, continuous, non-periodic and fast.
+\end{intuitionbox}
+
+\begin{center}\includegraphics[width=0.62\linewidth,height=5.2cm,keepaspectratio]{fig/fig7.pdf}\\[1mm]{\small\color{muted}A random unit gradient at each corner; dot each with the vector from that corner to p.}\end{center}
+
+\begin{keybox}{Key result · Perlin noise in 2D}
+\begin{enumerate}
+\item Find the 4 lattice corners $\mathbf{c}_1..\mathbf{c}_4$ of the cell containing $\mathbf{p}$.
+\item For each corner: $g_i=\mathbf{v}(\mathbf{c}_i)\cdot(\mathbf{p}-\mathbf{c}_i)$.
+\item Return the bilinear interpolation of $g_1..g_4$ at $\mathbf{p}$.
+\end{enumerate}
+\end{keybox}
+
+{\small\color{muted}Perlin's version smooths the weights with a fade curve $s(t)=6t^5-15t^4+10t^3$. The recap says ``bilinear interpolation'', so plain lerp is the safe exam answer. \textbf{Octaves:} $\sum_k \text{noise}(2^k\mathbf{p})/2^k$ adds finer detail.}
+
+
+\section*{8.2 · Bump vs displacement mapping}
+
+\noindent\begin{minipage}[t]{0.485\linewidth}
+
+\begin{intuitionbox}[unbreakable]{Bump mapping: fake it}
+The texture stores \textbf{normals} (or a height used only to tilt the normal). The surface does not move; only the lighting changes. Cheap, works on coarse meshes. But the \textbf{silhouette stays smooth} and bumps cast no shadows.
+\end{intuitionbox}
+
+\end{minipage}\hfill\begin{minipage}[t]{0.485\linewidth}
+
+\begin{intuitionbox}[unbreakable]{Displacement mapping: do it}
+The texture stores a \textbf{displacement} $h(u,v)$ and the surface actually moves: $\mathbf{p}'=\mathbf{p}+h(u,v)\,\mathbf{n}$. Correct silhouettes and self-shadowing, but needs many small triangles, so it is expensive.
+\end{intuitionbox}
+
+\end{minipage}
+
+
+\section*{8.3 · UV mapping and filtering}
+
+Each vertex stores a texture coordinate $(u,v)$. Inside a triangle, the UV is interpolated with barycentrics (Q4), then used to look up the image. The texture value is itself interpolated before shading:
+
+
+\begin{itemize}
+\item \textbf{Nearest:} take the closest texel. Blocky when magnified.
+\item \textbf{Bilinear:} lerp the four nearest texels, first in $x$, then in $y$.
+\item \textbf{Mipmaps:} for minification (many texels per pixel), pre-compute half-size averaged copies and sample the level whose texel size matches the pixel. Prevents shimmering and moiré.
+\item \textbf{Perspective-correct:} interpolate $u/w$, $v/w$, $1/w$ linearly on screen, then divide. Plain screen-space interpolation makes textures swim.
+\end{itemize}
+
+\section*{8.4 · What makes a good parametrization (lecture 14)}
+
+A parametrization flattens a 3D surface into the 2D UV square, like peeling an orange onto a table. You cannot flatten a curved surface perfectly, so trade-offs are unavoidable:
+
+
+\begin{itemize}
+\item \textbf{Low geometric distortion:} angles and areas roughly preserved, so the texture is not stretched.
+\item \textbf{Bijectivity:} no two surface points share a UV; no flipped or overlapping triangles.
+\item \textbf{Few cuts and charts:} every cut is a seam where the texture can show a visible line.
+\end{itemize}
+
+\textbf{Harmonic mapping:} cut the mesh to a disk, pin its boundary onto a convex shape (e.g. a circle) in UV space, then make each interior vertex the weighted average of its neighbours (solve a linear system: the Laplace equation). With a convex boundary and positive weights the result is \textbf{bijective} (no fold-overs), but distortion near the boundary can be large.
+
+
+\begin{warnbox}{Watch out}
+\begin{itemize}
+\item Using $\mathbf{c}-\mathbf{p}$ instead of $\mathbf{p}-\mathbf{c}$: every sign flips.
+\item Interpolating with the wrong weight: the weight for the right-hand corners is the distance from the \textbf{left} edge, $s_x=p_x-\lfloor p_x\rfloor$.
+\item Saying bump mapping ``changes the shape''. It only changes the normal.
+\end{itemize}
+\end{warnbox}
+\chapter*{C · Concept Round: How Rendering Works}\addcontentsline{toc}{chapter}{C · Concept Round: How Rendering Works}\markboth{C · Concept Round: How Rendering Works}{C · Concept Round: How Rendering Works}
+
+\begin{prepbox}{Before you start}
+\textbf{Why this chapter exists.} A student who took the same course's final (same slides and assignments) remembers it as \textbf{very conceptual, with no code}. They were asked to name every stage of the rasterization pipeline, explain how ray tracing works, \textbf{draw} perspective rays next to parallel (orthographic) rays, compare ray tracing with rasterization and say when to use each, and answer questions on shadow rays, depth of field and ambient, diffuse and specular lighting (including when a term is at its maximum). Their advice: \textbf{know when and why each step of each assignment happens.} This chapter puts all of those ``explain'' questions in one place, with model answers written the way you would write them on the exam.
+
+
+
+\textbf{You should already know.} Q3 (ray generation), Q5 (shading, shadows, reflection), Q7 (z-buffer). This chapter ties them together.
+
+
+
+\textbf{Review in your decks.}
+
+
+
+\begin{itemize}
+\item \textbf{05 Ray Tracing}: \textbf{slide 3} (ray tracing in three steps), slides 6 to 10 (cameras, mock Q3), \textbf{slides 19 to 32} (shading, shadows, reflection).
+\item \textbf{11 Rasterization Implementation}: \textbf{slides 4 to 13} (the five pipeline stages; practice 1 and 2).
+\item \textbf{10 Rasterization Theory}: \textbf{slides 30 to 31} (ray tracing vs rasterization, practice and model answer).
+\item \textbf{07 Spatial Data Structures}: slides 29 to 32 (Assignment 3 recaps: perspective camera, shadow rays, reflection, and the depth of field bonus, restored on slide 32).
+\end{itemize}
+\end{prepbox}
+
+\section*{C.1 · Ray tracing, end to end}
+
+\begin{intuitionbox}{Intuition}
+A camera records light that arrives at it. Ray tracing runs that story \textbf{backwards}: for every pixel, ask ``what would I see if I looked through this pixel?'' Following light from the camera wastes nothing, because every ray lands in a pixel. Following it from the light would waste almost every ray, since most never reach the camera.
+\end{intuitionbox}
+
+\begin{keybox}{Key result · the loop (the ray tracing assignments)}
+\textbf{for each pixel:}
+
+
+
+\begin{enumerate}
+\item \textbf{Generate the ray} $\mathbf{p}(t)=\mathbf{e}+t\,\mathbf{d}$ through the pixel centre (orthographic or perspective camera, Q3).
+\item \textbf{Intersect} it with every object (or a BVH, B1) and keep the \textbf{closest hit} with $t\ge\varepsilon$.
+\item \textbf{Shade} the hit point: ambient, plus for each light a \textbf{shadow ray}; if the light is visible add diffuse and specular.
+\item \textbf{Recurse} for mirrors: trace a reflected ray and add $k_m$ times its colour, up to a maximum depth.
+\item Write the colour into the pixel. No hit: background colour.
+\end{enumerate}
+\end{keybox}
+
+\section*{C.2 · The rasterization pipeline, stage by stage}
+
+\begin{center}\includegraphics[width=1.0\linewidth]{fig/pipe.pdf}\\[1mm]{\small\color{muted}The five stages of the course's rasterizer. Vertices in, an RGBA image out.}\end{center}
+
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Stage}} & \textcolor{exred}{\textbf{Runs}} & \textcolor{exred}{\textbf{Takes in}} & \textcolor{exred}{\textbf{Produces}} \\ \hline
+\textbf{1. Vertex shader} (you write) & once per vertex & vertex attributes (position, normal, colour, UV) + uniforms (matrices, lights) & position in the canonical cube $[-1,1]^3$ (after the model, camera and projection matrices, Q6), plus values to interpolate \\ \hline
+\textbf{2. Primitive assembly} (fixed) & once per triangle & transformed vertices & triangles (every 3 vertices), clipped to the cube \\ \hline
+\textbf{3. Rasterization} (fixed) & once per triangle & a triangle in screen space & one \textbf{fragment} per covered pixel (barycentric inside test), with attributes and depth interpolated (Q4) \\ \hline
+\textbf{4. Fragment shader} (you write) & once per fragment & interpolated attributes + uniforms (+ textures) & the fragment's colour (shading, texture lookup) \\ \hline
+\textbf{5. Blending} (you write) & once per fragment & fragment colour and depth + what the pixel already holds & updated framebuffer: \textbf{depth test} (z-buffer) and alpha blending (Q7) \\ \hline
+\end{tabularx}
+
+
+\begin{warnbox}{Watch out}
+Name the stages \textbf{in order} and say what flows between them. ``The vertex shader colours pixels'' loses marks: it moves vertices; the fragment shader colours fragments. The depth test happens \textbf{at the end}, per fragment, in the blending stage.
+\end{warnbox}
+
+\section*{C.3 · Drawing the two cameras}
+
+\begin{center}\includegraphics[width=0.95\linewidth]{fig/rays.pdf}\\[1mm]{\small\color{muted}What to draw on the exam. Left: every ray has its own origin and the same direction. Right: every ray has the same origin and its own direction.}\end{center}
+
+\begin{center}\includegraphics[width=0.85\linewidth]{fig/camdraw.pdf}\\[1mm]{\small\color{muted}The full-mark version: add two equal boxes, near and far, and show how many pixels each covers.}\end{center}
+
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{}} & \textcolor{exred}{\textbf{Orthographic (parallel)}} & \textcolor{exred}{\textbf{Perspective}} \\ \hline
+Ray origin & $\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v}$ (different per pixel) & $\mathbf{e}$ (the eye, the same for all) \\ \hline
+Ray direction & $-\mathbf{w}$ (the same for all) & $-f\,\mathbf{w}+x_s\mathbf{u}+y_s\mathbf{v}$ (different per pixel) \\ \hline
+Size with distance & stays the same; parallel lines stay parallel & far objects look smaller (foreshortening); parallel lines meet at a vanishing point \\ \hline
+Use it for & engineering and architectural drawings, CAD, 2D games, measuring: lengths can be read straight off the image & realistic images that look like a photo or the human eye: games, film, VR \\ \hline
+\end{tabularx}
+
+
+\section*{C.4 · Ray tracing vs rasterization: when to use which}
+
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{}} & \textcolor{exred}{\textbf{Ray tracing}} & \textcolor{exred}{\textbf{Rasterization}} \\ \hline
+Outer loop & \textbf{image order}: for each pixel, for each object & \textbf{object order}: for each triangle, for each pixel it covers \\ \hline
+Core operation & ray–object intersection & project the triangle, then the inside test per pixel \\ \hline
+Visibility & closest $t$ along the ray & z-buffer: closest depth per pixel \\ \hline
+Shadows, mirrors, refraction & \textbf{natural}: just trace another ray & must be faked (shadow maps, environment maps) \\ \hline
+Geometry & any shape with an intersection test: implicit spheres, tubes, triangles & triangles only \\ \hline
+Speed & slow; needs acceleration structures (BVH) & fast; built into every GPU \\ \hline
+Choose it for & \textbf{offline, quality first}: film, product renders, architecture visualisation & \textbf{real time, speed first}: games, VR, interactive modelling tools \\ \hline
+\end{tabularx}
+
+
+Shared ideas worth naming: both use the barycentric inside test, the same shading equation, and keep the \textbf{closest} surface. Modern games mix them: rasterize first, then trace a few rays for reflections or shadows.
+
+
+\section*{C.5 · Lighting: when is each term at its maximum?}
+
+\begin{keybox}{Key result · Blinn–Phong (05, slide 23)}
+\[L=\underbrace{k_aI_a}_{\text{ambient}}+\underbrace{k_dI\max(0,\mathbf{n}\cdot\mathbf{l})}_{\text{diffuse}}+\underbrace{k_sI\max(0,\mathbf{n}\cdot\mathbf{h})^{p}}_{\text{specular}},\qquad \mathbf{h}=\frac{\mathbf{v}+\mathbf{l}}{\|\mathbf{v}+\mathbf{l}\|}\]
+\end{keybox}
+
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Term}} & \textcolor{exred}{\textbf{Maximum when}} & \textcolor{exred}{\textbf{Zero when}} & \textcolor{exred}{\textbf{Depends on the viewer?}} \\ \hline
+Ambient & always the same: a constant stand-in for indirect light & never (unless $k_a=0$) & no \\ \hline
+Diffuse & $\mathbf{n}\cdot\mathbf{l}=1$: the light is \textbf{straight above the surface} (along the normal), $\theta=0$ & light at grazing angle or behind ($\mathbf{n}\cdot\mathbf{l}\le0$) & \textbf{no}: looks the same from everywhere \\ \hline
+Specular & $\mathbf{n}\cdot\mathbf{h}=1$, so $\mathbf{h}=\mathbf{n}$: the viewer sits exactly in the \textbf{mirror direction} of the light & light behind; or (practically) the viewer far from the mirror direction, since $(\mathbf{n}\cdot\mathbf{h})^p\to0$ fast for large $p$ & \textbf{yes}: the highlight moves when you move \\ \hline
+\end{tabularx}
+
+
+A larger exponent $p$ makes a \textbf{smaller, sharper} highlight (shinier material). Ambient is added once; diffuse and specular are added once \textbf{per visible light}.
+
+
+\section*{C.6 · Shadow rays}
+
+At the hit point $\mathbf{x}$, cast a ray $\mathbf{x}+\varepsilon\mathbf{n}+\tau(\mathbf{L}-\mathbf{x})$ towards light position $\mathbf{L}$. If any object is hit with $\varepsilon\le\tau<1$, the point is in shadow from that light: skip its diffuse and specular, keep ambient. Without the offset $\varepsilon$, rounding error makes the surface hit \textbf{itself}, giving speckled dark dots: \textbf{shadow acne}. Hits with $\tau\ge1$ are behind the light and do not count.
+
+
+\section*{C.7 · Depth of field (Assignment 3 bonus)}
+
+\begin{intuitionbox}{Intuition}
+A pinhole camera (our perspective ray tracer) has every ray start at one point, so \textbf{everything is sharp}. A real camera has a \textbf{lens with a finite opening} (aperture). Light from one point at the focus distance passes through every part of the lens and lands on one spot: sharp. A point closer or farther lands on a small disc: blurred.
+\end{intuitionbox}
+
+\begin{center}\includegraphics[width=0.9\linewidth]{fig/dof.pdf}\\[1mm]{\small\color{muted}For one pixel: find its focus point $q$ on the focal plane, then shoot several rays from random points on the lens through $q$ and average them.}\end{center}
+
+\begin{keybox}{Key result · depth of field in a ray tracer}
+\begin{enumerate}
+\item Shoot the normal pinhole ray through the pixel and find the point $\mathbf{q}$ where it meets the \textbf{focal plane} (distance $d_f$).
+\item Pick $N$ random points $\mathbf{s}_k$ on the lens disc of radius $a$ around the eye.
+\item Trace rays from $\mathbf{s}_k$ towards $\mathbf{q}$: direction $\mathbf{q}-\mathbf{s}_k$.
+\item Pixel colour $=\frac1N\sum_k \text{trace}(\mathbf{s}_k,\ \mathbf{q}-\mathbf{s}_k)$.
+\end{enumerate}
+
+
+Objects on the focal plane: all rays agree, sharp. Off the plane: rays hit different points, so the average blurs. Bigger aperture $a$: more blur. $a=0$: the pinhole camera again.
+\end{keybox}
+
+\begin{warnbox}{Watch out}
+Depth of field needs \textbf{many rays per pixel}, so it multiplies the cost by $N$, and with too few rays the blur looks noisy. It is easy in a ray tracer and hard in a rasterizer, which has no rays to jitter (games fake it with a blur filter on the depth buffer).
+\end{warnbox}
+\chapter*{Backup topics}\addcontentsline{toc}{chapter}{Backup topics}\markboth{Backup topics}{Backup topics}
+
+These are in range and appear on recap slides, but no mock question covers them. Any one could replace a predicted question.
+
+
+\begin{prepbox}{Review in your decks}
+\textbf{Assignment 4 deck}: slides 16 to 30 (AABB trees, ray–box interval test, which triangles get tested, brute force vs tree). \textbf{02 Linear Algebra}: slides 33 to 36 (point in polygon, A1).
+\end{prepbox}
+
+\section*{B1 · Spatial data structures and the slab test (07 Spatial, A4)}
+
+Testing a ray against every object costs $O(n)$ per ray. The recap's two ideas: \textbf{index space} (grids, k-d trees, octrees, BSP) or \textbf{group the objects} (bounding volume hierarchy, BVH), which implicitly partitions space. A BVH node stores an axis-aligned box around its children; the ray only descends into boxes it hits, and keeps the closest $t$ found so far.
+
+
+\begin{keybox}{Key result · ray vs box (slab test)}
+\[t_1^{(k)}=\frac{\min_k-e_k}{d_k},\quad t_2^{(k)}=\frac{\max_k-e_k}{d_k}\ \ (\text{swap if } t_1> t_2),\qquad t_{enter}=\max_k t_1^{(k)},\quad t_{exit}=\min_k t_2^{(k)}\]
+
+Hit iff $t_{enter}\le t_{exit}$ and $t_{exit}\ge0$.
+\end{keybox}
+
+\section*{B2 · Point in polygon (A1)}
+
+\textbf{The prof singled out A1 (Dec 7).} The full ``describe the algorithm in words'' answer, the segment-intersection test and practice are in \emph{Exam Focus}, Chapter 1. Short version: cast a ray (or a segment to a point outside the bounding box) from the point and count edge crossings: \textbf{odd = inside, even = outside}. Handle vertices on the ray consistently, e.g. count an edge only if one endpoint is strictly above the ray and the other at or below.
+
+\mypart{Part II \quad Practice questions}{Every question in the book is here, with space to work. Do them closed-book. The exam question for each topic comes first (about 15 minutes, like the real exam), then the extra practice. All answers are in Part III, in the same order.}
+\chapter*{Q1 · Ray–Tube Intersection}\addcontentsline{toc}{chapter}{Q1 · Ray–Tube Intersection}\markboth{Q1 · Ray–Tube Intersection: practice}{Q1 · Ray–Tube Intersection: practice}
+
+\begin{questionbox}{Exam question (recap mock Q1)}
+An infinite tube of radius $r$ runs along the x-axis: $y^2+z^2=r^2$.\\
+
+\textbf{(a)} Derive the intersection between the tube and a ray with origin $\mathbf{e}$ and direction $\mathbf{d}$.\\
+
+\textbf{(b)} When does the ray miss the tube?\\
+
+\textbf{(c)} Give the unit surface normal at an intersection point $\mathbf{p}$.
+\end{questionbox}
+\workspace{9cm}
+
+\begin{practiceitem}
+\probnum{P1.1 (sphere, numeric).} Sphere centre $\mathbf{c}=(0,0,5)$, radius $R=2$. Ray $\mathbf{e}=(0,0,0)$, $\mathbf{d}=(0,0,1)$. Find $t$, the hit point and the normal. (General sphere: $A=\mathbf{d}\cdot\mathbf{d}$, $B=2\,\mathbf{d}\cdot(\mathbf{e}-\mathbf{c})$, $C=\|\mathbf{e}-\mathbf{c}\|^2-R^2$.)
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P1.2 (offset tube).} A tube of radius 1 parallel to the z-axis through $(2,0,z)$: $(x-2)^2+y^2=1$. Ray $\mathbf{e}=(0,0,0)$, $\mathbf{d}=(1,0,0)$. Find the hit and the normal.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P1.3 (finite tube).} The tube $y^2+z^2=1$ is cut to $0\le x\le4$ (open ends). Find the visible hit or say it misses: (a) $\mathbf{e}=(0,0,-3)$, $\mathbf{d}=(3,0,1)$; (b) $\mathbf{e}=(-6,0,-3)$, $\mathbf{d}=(2,0,1)$.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P1.4 (ellipsoid normal).} $f=\tfrac{x^2}{4}+y^2+z^2-1$. Check $\mathbf{p}=(\sqrt2,\sqrt{1/2},0)$ is on the surface and give the unit normal. Is it $\mathbf{p}/\|\mathbf{p}\|$?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P1.5 (ray–plane).} Derive the ray–plane intersection for the plane $\mathbf{n}\cdot(\mathbf{p}-\mathbf{a})=0$, then apply it to the plane $y=-1$ with $\mathbf{e}=(0,1,0)$, $\mathbf{d}=(0,-1,1)$. When does a ray miss a plane?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P1.6 (concept).} Does $\mathbf{d}$ need to be a unit vector for the quadratic to work?
+\end{practiceitem}
+\workspace{4.6cm}
+\chapter*{Q2 · Implicit vs Explicit Surfaces}\addcontentsline{toc}{chapter}{Q2 · Implicit vs Explicit Surfaces}\markboth{Q2 · Implicit vs Explicit Surfaces: practice}{Q2 · Implicit vs Explicit Surfaces: practice}
+
+\begin{questionbox}{Exam question (recap mock Q2)}
+\textbf{(a)} Give one example of an implicit surface and an explicit (parametric) surface.\\
+
+\textbf{(b)} Give two advantages of each representation.\\
+
+\textbf{(c)} Why are implicit surfaces natural to render with ray tracing but difficult with rasterization?
+\end{questionbox}
+\workspace{9cm}
+
+\begin{practiceitem}
+\probnum{P2.1 (CSG by hand).} $f_A=\|\mathbf{p}\|^2-1$ (unit sphere at origin), $f_B$ = unit sphere at $(1,0,0)$. For $\mathbf{p}=(0.5,0,0)$ and $\mathbf{q}=(-0.5,0,0)$, say whether each is inside $A\cup B$, $A\cap B$, $A-B$.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P2.2 (normals both ways).} Triangle $\mathbf{a}=(0,0,0),\ \mathbf{b}=(1,0,0),\ \mathbf{c}=(0,1,0)$. Give its normal from the cross product and from the gradient of its plane.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P2.3 (convert).} Write the sphere of radius 2 at the origin as implicit and as parametric. Which gives UVs for free?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P2.4 (sphere tracing).} Ray $\mathbf{e}=\mathbf{0}$, $\mathbf{d}=(0,0,1)$, SDF $f(\mathbf{p})=\|\mathbf{p}-(0,0,10)\|-2$. Do the steps. Why is stepping by $f$ safe, and why is a fixed step worse?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P2.5.} In two lines: why is ``closed by construction'' true for implicit surfaces but not for a triangle mesh?
+\end{practiceitem}
+\workspace{4.6cm}
+\chapter*{Q3 · Orthographic vs Perspective Ray Generation}\addcontentsline{toc}{chapter}{Q3 · Orthographic vs Perspective Ray Generation}\markboth{Q3 · Orthographic vs Perspective Ray Generation: practice}{Q3 · Orthographic vs Perspective Ray Generation: practice}
+
+\begin{questionbox}{Exam question (recap mock Q3)}
+A camera has frame $(\mathbf{u},\mathbf{v},\mathbf{w})$ at $\mathbf{e}$ and an image of $n_x\times n_y$ pixels. The image plane is at distance $f$ in front of the camera, and the vertical field of view is $\theta$.\\
+
+\textbf{(a)} Give the position of the centre of pixel $(i,j)$ on the image plane.\\
+
+\textbf{(b)} Give the ray origin and direction for that pixel under orthographic and perspective projection.\\
+
+\textbf{(c)} How do the two images differ?
+\end{questionbox}
+\workspace{9cm}
+
+\begin{practiceitem}
+\probnum{P3.1 (camera frame).} Eye $\mathbf{e}=(3,0,0)$ looking at the origin, up $\mathbf{t}=(0,1,0)$. Build $\mathbf{u},\mathbf{v},\mathbf{w}$ and check they are right-handed.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P3.2 (ray numbers).} $\mathbf{e}=\mathbf{0}$, $\mathbf{u},\mathbf{v},\mathbf{w}$ = the world axes, $f=1$, $\theta=90^\circ$, $n_x=4$, $n_y=2$. For pixel $(3,1)$ give $x_s,y_s$ and both rays.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P3.3 (FOV).} $n_x=800$, $n_y=600$, $\theta=60^\circ$, $f=1$. Compute $h$, $a$ and the position of pixel $(0,0)$.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P3.4 (concept).} Does changing $f$ change the orthographic image? The perspective image with $\theta$ fixed?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P3.5 (concept).} Why must the up hint $\mathbf{t}$ not be parallel to $\mathbf{g}$?
+\end{practiceitem}
+\workspace{4.6cm}
+\chapter*{Q4 · Barycentric Coordinates and Rasterization}\addcontentsline{toc}{chapter}{Q4 · Barycentric Coordinates and Rasterization}\markboth{Q4 · Barycentric Coordinates and Rasterization: practice}{Q4 · Barycentric Coordinates and Rasterization: practice}
+
+\begin{questionbox}{Predicted exam question}
+Triangle $\mathbf{a}=(0,0)$, $\mathbf{b}=(4,0)$, $\mathbf{c}=(0,4)$.\\
+
+\textbf{(a)} Compute the barycentric coordinates of $\mathbf{p}=(1,1)$ using areas, and verify.\\
+
+\textbf{(b)} Compute them for $\mathbf{q}=(3,3)$. Is $\mathbf{q}$ inside? Which edge is it beyond?\\
+
+\textbf{(c)} Vertex colours: red at $\mathbf{a}$, green at $\mathbf{b}$, blue at $\mathbf{c}$; depths $z_a=1,\ z_b=5,\ z_c=9$. Give the colour and depth at $\mathbf{p}$.\\
+
+\textbf{(d)} Describe how barycentric coordinates are used to rasterize the triangle.
+\end{questionbox}
+\workspace{9cm}
+
+\begin{practiceitem}
+\probnum{P4.1 (count pixels).} On a 4×4 grid with pixel centres at $(i+0.5,\ j+0.5)$, which pixels does the triangle $(0,0),(4,0),(0,4)$ cover? Which lie exactly on an edge, and why does that matter?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P4.2 (ray–triangle).} Triangle $\mathbf{a}=(0,0,0)$, $\mathbf{b}=(1,0,0)$, $\mathbf{c}=(0,1,0)$. Ray $\mathbf{e}=(0.2,0.3,1)$, $\mathbf{d}=(0,0,-1)$. Solve and decide.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P4.3.} Same triangle, ray $\mathbf{e}=(0.8,0.8,1)$, $\mathbf{d}=(0,0,-1)$. Which test fails?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P4.4.} Show the area formula gives $\alpha=1$ at $\mathbf{a}$ and $\alpha=0$ on edge $\mathbf{bc}$.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P4.5.} Name three places in the course where barycentric coordinates are used.
+\end{practiceitem}
+\workspace{4.6cm}
+\chapter*{Q5 · Blinn–Phong Shading and Shadow Rays}\addcontentsline{toc}{chapter}{Q5 · Blinn–Phong Shading and Shadow Rays}\markboth{Q5 · Blinn–Phong Shading and Shadow Rays: practice}{Q5 · Blinn–Phong Shading and Shadow Rays: practice}
+
+\begin{questionbox}{Predicted exam question}
+A point $\mathbf{p}=(0,0,0)$ with normal $\mathbf{n}=(0,1,0)$ is lit by a point light at $(0,4,3)$, $I=1$. The camera is at $(0,3,-4)$. Material: $k_a=0.1,\ I_a=1,\ k_d=0.6,\ k_s=0.4,\ p=10$.\\
+
+\textbf{(a)} Compute $\mathbf{l},\mathbf{v},\mathbf{h}$ and the shading $L$.\\
+
+\textbf{(b)} A sphere of radius 0.5 centred at $(0,2,1.5)$ is added. Decide with a shadow ray whether $\mathbf{p}$ is in shadow, and give the new $L$.\\
+
+\textbf{(c)} Why do shadow rays start an $\varepsilon$ away from the surface?\\
+
+\textbf{(d)} Why is the ambient term added only once?
+\end{questionbox}
+\workspace{9cm}
+
+\begin{practiceitem}
+\probnum{P5.1.} Same point and material, a second light at $(0,-2,0)$. What does it add?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P5.2.} For $\mathbf{n}\cdot\mathbf{h}=0.9$, compute $(\mathbf{n}\cdot\mathbf{h})^p$ for $p=1,10,100$. What does that say about highlight size?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P5.3.} Move the camera but keep the light fixed. Which terms change?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P5.4.} For $\mathbf{n}=(0,1,0)$, $\mathbf{l}=(0,0.8,0.6)$, compute the mirror direction $\mathbf{r}$. If $\mathbf{v}=\mathbf{r}$, what are $\mathbf{r}\cdot\mathbf{v}$ and $\mathbf{n}\cdot\mathbf{h}$?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P5.5.} Light 1 gives diffuse 0.3 and specular 0.1, light 2 gives diffuse 0.2 and specular 0, ambient is 0.1. What is $L$? And if light 2 is shadowed?
+\end{practiceitem}
+\workspace{4.6cm}
+\chapter*{Q6 · Viewing Pipeline and Transformation Chains}\addcontentsline{toc}{chapter}{Q6 · Viewing Pipeline and Transformation Chains}\markboth{Q6 · Viewing Pipeline and Transformation Chains: practice}{Q6 · Viewing Pipeline and Transformation Chains: practice}
+
+\begin{questionbox}{Predicted exam question}
+\textbf{(a)} Name the four transformations of the viewing pipeline, the spaces each maps between, and say in one sentence what each does.\\
+
+\textbf{(b)} Derive the 2D perspective projection $y_s=dy/z$ and write it as a matrix in homogeneous coordinates.\\
+
+\textbf{(c)} Why can't perspective projection be written with an affine matrix (last row $0\ 0\ 1$)?\\
+
+\textbf{(d)} A 2D point $\mathbf{p}=(1,2)$ is scaled by $s_x=2,\ s_y=1$, then rotated $90^\circ$ counter-clockwise, then translated by $(3,1)$. Write the single $3\times3$ matrix $M$ as a product in the right order, compute it, and apply it to $\mathbf{p}$.
+\end{questionbox}
+\workspace{9cm}
+
+\begin{practiceitem}
+\probnum{P6.1.} $d=2$, point $(y,z)=(3,6)$. Compute $y_s$ directly and through the matrix.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P6.2.} Rotate $(2,1)$ by $90^\circ$ counter-clockwise about $\mathbf{c}=(1,1)$. Write the product in order and compute.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P6.3.} Under $S=\operatorname{diag}(2,1)$ a line has tangent $(1,-1)$ and normal $(1,1)$. Transform both with $S$. Still perpendicular? Fix it.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P6.4.} Translate the point $(1,2)$ and the vector $(1,2)$ by $(5,0)$ in homogeneous form.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P6.5.} $\mathbf{p}=(1,0)$, $R=R(90^\circ)$, $T=T(2,0)$. Compute $TR\mathbf{p}$ and $RT\mathbf{p}$. What does the difference tell you?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P6.6.} Which transformation of the viewing pipeline changes when (a) the object spins, (b) the camera moves, (c) the window is resized, (d) you switch from orthographic to perspective? One sentence each on what that transformation does.
+\end{practiceitem}
+\workspace{4.6cm}
+\chapter*{Q7 · Images, Compositing and Visibility}\addcontentsline{toc}{chapter}{Q7 · Images, Compositing and Visibility}\markboth{Q7 · Images, Compositing and Visibility: practice}{Q7 · Images, Compositing and Visibility: practice}
+
+\begin{questionbox}{Predicted exam question}
+\textbf{(a)} Three opaque fragments reach the same pixel in the order red $z=0.7$, green $z=0.3$, blue $z=0.5$ (smaller is closer). Trace the depth and colour buffers.\\
+
+\textbf{(b)} Background blue $(0,0,1)$. Composite red $(1,0,0)$ with $\alpha=0.5$, then green $(0,1,0)$ with $\alpha=0.25$. Then do the opposite order. What does this show?\\
+
+\textbf{(c)} How should a scene with opaque and transparent objects be drawn with a z-buffer?\\
+
+\textbf{(d)} What is z-fighting and how can you reduce it?
+\end{questionbox}
+\workspace{9cm}
+
+\begin{practiceitem}
+\probnum{P7.1.} An 8-bit depth buffer stores $\lfloor 255z\rfloor$. Surfaces at $z=0.5000$ and $0.5010$: what is stored? What happens on screen?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P7.2.} Convert RGB $(1,0.5,0)$ to CMY. Convert CMY $(0.2,0.4,0.6)$ to CMYK.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P7.3.} What colour is RGB $(1,1,0)$? What do cyan ink and yellow ink printed together give?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P7.4.} Which pipeline stages are programmable? What does each take in and output?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P7.5.} Why is the z-buffer order independent for opaque objects but not for transparent ones?
+\end{practiceitem}
+\workspace{4.6cm}
+\chapter*{Q8 · Textures and Procedural Synthesis}\addcontentsline{toc}{chapter}{Q8 · Textures and Procedural Synthesis}\markboth{Q8 · Textures and Procedural Synthesis: practice}{Q8 · Textures and Procedural Synthesis: practice}
+
+\begin{questionbox}{Predicted exam question}
+\textbf{(a)} List the steps of 2D Perlin noise.\\
+
+\textbf{(b)} Compute the noise at $\mathbf{p}=(0.25,0.5)$ in the cell $[0,1]^2$ with gradients $\mathbf{v}(0,0)=(1,0)$, $\mathbf{v}(1,0)=(0,1)$, $\mathbf{v}(0,1)=(-1,0)$, $\mathbf{v}(1,1)=(0,-1)$.\\
+
+\textbf{(c)} What is the difference between bump mapping and displacement mapping? Give one advantage of each.\\
+
+\textbf{(d)} What makes a good parametrization for texture mapping?
+\end{questionbox}
+\workspace{9cm}
+
+\begin{practiceitem}
+\probnum{P8.1.} Show the Perlin value at any lattice corner is 0. Why is that a drawback, and how do octaves help?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P8.2.} A triangle has UVs $(0,0),(1,0),(0,1)$ at $\mathbf{a},\mathbf{b},\mathbf{c}$. A point has barycentrics $(0.5,0.25,0.25)$. What is its UV?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P8.3.} Texels $T_{00}=10,\ T_{10}=20,\ T_{01}=30,\ T_{11}=40$; sample at fraction $(0.25,0.5)$. Bilinear result?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P8.4.} Procedural (Perlin) texture vs stored image texture: two advantages of each.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{P8.5.} What problem do mipmaps solve? Magnification or minification?
+\end{practiceitem}
+\workspace{4.6cm}
+\chapter*{C · Concept Round: How Rendering Works}\addcontentsline{toc}{chapter}{C · Concept Round: How Rendering Works}\markboth{C · Concept Round: How Rendering Works: practice}{C · Concept Round: How Rendering Works: practice}
+
+\begin{questionbox}{Concept exam question}
+\textbf{(a)} Name the five stages of the rasterization pipeline in order. For each, say what it takes in and what it produces, and which stages you program.\\
+
+\textbf{(b)} Explain how a ray tracer produces an image, from the pixel to the final colour.\\
+
+\textbf{(c)} Draw how rays are generated for a perspective camera and for an orthographic camera. Label the eye, the image plane and the ray directions. When would you use each?\\
+
+\textbf{(d)} Compare ray tracing and rasterization. Which would you choose for a video game, and which for an animated film? Why?
+\end{questionbox}
+\workspace{9cm}
+
+\begin{practiceitem}
+\probnum{PC.1.} A surface has $\mathbf{n}=(0,1,0)$. (a) Where should a light be for the diffuse term to be at its maximum? Does moving the viewer change it? (b) The light is at direction $\mathbf{l}=(0.6,0.8,0)$. Where must the viewer be for the specular term to be at its maximum? (c) What does increasing $p$ from 10 to 1000 do?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{PC.2.} Explain what a shadow ray is, where it starts and where it goes, which hits count, and what shadow acne is and how to prevent it.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{PC.3.} Explain how to add depth of field to a ray tracer. What happens to an object on the focal plane, and to one in front of it? What happens when the aperture shrinks to zero? Why is this harder in a rasterizer?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{PC.4.} A ray hits a mirror. Give the reflected direction for incoming $\mathbf{d}=(1,-1,0)/\sqrt2$ and $\mathbf{n}=(0,1,0)$. Why does a ray tracer need a maximum recursion depth?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{PC.5.} Explain the difference between an implicit and an explicit (parametric) surface, and how you would set up a ray intersection with each.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{PC.6.} List the transformations that take a vertex from object space to the screen, in order, and explain why homogeneous coordinates are needed for (a) translation and (b) perspective.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{PC.7.} Vertex shader vs fragment shader: what does each run on and output? Which would you change to (a) move the camera and (b) make a surface shinier?
+\end{practiceitem}
+\workspace{4.6cm}
+\chapter*{Backup topics}\addcontentsline{toc}{chapter}{Backup topics}\markboth{Backup topics: practice}{Backup topics: practice}
+
+\begin{practiceitem}
+\probnum{PB.1.} 2D box $[1,3]\times[1,2]$, ray from $(0,0)$. (a) $\mathbf{d}=(1,1)$; (b) $\mathbf{d}=(1,0.2)$.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{PB.2.} Spatial index vs BVH: one difference.
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{PB.3.} Why can't BVH traversal stop at the first box the ray hits?
+\end{practiceitem}
+\workspace{4.6cm}
+
+\begin{practiceitem}
+\probnum{PB.4.} Square $(0,0),(2,0),(2,2),(0,2)$; points $(1,1)$ and $(3,1)$.
+\end{practiceitem}
+\workspace{4.6cm}
+\mypart{Part III \quad Full worked solutions}{Check your work only after you have written a full answer. Mark what you missed in a different colour and add it to your Missed sheet.}
+\chapter*{Q1 · Ray–Tube Intersection: solutions}\addcontentsline{toc}{chapter}{Q1 · Ray–Tube Intersection: solutions}\markboth{Q1 · Ray–Tube Intersection: solutions}{Q1 · Ray–Tube Intersection: solutions}
+
+\subsection*{Exam question}
+
+
+\solh{(a)} The ray is $\mathbf{p}(t)=\mathbf{e}+t\mathbf{d}$, $t\ge0$. Only its y and z components enter $f$:
+
+
+\[(e_y+t\,d_y)^2 + (e_z+t\,d_z)^2 - r^2 = 0.\]
+
+Expand each square, $(e_y+td_y)^2 = e_y^2 + 2e_yd_y\,t + d_y^2t^2$, and group by powers of $t$:
+
+
+\[\underbrace{(d_y^2+d_z^2)}_{A}\,t^2 + \underbrace{2(e_yd_y+e_zd_z)}_{B}\,t + \underbrace{(e_y^2+e_z^2-r^2)}_{C} = 0\]
+\[\boxed{\,t = \frac{-B\pm\sqrt{B^2-4AC}}{2A}\,}\]
+
+Take the smallest root with $t\ge0$ (in practice $t\ge\varepsilon$). The hit point is $\mathbf{p}=\mathbf{e}+t\mathbf{d}$.
+
+
+
+\solh{(b)} The ray misses when:
+
+
+
+\begin{itemize}
+\item $B^2-4AC<0$: no real root, so the line never meets the tube.
+\item $A=0$: then $d_y=d_z=0$, the ray is \textbf{parallel to the axis}. The equation reduces to $C=0$, so the ray either lies exactly on the surface or never touches it.
+\item \textbf{Both roots are negative}: the tube is behind the ray.
+\end{itemize}
+
+
+{\small\color{muted}Bonus insight: $C<0$ means the origin is inside the tube. Then one root is negative and one positive, so the ray always hits the wall from the inside.}
+
+
+
+\solh{(c)} $\nabla f = (0,\ 2y,\ 2z)$. On the surface $\sqrt{(2p_y)^2+(2p_z)^2}=2r$, so
+
+
+\[\boxed{\,\mathbf{n} = \frac{(0,\ p_y,\ p_z)}{r}\,}\]
+
+It has no x-component because the surface does not change along its axis.
+
+
+
+\subsection*{Extra practice}
+
+
+\solh{P1.1.} $A=1$, $B=2(1)(-5)=-10$, $C=25-4=21$, $\Delta=100-84=16$, $t=\frac{10\pm4}{2}=3$ or $7$. Smallest positive: $t=3$, $\mathbf{p}=(0,0,3)$, $\mathbf{n}=\frac{\mathbf{p}-\mathbf{c}}{R}=\frac{(0,0,-2)}{2}=(0,0,-1)$, facing back at the camera.
+
+
+
+\solh{P1.2.} With $x=t,\ y=0$: $(t-2)^2-1=0\Rightarrow t^2-4t+3=0\Rightarrow t=1,3$. Hit at $t=1$, $\mathbf{p}=(1,0,0)$. $\nabla f=(2(x-2),\,2y,\,0)=(-2,0,0)$, so $\mathbf{n}=(-1,0,0)$. No z-component: this tube's axis is z.
+
+
+
+\solh{P1.3.} Both rays: $A=1,\ B=2(-3)(1)=-6,\ C=9-1=8$, so $t=2$ or $4$. Now check the x range. (a) $t=2\Rightarrow x=6$, $t=4\Rightarrow x=12$: both outside, \textbf{miss}. (b) $t=2\Rightarrow x=-2$ (outside), $t=4\Rightarrow x=2$ (inside): \textbf{hit at $(2,0,1)$} on the \emph{inside} wall. The formula normal $(0,0,1)$ points away from the ray, so flip it to $(0,0,-1)$. Lesson: for a clipped surface, test \textbf{both} roots.
+
+
+
+\solh{P1.4.} $\tfrac{2}{4}+\tfrac12+0=1$ ✓. $\nabla f=(\tfrac{x}{2},2y,2z)=(0.707,\,1.414,\,0)$, length $\sqrt{2.5}=1.581$, $\mathbf{n}\approx(0.447,\,0.894,\,0)$. But $\mathbf{p}/\|\mathbf{p}\|\approx(0.894,\,0.447,\,0)$: different. Only a sphere has the normal along $\mathbf{p}$.
+
+
+
+\solh{P1.5.} Substitute: $\mathbf{n}\cdot(\mathbf{e}+t\mathbf{d}-\mathbf{a})=0\Rightarrow \boxed{t=\dfrac{\mathbf{n}\cdot(\mathbf{a}-\mathbf{e})}{\mathbf{n}\cdot\mathbf{d}}}$. Here $\mathbf{n}=(0,1,0)$, $\mathbf{a}=(0,-1,0)$: $t=\frac{-2}{-1}=2$, $\mathbf{p}=(0,-1,2)$. Misses if $\mathbf{n}\cdot\mathbf{d}=0$ (parallel) or $t<0$ (behind).
+
+
+
+\solh{P1.6.} No. $A=\mathbf{d}\cdot\mathbf{d}$ absorbs the length. But then $t$ is measured in units of $\|\mathbf{d}\|$, not distance, so only compare $t$ values that used the same $\mathbf{d}$. The normal must still be normalised.
+
+
+\chapter*{Q2 · Implicit vs Explicit Surfaces: solutions}\addcontentsline{toc}{chapter}{Q2 · Implicit vs Explicit Surfaces: solutions}\markboth{Q2 · Implicit vs Explicit Surfaces: solutions}{Q2 · Implicit vs Explicit Surfaces: solutions}
+
+\subsection*{Exam question}
+
+
+\solh{(a)} Implicit: sphere $f(\mathbf{p})=\|\mathbf{p}-\mathbf{c}\|^2-r^2=0$. Explicit: triangle $\mathbf{f}(u,v)=\mathbf{a}+u(\mathbf{b}-\mathbf{a})+v(\mathbf{c}-\mathbf{a})$, $u,v\ge0$, $u+v\le1$.
+
+
+
+\solh{(b)}
+
+
+
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Implicit advantages}} & \textcolor{exred}{\textbf{Explicit advantages}} \\ \hline
+Inside/outside test is easy: evaluate the sign of $f$. & Points on the surface are easy to generate: plug in $(u,v)$. \\ \hline
+Closed and watertight by construction. & Texture mapping is natural: the parameters serve as UV coordinates. \\ \hline
+CSG is simple: union = min, intersection = max. & Triangle meshes map directly to GPU hardware. \\ \hline
+Compact (a few numbers describe a sphere). &  \\ \hline
+\end{tabularx}
+
+
+
+\solh{(c)} Ray tracing asks \emph{where does a ray meet the surface?} Substituting $\mathbf{e}+t\mathbf{d}$ into $f(\mathbf{p})=0$ gives an equation in $t$ alone. For quadrics such as spheres and tubes it is a quadratic; for a general surface you march along the ray until the sign of $f$ changes.\\
+
+Rasterization projects primitives (triangles) onto the screen and fills the pixels they cover. That requires explicit points on the surface. An implicit function only \textbf{tests} points; it does not \textbf{list} them. So the surface must first be converted into a triangle mesh (e.g. marching cubes).
+
+
+
+\subsection*{Extra practice}
+
+
+\solh{P2.1.} $f_A(\mathbf{p})=-0.75,\ f_B(\mathbf{p})=-0.75$: union $-0.75$ (in), intersection $-0.75$ (in), $A-B=\max(-0.75,\,0.75)=0.75$ (out: $\mathbf{p}$ is inside B, which is carved away).\\
+
+$f_A(\mathbf{q})=-0.75,\ f_B(\mathbf{q})=2.25-1=1.25$: union $-0.75$ (in), intersection $1.25$ (out), $A-B=\max(-0.75,-1.25)=-0.75$ (in).
+
+
+
+\solh{P2.2.} $(1,0,0)\times(0,1,0)=(0,0,1)$. Plane $f=z$, $\nabla f=(0,0,1)$. Same. Swapping the order gives $(0,0,-1)$: vertex order (counter-clockwise) decides the front face.
+
+
+
+\solh{P2.3.} Implicit $x^2+y^2+z^2-4=0$. Parametric $(2\sin\theta\cos\varphi,\ 2\sin\theta\sin\varphi,\ 2\cos\theta)$. The parametric one: $(u,v)=(\varphi/2\pi,\ \theta/\pi)$ is a UV map (with a seam and pinching at the poles).
+
+
+
+\solh{P2.4.} At $\mathbf{0}$: $f=10-2=8$, step to $(0,0,8)$. There $f=0$: hit at $t=8$. Safe because the ball of radius $f(\mathbf{p})$ contains no surface. A fixed step is slow if small, and skips thin features if large.
+
+
+
+\solh{P2.5.} Every point in space has a sign, so the boundary between negative and positive always encloses a region: no holes are possible. A mesh is just a list of triangles; a missing triangle leaves a crack, so closedness must be checked separately.
+
+
+\chapter*{Q3 · Orthographic vs Perspective Ray Generation: solutions}\addcontentsline{toc}{chapter}{Q3 · Orthographic vs Perspective Ray Generation: solutions}\markboth{Q3 · Orthographic vs Perspective Ray Generation: solutions}{Q3 · Orthographic vs Perspective Ray Generation: solutions}
+
+\subsection*{Exam question}
+
+
+\solh{(a)} $h=f\tan(\theta/2)$, $a=h\,n_x/n_y$, then
+\[x_s=-a+2a\,\frac{i+0.5}{n_x},\qquad y_s=-h+2h\,\frac{j+0.5}{n_y}.\]
+In world space the centre is $\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w}$.
+
+
+
+\solh{(b)}
+
+
+
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{}} & \textcolor{exred}{\textbf{Origin}} & \textcolor{exred}{\textbf{Direction}} \\ \hline
+Orthographic & $\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v}$ & $-\mathbf{w}$ \\ \hline
+Perspective & $\mathbf{e}$ & $x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w}$ \\ \hline
+\end{tabularx}
+
+
+
+\solh{(c)} Orthographic rays are parallel, so an object's size on screen does not depend on its distance, and parallel lines stay parallel. Perspective rays meet at the eye, so distant objects look smaller (foreshortening) and parallel lines converge. Draw it as in section 3.5: with two equal boxes, the orthographic camera gives both the same number of pixels, the perspective camera gives the far one fewer.
+
+
+
+\subsection*{Extra practice}
+
+
+\solh{P3.1.} $\mathbf{g}=(-3,0,0)$, $\mathbf{w}=(1,0,0)$. $\mathbf{t}\times\mathbf{w}=(0,1,0)\times(1,0,0)=(0,0,-1)=\mathbf{u}$. $\mathbf{v}=\mathbf{w}\times\mathbf{u}=(1,0,0)\times(0,0,-1)=(0,1,0)$. Check $\mathbf{u}\times\mathbf{v}=(0,0,-1)\times(0,1,0)=(1,0,0)=\mathbf{w}$ ✓. (Standing on +x looking at the origin, your right hand points to −z.)
+
+
+
+\solh{P3.2.} $h=\tan45^\circ=1$, $a=2$. $x_s=-2+4\cdot\frac{3.5}{4}=1.5$, $y_s=-1+2\cdot\frac{1.5}{2}=0.5$. Orthographic: origin $(1.5,0.5,0)$, direction $(0,0,-1)$. Perspective: origin $\mathbf{0}$, direction $(1.5,0.5,-1)$, normalised $\approx(0.802,0.267,-0.535)$.
+
+
+
+\solh{P3.3.} $h=\tan30^\circ=0.5774$, $a=0.7698$. $x_s=-0.7698+1.5396\cdot\frac{0.5}{800}=-0.7688$, $y_s=-0.5774+1.1547\cdot\frac{0.5}{600}=-0.5764$: bottom-left, half a pixel in.
+
+
+
+\solh{P3.4.} Orthographic: no; every ray has direction $-\mathbf{w}$, so moving the plane slides the origins along their own rays. Perspective: no; $h\propto f$ and $a\propto f$, so every direction is scaled by the same factor. Only $\theta$ (zoom) changes the image.
+
+
+
+\solh{P3.5.} Then $\mathbf{t}\times\mathbf{w}=\mathbf{0}$ and $\mathbf{u}$ cannot be normalised: ``up'' gives no information about which way is right.
+
+
+\chapter*{Q4 · Barycentric Coordinates and Rasterization: solutions}\addcontentsline{toc}{chapter}{Q4 · Barycentric Coordinates and Rasterization: solutions}\markboth{Q4 · Barycentric Coordinates and Rasterization: solutions}{Q4 · Barycentric Coordinates and Rasterization: solutions}
+
+\subsection*{Exam question}
+
+
+Whole triangle: $\operatorname{area}(\mathbf{a},\mathbf{b},\mathbf{c})=\tfrac12(4\cdot4-0\cdot0)=8$.
+
+
+
+\solh{(a)} $\operatorname{area}(\mathbf{p},\mathbf{b},\mathbf{c})$: $\mathbf{b}-\mathbf{p}=(3,-1)$, $\mathbf{c}-\mathbf{p}=(-1,3)$, cross $=3\cdot3-(-1)(-1)=8$, area 4, so $\alpha=\tfrac48=0.5$.\\
+
+$\operatorname{area}(\mathbf{p},\mathbf{c},\mathbf{a})$: $\mathbf{c}-\mathbf{p}=(-1,3)$, $\mathbf{a}-\mathbf{p}=(-1,-1)$, cross $=1+3=4$, area 2, so $\beta=0.25$. Then $\gamma=1-\alpha-\beta=0.25$.\\
+
+Check: $0.5(0,0)+0.25(4,0)+0.25(0,4)=(1,1)$ ✓.
+
+
+
+\solh{(b)} $\mathbf{b}-\mathbf{q}=(1,-3)$, $\mathbf{c}-\mathbf{q}=(-3,1)$, cross $=1-9=-8$, so $\alpha=\tfrac{-4}{8}=-0.5$. $\mathbf{c}-\mathbf{q}=(-3,1)$, $\mathbf{a}-\mathbf{q}=(-3,-3)$, cross $=9+3=12$, so $\beta=\tfrac68=0.75$, $\gamma=0.75$.\\
+
+Check: $0.75(4,0)+0.75(0,4)=(3,3)$ ✓. \textbf{Outside}, because $\alpha<0$: beyond edge $\mathbf{bc}$ (the line $x+y=4$), on the side away from $\mathbf{a}$.
+
+
+
+\solh{(c)} Colour $=0.5(1,0,0)+0.25(0,1,0)+0.25(0,0,1)=(0.5,\,0.25,\,0.25)$. Depth $=0.5(1)+0.25(5)+0.25(9)=4$.
+
+
+
+\solh{(d)} Project the triangle to three 2D screen points. For every pixel centre in its bounding box, compute $(\alpha,\beta,\gamma)$ (incrementally, since they are linear). If all three are in $[0,1]$ the pixel is covered: interpolate the depth for the z-buffer test and the attributes (colour, normal, UV) with the same weights, then shade.
+
+
+
+\subsection*{Extra practice}
+
+
+\solh{P4.1.} Centre $(i+0.5,\,j+0.5)$ has $x+y=i+j+1$; covered iff $i+j\le3$: $4+3+2+1=$ \textbf{10 pixels}. The four with $i+j=3$ have $x+y=4$ exactly, so they lie \textbf{on} edge $\mathbf{bc}$ ($\alpha=0$). A neighbouring triangle sharing that edge would also claim them (drawn twice, which breaks blending) unless a consistent tie rule (e.g. top-left) gives each such pixel to exactly one triangle.
+
+
+
+\solh{P4.2.} $\beta(1,0,0)+\gamma(0,1,0)+t(0,0,1)=(0.2,0.3,1)$ gives $\beta=0.2,\ \gamma=0.3,\ t=1$, $\alpha=0.5$. All tests pass: \textbf{hit} at $(0.2,0.3,0)$.
+
+
+
+\solh{P4.3.} $\beta=\gamma=0.8$, $t=1$, but $\beta+\gamma=1.6>1$ ($\alpha=-0.6$): \textbf{miss}, beyond edge $\mathbf{bc}$.
+
+
+
+\solh{P4.4.} At $\mathbf{p}=\mathbf{a}$ the numerator is the whole triangle, ratio 1. On edge $\mathbf{bc}$, $\mathbf{p},\mathbf{b},\mathbf{c}$ are collinear, area 0. $\alpha$ is linear in between.
+
+
+
+\solh{P4.5.} Ray–triangle intersection (05, A4); the rasterization inside test and depth interpolation (10); interpolating colours, normals and UVs across a triangle (11, 13).
+
+
+\chapter*{Q5 · Blinn–Phong Shading and Shadow Rays: solutions}\addcontentsline{toc}{chapter}{Q5 · Blinn–Phong Shading and Shadow Rays: solutions}\markboth{Q5 · Blinn–Phong Shading and Shadow Rays: solutions}{Q5 · Blinn–Phong Shading and Shadow Rays: solutions}
+
+\subsection*{Exam question}
+
+
+\solh{(a)} $\mathbf{l}=\frac{(0,4,3)}{5}=(0,\,0.8,\,0.6)$, $\mathbf{v}=\frac{(0,3,-4)}{5}=(0,\,0.6,\,-0.8)$.\\
+
+$\mathbf{v}+\mathbf{l}=(0,\,1.4,\,-0.2)$, length $\sqrt{2}\approx1.414$, so $\mathbf{h}\approx(0,\,0.990,\,-0.141)$.\\
+
+$\mathbf{n}\cdot\mathbf{l}=0.8$, $\mathbf{n}\cdot\mathbf{h}=0.990$, $0.990^{10}\approx0.904$.
+
+
+\[L = 0.1 + 0.6(0.8) + 0.4(0.904) = 0.1+0.48+0.362 = \boxed{0.942}\]
+
+\solh{(b)} Shadow ray $\mathbf{p}+\tau\mathbf{D}$ with $\mathbf{D}=(0,4,3)$. Ray–sphere with $\mathbf{c}=(0,2,1.5)$:\\
+
+$A=\mathbf{D}\cdot\mathbf{D}=25$, $B=2\mathbf{D}\cdot(\mathbf{p}-\mathbf{c})=2(4(-2)+3(-1.5))=-25$, $C=\|\mathbf{p}-\mathbf{c}\|^2-0.25=4+2.25-0.25=6$.\\
+
+$\Delta=625-600=25$, $\tau=\frac{25\pm5}{50}=0.4$ or $0.6$. Since $0.4\in[\varepsilon,1)$, the light is \textbf{blocked}. Only ambient remains: $L=\boxed{0.1}$.
+
+
+
+\solh{(c)} Floating-point rounding puts the computed hit point slightly below the surface; a shadow ray from there hits the same surface at $\tau\approx0$ and the point shadows itself (``shadow acne''). Requiring $\tau\ge\varepsilon$, or offsetting the origin by $\varepsilon\mathbf{n}$, skips that false hit.
+
+
+
+\solh{(d)} Ambient approximates indirect light bouncing around the whole scene, not light from a particular source. Adding it per light would brighten the scene just because lights were added, even lights that are blocked.
+
+
+
+\subsection*{Extra practice}
+
+
+\solh{P5.1.} $\mathbf{l}=(0,-1,0)$, $\mathbf{n}\cdot\mathbf{l}=-1$, $\max(0,-1)=0$. Nothing: a light behind the surface cannot light or reflect off it.
+
+
+
+\solh{P5.2.} $0.9$, $0.349$, $0.0000266$. Higher $p$ falls off much faster as $\mathbf{h}$ leaves $\mathbf{n}$: smaller, sharper highlight.
+
+
+
+\solh{P5.3.} Only specular (through $\mathbf{v}$, hence $\mathbf{h}$). Ambient and diffuse ignore the viewer.
+
+
+
+\solh{P5.4.} $\mathbf{r}=2(0.8)(0,1,0)-(0,0.8,0.6)=(0,0.8,-0.6)$. With $\mathbf{v}=\mathbf{r}$: $\mathbf{r}\cdot\mathbf{v}=1$ and $\mathbf{h}=\frac{(0,1.6,0)}{1.6}=\mathbf{n}$, so $\mathbf{n}\cdot\mathbf{h}=1$. Both models peak at the mirror direction.
+
+
+
+\solh{P5.5.} $0.1+(0.3+0.1)+(0.2+0)=0.7$. Light 2 shadowed: $0.1+0.4=0.5$.
+
+
+\chapter*{Q6 · Viewing Pipeline and Transformation Chains: solutions}\addcontentsline{toc}{chapter}{Q6 · Viewing Pipeline and Transformation Chains: solutions}\markboth{Q6 · Viewing Pipeline and Transformation Chains: solutions}{Q6 · Viewing Pipeline and Transformation Chains: solutions}
+
+\subsection*{Exam question}
+
+
+\solh{(a)} Model: object → world (places, scales and rotates the object in the scene). Camera: world → camera (re-describes the scene from the camera: eye at the origin, looking down $-z$). Projection: camera → canonical view volume $[-1,1]^3$ (squeezes what the camera sees into the standard cube; perspective also shrinks far things and divides by $w$). Viewport: canonical → screen (stretches $[-1,1]^2$ to the pixel grid, keeps depth).
+
+
+
+\solh{(b)} The eye is at the origin, the image plane at distance $d$. The point $(y,z)$ and its projection $y_s$ lie on the same line through the eye, so the triangles (eye, plane, $y_s$) and (eye, depth $z$, $y$) are similar: $\frac{y_s}{d}=\frac{y}{z}$, so $y_s=\frac{dy}{z}$. As a matrix:
+\[\begin{bmatrix}d&0&0\\0&1&0\end{bmatrix}\begin{pmatrix}y\\z\\1\end{pmatrix}=\begin{pmatrix}dy\\z\end{pmatrix}\sim\begin{pmatrix}dy/z\\1\end{pmatrix}.\]
+
+
+
+\solh{(c)} An affine matrix only produces linear combinations of the coordinates. Perspective needs a \textbf{division by $z$}, which no linear map can do. Putting $z$ into the last ($w$) row and dividing by $w$ afterwards is exactly what homogeneous coordinates allow.
+
+
+
+\solh{(d)} First applied goes on the right: $M=T\,R\,S$.
+\[RS=\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}\begin{bmatrix}2&0&0\\0&1&0\\0&0&1\end{bmatrix}=\begin{bmatrix}0&-1&0\\2&0&0\\0&0&1\end{bmatrix},\qquad M=T(RS)=\begin{bmatrix}0&-1&3\\2&0&1\\0&0&1\end{bmatrix}\]
+\[M\begin{pmatrix}1\\2\\1\end{pmatrix}=\begin{pmatrix}-2+3\\2+1\\1\end{pmatrix}=\boxed{\begin{pmatrix}1\\3\\1\end{pmatrix}}\]
+Check one step at a time: $(1,2)\xrightarrow{S}(2,2)\xrightarrow{R}(-2,2)\xrightarrow{T}(1,3)$ ✓.
+
+
+
+\subsection*{Extra practice}
+
+
+\solh{P6.1.} $y_s=\frac{2\cdot3}{6}=1$. Matrix: $(6,6)\sim(1,1)$ ✓.
+
+
+
+\solh{P6.2.} $T(\mathbf{c})\,R(90^\circ)\,T(-\mathbf{c})$: $(2,1)\to(1,0)\to(0,1)\to(1,2)$, using $R:(x,y)\mapsto(-y,x)$.
+
+
+
+\solh{P6.3.} $S\mathbf{t}=(2,-1)$, $S\mathbf{n}=(2,1)$, dot $=3\neq0$: broken. $(S^{-1})^T=\operatorname{diag}(0.5,1)$: $\mathbf{n}'=(0.5,1)$, dot with $(2,-1)$ is $0$ ✓ (renormalise after).
+
+
+
+\solh{P6.4.} Point $(1,2,1)\to(6,2,1)$. Vector $(1,2,0)\to(1,2,0)$: directions ignore translation.
+
+
+
+\solh{P6.5.} $TR\mathbf{p}$: $(1,0)\to(0,1)\to(2,1)$. $RT\mathbf{p}$: $(1,0)\to(3,0)\to(0,3)$. Different: matrix multiplication is not commutative, so the order of a chain matters.
+
+
+
+\solh{P6.6.} (a) Model (places and turns the object). (b) Camera (re-describes the world from the camera). (c) Viewport (maps the canonical square to the new pixel grid), plus the projection's width so the aspect ratio stays right. (d) Projection (ortho squeezes a box; perspective squeezes a pyramid and divides by $w$).
+
+
+\chapter*{Q7 · Images, Compositing and Visibility: solutions}\addcontentsline{toc}{chapter}{Q7 · Images, Compositing and Visibility: solutions}\markboth{Q7 · Images, Compositing and Visibility: solutions}{Q7 · Images, Compositing and Visibility: solutions}
+
+\subsection*{Exam question}
+
+
+\solh{(a)}
+
+
+
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Fragment}} & \textcolor{exred}{\textbf{Test}} & \textcolor{exred}{\textbf{Depth after}} & \textcolor{exred}{\textbf{Colour after}} \\ \hline
+red, 0.7 & 0.7 < ∞ ✓ & 0.7 & red \\ \hline
+green, 0.3 & 0.3 < 0.7 ✓ & 0.3 & green \\ \hline
+blue, 0.5 & 0.5 < 0.3 ✗ & 0.3 & green \\ \hline
+\end{tabularx}
+
+
+
+Final: \textbf{green}. Any arrival order gives the same answer.
+
+
+
+\solh{(b)} Red over blue: $0.5(1,0,0)+0.5(0,0,1)=(0.5,0,0.5)$. Green over that: $0.25(0,1,0)+0.75(0.5,0,0.5)=\boxed{(0.375,\,0.25,\,0.375)}$.\\
+
+Opposite: green over blue: $(0,0.25,0.75)$; red over that: $0.5(1,0,0)+0.5(0,0.25,0.75)=\boxed{(0.5,\,0.125,\,0.375)}$.\\
+
+Different results: compositing is \textbf{order dependent}, so transparent surfaces must be drawn in a defined (depth) order.
+
+
+
+\solh{(c)} Draw opaque objects first with depth test and depth write on. Then sort transparent objects back to front and draw them with depth test on (so they hide behind opaque ones) and blending on (usually depth write off).
+
+
+
+\solh{(d)} Depths are stored with limited precision, so nearly coplanar surfaces can get the same or alternating quantised depth, producing stripes or flicker. Reduce it by pushing the near plane out / lowering the far/near ratio, using more depth bits, applying a polygon offset, or avoiding coplanar geometry.
+
+
+
+\subsection*{Extra practice}
+
+
+\solh{P7.1.} $127.5\to127$ and $127.755\to127$: identical, so the test cannot tell them apart; tiny per-pixel differences make the winner alternate: z-fighting. The step $1/255\approx0.0039$ is bigger than the gap $0.001$.
+
+
+
+\solh{P7.2.} CMY $=(0,0.5,1)$, $K=0$. For $(0.2,0.4,0.6)$: $K=0.2$, $C'=0$, $M'=0.2/0.8=0.25$, $Y'=0.4/0.8=0.5$: CMYK $(0,\,0.25,\,0.5,\,0.2)$.
+
+
+
+\solh{P7.3.} Yellow. Cyan absorbs red, yellow absorbs blue, only green is reflected: green.
+
+
+
+\solh{P7.4.} Vertex shader: per-vertex attributes + uniforms in, transformed position + values to interpolate out. Fragment shader: interpolated values for one fragment in, its colour out. Rasterization and blending are fixed.
+
+
+
+\solh{P7.5.} Keeping the minimum depth gives the same winner in any order. Blending mixes with what is already in the buffer, which depends on order; and a transparent surface drawn first would wrongly block surfaces behind it.
+
+
+\chapter*{Q8 · Textures and Procedural Synthesis: solutions}\addcontentsline{toc}{chapter}{Q8 · Textures and Procedural Synthesis: solutions}\markboth{Q8 · Textures and Procedural Synthesis: solutions}{Q8 · Textures and Procedural Synthesis: solutions}
+
+\subsection*{Exam question}
+
+
+\solh{(a)} Find the 4 lattice corners around $\mathbf{p}$; at each, dot its random gradient with $\mathbf{p}-\mathbf{c}_i$; bilinearly interpolate the four values at $\mathbf{p}$ (Perlin smooths the weights with a fade curve).
+
+
+
+\solh{(b)}
+
+
+
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Corner}} & \textcolor{exred}{\textbf{$\mathbf{p}-\mathbf{c}$}} & \textcolor{exred}{\textbf{Gradient}} & \textcolor{exred}{\textbf{Dot}} \\ \hline
+(0,0) & (0.25, 0.5) & (1, 0) & 0.25 \\ \hline
+(1,0) & (−0.75, 0.5) & (0, 1) & 0.5 \\ \hline
+(0,1) & (0.25, −0.5) & (−1, 0) & −0.25 \\ \hline
+(1,1) & (−0.75, −0.5) & (0, −1) & 0.5 \\ \hline
+\end{tabularx}
+
+
+
+Interpolate along $x$ with $s_x=0.25$: bottom $0.25+0.25(0.5-0.25)=0.3125$; top $-0.25+0.25(0.5+0.25)=-0.0625$.\\
+
+Interpolate along $y$ with $s_y=0.5$: $0.3125+0.5(-0.0625-0.3125)=\boxed{0.125}$.\\
+
+With the fade curve: $s(0.25)=0.1035$, $s(0.5)=0.5$, giving bottom $0.2759$, top $-0.1724$, result $0.0518$.
+
+
+
+\solh{(c)} Bump mapping stores normals (or a height used to perturb the normal); the surface stays put. Advantage: cheap, works on coarse geometry. Displacement mapping stores a displacement and moves the surface, $\mathbf{p}+h\mathbf{n}$. Advantage: correct silhouettes and self-shadowing. (Bump: silhouette stays smooth. Displacement: needs dense geometry.)
+
+
+
+\solh{(d)} Low distortion (angles and areas preserved), bijectivity (no overlaps or flips), and few cuts/charts (fewer seams). These conflict, so the best choice depends on the application.
+
+
+
+\subsection*{Extra practice}
+
+
+\solh{P8.1.} At $\mathbf{p}=\mathbf{c}_i$, $\mathbf{p}-\mathbf{c}_i=\mathbf{0}$ so that dot is 0, and all the weight sits on that corner: value 0. The zeros form a regular grid, a visible pattern. Summing octaves at frequencies $2^k$ puts zeros in different places and hides it.
+
+
+
+\solh{P8.2.} $0.5(0,0)+0.25(1,0)+0.25(0,1)=(0.25,\,0.25)$.
+
+
+
+\solh{P8.3.} Along $x$: $10+0.25(10)=12.5$ and $30+0.25(10)=32.5$. Along $y$: $12.5+0.5(20)=22.5$.
+
+
+
+\solh{P8.4.} Procedural: tiny storage, unlimited resolution with no seams or tiling, works as a 3D solid texture. Stored: any artist-made or photographed content, cheap lookup with hardware filtering and mipmaps.
+
+
+
+\solh{P8.5.} Minification: many texels map to one pixel, so point sampling aliases (shimmering, moiré). Mipmaps store pre-averaged smaller images; pick the level matching the pixel footprint.
+
+
+\chapter*{C · Concept Round: How Rendering Works: solutions}\addcontentsline{toc}{chapter}{C · Concept Round: How Rendering Works: solutions}\markboth{C · Concept Round: How Rendering Works: solutions}{C · Concept Round: How Rendering Works: solutions}
+
+\subsection*{Exam question}
+
+
+\solh{(a)} Input: vertex attributes and uniforms. (1) \textbf{Vertex shader} (programmed): runs once per vertex and transforms it into the canonical cube with the model, camera, projection and viewport matrices; it also passes along values to interpolate. (2) \textbf{Primitive assembly} (fixed): groups every three vertices into a triangle and clips. (3) \textbf{Rasterization} (fixed): finds the pixels each triangle covers (barycentric inside test) and makes a fragment for each, with interpolated attributes and depth. (4) \textbf{Fragment shader} (programmed): computes each fragment's colour from interpolated normals, UVs and lights. (5) \textbf{Blending} (programmed): depth test against the z-buffer, then combines the colour with what the framebuffer holds (alpha blending). Output: an RGBA image and a depth buffer.
+
+
+
+\solh{(b)} For each pixel: (1) generate a ray from the camera through the pixel centre; (2) intersect it with all objects and keep the closest hit in front of the camera ($t\ge\varepsilon$); (3) shade the hit point: ambient, then for each light send a shadow ray, and if the light is visible add diffuse $k_dI\max(0,\mathbf{n}\cdot\mathbf{l})$ and specular $k_sI\max(0,\mathbf{n}\cdot\mathbf{h})^p$; (4) for a mirror, trace the reflected ray $\mathbf{r}=\mathbf{d}-2(\mathbf{d}\cdot\mathbf{n})\mathbf{n}$ recursively up to a maximum depth and add its colour scaled by the reflectivity; (5) store the colour, or the background colour if nothing was hit. Rays start at the camera because light paths are reversible and every such ray contributes to a pixel.
+
+
+
+\solh{(c)} Draw the figure of C.3. Perspective: all rays start at the eye $\mathbf{e}$ and fan out through the pixel positions on the image plane, direction $-f\mathbf{w}+x_s\mathbf{u}+y_s\mathbf{v}$. Orthographic: rays start at the pixel positions $\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v}$ and all go in the same direction $-\mathbf{w}$, parallel. Perspective makes far objects smaller, as eyes and cameras do, so use it for realistic images. Orthographic keeps sizes and parallel lines, so use it when you need to measure or compare sizes: technical and architectural drawings, CAD views, 2D or isometric games.
+
+
+
+\solh{(d)} Ray tracing loops over pixels and asks which object each ray hits first (image order). Rasterization loops over triangles and finds the pixels each covers, resolving visibility with a z-buffer (object order). Ray tracing handles shadows, reflections and refraction naturally by tracing more rays, and works with any shape that has an intersection test, but it is expensive. Rasterization maps directly to GPU hardware and is fast, but such effects must be approximated. \textbf{Game:} rasterization, because every frame must render in about 16 ms. \textbf{Animated film:} ray tracing, because frames are rendered offline, where image quality (accurate shadows, reflections, depth of field) matters more than time.
+
+
+
+\subsection*{Extra practice}
+
+
+\solh{PC.1.} (a) Diffuse is $k_dI\max(0,\mathbf{n}\cdot\mathbf{l})$, largest when $\mathbf{n}\cdot\mathbf{l}=1$: the light straight above, $\mathbf{l}=(0,1,0)$. The formula has no $\mathbf{v}$, so moving the viewer changes nothing. (b) Specular is largest when $\mathbf{h}=\mathbf{n}$, which happens when $\mathbf{v}$ is the mirror of $\mathbf{l}$ about $\mathbf{n}$: $\mathbf{v}=2(\mathbf{n}\cdot\mathbf{l})\mathbf{n}-\mathbf{l}=(-0.6,0.8,0)$. Check: $\mathbf{v}+\mathbf{l}=(0,1.6,0)$, so $\mathbf{h}=(0,1,0)=\mathbf{n}$. (c) The peak value stays $k_sI$, but the highlight becomes much smaller and sharper: a shinier, more mirror-like material.
+
+
+
+\solh{PC.2.} To decide whether a hit point $\mathbf{x}$ is lit by a light at $\mathbf{L}$, trace a second ray from $\mathbf{x}$ (offset by $\varepsilon\mathbf{n}$) towards the light, $\mathbf{x}+\tau(\mathbf{L}-\mathbf{x})$. If an object is hit with $\varepsilon\le\tau<1$, the light is blocked: drop that light's diffuse and specular terms (keep ambient). Hits past the light ($\tau\ge1$) do not count. Shadow acne: rounding error puts the shadow ray's origin slightly inside the surface, so it hits the surface itself and random speckles become dark. Fix: start at $\mathbf{x}+\varepsilon\mathbf{n}$ or ignore hits with $\tau<\varepsilon$.
+
+
+
+\solh{PC.3.} Replace the pinhole with a lens of radius $a$. For each pixel, find the point $\mathbf{q}$ where its pinhole ray meets the focal plane. Shoot $N$ rays from random points on the lens disc towards $\mathbf{q}$ and average their colours. A point on the focal plane is hit by all $N$ rays at the same spot, so it is sharp. An object in front of the plane is hit at different spots by different rays, so its colour spreads over neighbouring pixels: blur. With $a\to0$ all rays start at the eye, the pinhole camera returns, and everything is sharp. A rasterizer has no per-pixel rays to vary; it would have to re-render the scene from many lens positions or fake the blur with a filter driven by the depth buffer.
+
+
+
+\solh{PC.4.} $\mathbf{d}\cdot\mathbf{n}=-1/\sqrt2$, so $\mathbf{r}=\mathbf{d}-2(\mathbf{d}\cdot\mathbf{n})\mathbf{n}=(1,-1,0)/\sqrt2+(0,2,0)/\sqrt2=\boxed{(1,1,0)/\sqrt2}$. Equal angles with the normal on either side. The colour is local shading plus $k_m$ times the reflected ray's colour. Two mirrors facing each other would reflect forever, so stop at a maximum depth (or when $k_m$ raised to the depth is tiny).
+
+
+
+\solh{PC.5.} Implicit: a function $f(\mathbf{x})$ that is $0$ on the surface and negative inside (it \textbf{tests} points), e.g. a sphere $\|\mathbf{x}-\mathbf{c}\|^2-r^2$. Intersect by substituting the ray: solve $f(\mathbf{e}+t\mathbf{d})=0$ for $t$ (a quadratic for spheres and tubes; take the smallest $t\ge\varepsilon$); the normal is $\nabla f$. Explicit: a map $\mathbf{s}(u,v)$ that \textbf{lists} points, e.g. a triangle $\mathbf{a}+u(\mathbf{b}-\mathbf{a})+v(\mathbf{c}-\mathbf{a})$. Intersect by setting $\mathbf{e}+t\mathbf{d}=\mathbf{s}(u,v)$: a 3×3 linear system in $t,u,v$; accept if $t\ge\varepsilon$, $u,v\ge0$, $u+v\le1$; the normal is $\mathbf{s}_u\times\mathbf{s}_v$. Implicit makes inside tests and CSG easy; explicit makes it easy to generate points, and it is what GPUs rasterize.
+
+
+
+\solh{PC.6.} $\mathbf{x}_{screen}=M_{vp}\,M_{orth}\,P\,M_{cam}\,M_{model}\,\mathbf{x}$, applied right to left: model (object → world), camera (world → camera space, looking down $-z$), perspective $P$ (squash the frustum into a box), orthographic (box → canonical cube $[-1,1]^3$), viewport (cube → pixel coordinates). (a) Translation $\mathbf{x}+\mathbf{t}$ is not linear in 3D, so it has no 3×3 matrix; with a 4th coordinate $w=1$ it becomes a 4×4 matrix and can be multiplied with the others. (b) Perspective divides by depth, which no matrix can do; $P$ copies $z$ into $w$, and the divide by $w$ afterwards produces $x/z$, $y/z$.
+
+
+
+\solh{PC.7.} The vertex shader runs once per vertex; it outputs the vertex position in the canonical cube (plus values to interpolate). The fragment shader runs once per fragment (covered pixel); it outputs that fragment's colour. (a) Moving the camera changes the view matrix, which the \textbf{vertex shader} applies. (b) Shininess is the specular exponent $p$ in the lighting, computed in the \textbf{fragment shader}.
+
+
+\chapter*{Backup topics: solutions}\addcontentsline{toc}{chapter}{Backup topics: solutions}\markboth{Backup topics: solutions}{Backup topics: solutions}
+\solh{Solution.} (a) x: $[1,3]$, y: $[1,2]$, enter $1$, exit $2$: \textbf{hit} at $t=1$. (b) x: $[1,3]$, y: $[5,10]$, enter $5>$ exit $3$: \textbf{miss}.\solh{Solution.} A spatial index splits \textbf{space}: cells never overlap, but an object can be stored in several cells. A BVH splits the \textbf{objects}: each is stored once, but sibling boxes can overlap, so a ray may have to visit both.\solh{Solution.} Boxes overlap, and hitting a box does not mean hitting a primitive inside it; a nearer primitive can live in another box. Keep the closest $t$ and skip boxes whose $t_{enter}$ is already farther.\solh{Solution.} $(1,1)$: the ray to $+x$ crosses the edge $x=2$ once, odd: \textbf{inside}. $(3,1)$: no crossings: \textbf{outside}.\chapter*{Formula sheet}\addcontentsline{toc}{chapter}{Formula sheet}\markboth{Formula sheet}{Formula sheet}
+
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Topic}} & \textcolor{exred}{\textbf{Formula}} \\ \hline
+Ray & $\mathbf{p}(t)=\mathbf{e}+t\mathbf{d},\ t\ge0$ \\ \hline
+Quadratic & $t=\dfrac{-B\pm\sqrt{B^2-4AC}}{2A}$; miss if $\Delta<0$, $A=0$ (parallel), or both roots negative \\ \hline
+Ray–sphere & $A=\mathbf{d}\cdot\mathbf{d},\ B=2\mathbf{d}\cdot(\mathbf{e}-\mathbf{c}),\ C=\|\mathbf{e}-\mathbf{c}\|^2-R^2$; $\mathbf{n}=(\mathbf{p}-\mathbf{c})/R$ \\ \hline
+Ray–tube (x-axis) & $A=d_y^2+d_z^2,\ B=2(e_yd_y+e_zd_z),\ C=e_y^2+e_z^2-r^2$; $\mathbf{n}=(0,p_y,p_z)/r$ \\ \hline
+Ray–plane & $t=\dfrac{\mathbf{n}\cdot(\mathbf{a}-\mathbf{e})}{\mathbf{n}\cdot\mathbf{d}}$ \\ \hline
+Implicit normal & $\mathbf{n}=\nabla f/\|\nabla f\|$; parametric: $\partial_u\mathbf{f}\times\partial_v\mathbf{f}$; triangle: $(\mathbf{b}-\mathbf{a})\times(\mathbf{c}-\mathbf{a})$ \\ \hline
+CSG ($f<0$ inside) & $\cup:\min(f_A,f_B)\quad \cap:\max(f_A,f_B)\quad A-B:\max(f_A,-f_B)$ \\ \hline
+Camera frame & $\mathbf{w}=-\mathbf{g}/\|\mathbf{g}\|,\ \mathbf{u}=\dfrac{\mathbf{t}\times\mathbf{w}}{\|\mathbf{t}\times\mathbf{w}\|},\ \mathbf{v}=\mathbf{w}\times\mathbf{u}$ \\ \hline
+Image plane & $h=f\tan(\theta/2),\ a=h\,n_x/n_y$; $x_s=-a+2a\frac{i+0.5}{n_x},\ y_s=-h+2h\frac{j+0.5}{n_y}$ \\ \hline
+Rays & Ortho: $(\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v})+t(-\mathbf{w})$. Persp: $\mathbf{e}+t(x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w})$ \\ \hline
+Barycentric & $\alpha=\frac{\text{area}(\mathbf{p},\mathbf{b},\mathbf{c})}{\text{area}(\mathbf{a},\mathbf{b},\mathbf{c})}$ etc.; inside iff all in $[0,1]$; $q=\alpha q_a+\beta q_b+\gamma q_c$ \\ \hline
+Signed area (2D) & $\tfrac12[(b_x-a_x)(c_y-a_y)-(c_x-a_x)(b_y-a_y)]$ \\ \hline
+Ray–triangle & $[\mathbf{b}-\mathbf{a}\ \ \mathbf{c}-\mathbf{a}\ \ -\mathbf{d}](\beta,\gamma,t)^T=\mathbf{e}-\mathbf{a}$; $t>\varepsilon,\ \beta,\gamma\ge0,\ \beta+\gamma\le1$ \\ \hline
+Blinn–Phong & $L=k_aI_a+\sum[k_dI\max(0,\mathbf{n}\cdot\mathbf{l})+k_sI\max(0,\mathbf{n}\cdot\mathbf{h})^p],\ \ \mathbf{h}=\frac{\mathbf{v}+\mathbf{l}}{\|\mathbf{v}+\mathbf{l}\|}$ \\ \hline
+Mirror direction & $\mathbf{r}=2(\mathbf{n}\cdot\mathbf{l})\mathbf{n}-\mathbf{l}$ \\ \hline
+Shadow ray & $\mathbf{p}+\tau(\mathbf{L}_{pos}-\mathbf{p})$, blocked iff hit with $\varepsilon\le\tau<1$ \\ \hline
+Pipeline & $M_{vp}\,M_{proj}\,M_{cam}\,M_{model}$ (right to left); know what each does, not its entries \\ \hline
+Perspective & $y_s=dy/z$; idea: put $z$ in $w$, then divide by $w$ (entries of $P$ not required) \\ \hline
+2D transforms & $S=\mathrm{diag}(s_x,s_y,1)$, $R(\theta)$, $T$ with $(t_x,t_y)$ in the last column; chain $M=M_3M_2M_1$ (first on the right) \\ \hline
+Pivot rotation & $T(\mathbf{c})\,R\,T(-\mathbf{c})$; normals: $(M^{-1})^T\mathbf{n}$ \\ \hline
+Alpha ``over'' & $\mathbf{c}=\alpha\mathbf{c}_{new}+(1-\alpha)\mathbf{c}_{old}$ \\ \hline
+RGB ↔ CMY & $C=1-R,\ M=1-G,\ Y=1-B$; $K=\min(C,M,Y)$ \\ \hline
+Perlin & $g_i=\mathbf{v}(\mathbf{c}_i)\cdot(\mathbf{p}-\mathbf{c}_i)$, bilinear interpolate; fade $6t^5-15t^4+10t^3$ \\ \hline
+Displacement & $\mathbf{p}'=\mathbf{p}+h(u,v)\,\mathbf{n}$ \\ \hline
+Slab test & $t_{enter}=\max_k t_1^{(k)},\ t_{exit}=\min_k t_2^{(k)}$; hit iff $t_{enter}\le t_{exit},\ t_{exit}\ge0$ \\ \hline
+\end{tabularx}
+
+
+\section*{Last-day checklist}
+
+Say each line out loud. If you can't explain it in one breath, reread that chapter.
+
+
+\begin{itemize}
+\item[$\square$] Substitute the ray into $f=0$, get a quadratic, take the smallest $t\ge\varepsilon$, normal = gradient. Three ways to miss.
+\item[$\square$] Implicit \textbf{tests} points, explicit \textbf{lists} points. Two advantages of each. CSG = min / max.
+\item[$\square$] $\mathbf{w}$ points backwards; $h=f\tan(\theta/2)$; +0.5 for pixel centres; ortho moves the origin, perspective moves the direction.
+\item[$\square$] Barycentric weights are area ratios of the \textbf{opposite} sub-triangle; all in $[0,1]$ = inside; verify by recombining.
+\item[$\square$] Ambient once; diffuse ignores the viewer; specular uses $\mathbf{h}$ and $p$; $\max(0,\cdot)$.
+\item[$\square$] Shadow ray towards the light, ignore hits before $\varepsilon$ (acne) and after the light ($\tau\ge1$).
+\item[$\square$] Model → camera → projection → viewport, rightmost first; one sentence on what each does. Perspective = put $z$ in $w$, then divide.
+\item[$\square$] Chain scale / rotate / translate: write the first step on the right, multiply row by column, apply to $(x,y,1)$, check step by step.
+\item[$\square$] Describe A1 (point in polygon) and A5 (rasterizing a mesh) in numbered steps, with a sketch, like the A4 README.
+\item[$\square$] Name the 5 raster stages in order (vertex shader, primitive assembly, rasterization, fragment shader, blending) and what flows between them.
+\item[$\square$] Ray tracing loop: generate ray, closest hit, shade with shadow rays, recurse for mirrors. Draw perspective (one origin, fanned directions) vs orthographic (many origins, one direction).
+\item[$\square$] Ray tracing (image order, offline, film) vs rasterization (object order, real time, games).
+\item[$\square$] Diffuse max: light along the normal, viewer irrelevant. Specular max: viewer in the mirror direction ($\mathbf{h}=\mathbf{n}$). Depth of field: many rays from a lens through the focus point, averaged.
+\item[$\square$] z-buffer keeps the closest; z-fighting = quantised depth; transparency: opaque first, then back to front.
+\item[$\square$] Alpha blending order matters. RGB adds light, CMYK absorbs it.
+\item[$\square$] Perlin: corner gradients, dot with $\mathbf{p}-\mathbf{c}$, bilinear. Bump = normals only; displacement moves geometry.
+\item[$\square$] Good UV map: low distortion, bijective, few cuts. Harmonic: boundary on a circle, interior = average of neighbours.
+\end{itemize}
+
+{\small\color{muted}Good luck. You've got this.}
+

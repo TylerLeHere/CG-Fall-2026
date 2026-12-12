@@ -1,0 +1,202 @@
+\mypart{Part III \quad The practice book, solved in detail}{Every question of the Final Exam Practice Book, in the same order. Each chapter opens with the formulas and ideas you need, then solves each part step by step, says why each step works, and shows how to check the answer.}
+
+%=====================================================================
+\chap{Q1 · Ray--tube intersection (solutions)}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{Ray:} $\mathbf{p}(t)=\mathbf{e}+t\mathbf{d}$, $t\ge0$. In components: $p_x=e_x+td_x$, $p_y=e_y+td_y$, $p_z=e_z+td_z$.
+\item \textbf{Implicit surface:} the set of points with $f(\mathbf{p})=0$; $f<0$ inside, $f>0$ outside.
+\item \textbf{Recipe:} substitute the ray into $f$ and solve $f(\mathbf{e}+t\mathbf{d})=0$ for $t$.
+\item \textbf{Quadratic formula:} $At^2+Bt+C=0\ \Rightarrow\ t=\dfrac{-B\pm\sqrt{B^2-4AC}}{2A}$; discriminant $\Delta=B^2-4AC$.
+\item \textbf{Expand a square:} $(a+tb)^2=a^2+2ab\,t+b^2t^2$.
+\item \textbf{Normal of an implicit surface:} $\mathbf{n}=\dfrac{\nabla f}{\|\nabla f\|}$, with $\nabla f=\left(\dfrac{\partial f}{\partial x},\dfrac{\partial f}{\partial y},\dfrac{\partial f}{\partial z}\right)$.
+\item \textbf{Sphere:} $A=\mathbf{d}\cdot\mathbf{d}$, $B=2\mathbf{d}\cdot(\mathbf{e}-\mathbf{c})$, $C=\|\mathbf{e}-\mathbf{c}\|^2-R^2$, $\mathbf{n}=(\mathbf{p}-\mathbf{c})/R$.
+\item \textbf{Plane} $\mathbf{n}\cdot(\mathbf{p}-\mathbf{a})=0$: $t=\dfrac{\mathbf{n}\cdot(\mathbf{a}-\mathbf{e})}{\mathbf{n}\cdot\mathbf{d}}$.
+\end{itemize}
+\end{formulabox}
+\begin{tipbox}{More detail}
+The separate \emph{Q1 Ray--Tube Intersection Walkthrough} PDF goes through this question line by line with pictures.
+\end{tipbox}
+
+\qrestate{Exam question (recap mock Q1)}{An infinite tube of radius $r$ runs along the x-axis: $y^2+z^2=r^2$. (a) Derive the intersection with the ray $\mathbf{e}+t\mathbf{d}$. (b) When does the ray miss? (c) Give the unit normal at a hit point $\mathbf{p}$.}
+
+\subsection*{(a) Derive the intersection}
+\step{1}{Write the surface as $f=0$.} $f(x,y,z)=y^2+z^2-r^2$. Notice $x$ does not appear: the tube looks the same at every $x$.
+\step{2}{Substitute the ray.} Only $p_y=e_y+td_y$ and $p_z=e_z+td_z$ are needed:
+\[(e_y+t\,d_y)^2+(e_z+t\,d_z)^2-r^2=0.\]
+\step{3}{Expand both squares.}
+\[e_y^2+2e_yd_y\,t+d_y^2\,t^2\;+\;e_z^2+2e_zd_z\,t+d_z^2\,t^2\;-\;r^2=0.\]
+\step{4}{Group by powers of $t$.}
+\[\underbrace{(d_y^2+d_z^2)}_{A}\,t^2+\underbrace{2(e_yd_y+e_zd_z)}_{B}\,t+\underbrace{(e_y^2+e_z^2-r^2)}_{C}=0.\]
+\step{5}{Solve.}
+\[\boxed{\,t=\frac{-B\pm\sqrt{B^2-4AC}}{2A}\,}\]
+Take the \textbf{smallest root with $t\ge\varepsilon$}; the hit point is $\mathbf{p}=\mathbf{e}+t\mathbf{d}$.
+\why{the smaller root is where the ray enters the tube, which is the surface we see.}
+
+\subsection*{(b) When does it miss?}
+\begin{itemize}
+\item $\Delta=B^2-4AC<0$: no real solution; the line passes beside the tube.
+\item $A=0$: then $d_y=d_z=0$, the ray is \textbf{parallel to the axis}. The equation becomes $C=0$: the ray either runs exactly along the surface or never touches it. (We also cannot divide by $2A=0$.)
+\item \textbf{Both roots negative}: the tube is behind the camera.
+\end{itemize}
+{\small\color{muted}If $C<0$ the origin is inside the tube; then one root is negative and one positive, so the ray always hits the wall from the inside.}
+
+\subsection*{(c) The normal}
+\step{1}{Gradient.} $\nabla f=\left(\frac{\partial f}{\partial x},\frac{\partial f}{\partial y},\frac{\partial f}{\partial z}\right)=(0,\ 2y,\ 2z)$.
+\step{2}{Evaluate at $\mathbf{p}$ and find its length.} $\nabla f(\mathbf{p})=(0,2p_y,2p_z)$, length $2\sqrt{p_y^2+p_z^2}=2r$ (because $\mathbf{p}$ is on the tube).
+\step{3}{Normalise.}
+\[\boxed{\,\mathbf{n}=\frac{(0,\ p_y,\ p_z)}{r}\,}\]
+\begin{checkbox}
+No $x$-component: right, because the tube does not change along $x$, so the normal points straight out from the axis. Length: $\sqrt{p_y^2+p_z^2}/r=r/r=1$.
+\end{checkbox}
+
+\subsection*{P1.1 · Sphere, numeric}
+$\mathbf{c}=(0,0,5)$, $R=2$, $\mathbf{e}=\mathbf{0}$, $\mathbf{d}=(0,0,1)$.
+\step{1}{Coefficients.} $\mathbf{e}-\mathbf{c}=(0,0,-5)$. $A=1$; $B=2\,(0,0,1)\cdot(0,0,-5)=-10$; $C=25-4=21$.
+\step{2}{Discriminant and roots.} $\Delta=100-84=16$, $\sqrt\Delta=4$, $t=\frac{10\pm4}{2}=3$ or $7$.
+\step{3}{Closest hit.} $t=3$: $\mathbf{p}=(0,0,3)$.
+\step{4}{Normal.} $\mathbf{n}=\frac{\mathbf{p}-\mathbf{c}}{R}=\frac{(0,0,-2)}{2}=(0,0,-1)$: pointing back at the camera \text{\ding{51}}.
+
+\subsection*{P1.2 · Offset tube $(x-2)^2+y^2=1$}
+\step{1}{Substitute.} $\mathbf{e}=\mathbf{0}$, $\mathbf{d}=(1,0,0)$, so $x=t$, $y=0$: $(t-2)^2-1=0$.
+\step{2}{Solve.} $t^2-4t+3=0\Rightarrow(t-1)(t-3)=0\Rightarrow t=1$ or $3$. Closest: $t=1$, $\mathbf{p}=(1,0,0)$.
+\step{3}{Normal.} $\nabla f=(2(x-2),\ 2y,\ 0)$; at $\mathbf{p}$: $(-2,0,0)$, so $\mathbf{n}=(-1,0,0)$, facing the camera at the origin \text{\ding{51}}. No $z$-component because this tube runs along $z$.
+
+\subsection*{P1.3 · Finite tube $0\le x\le4$}
+\step{1}{Same quadratic for both rays.} Both have $e_y=0$, $e_z=-3$, $d_y=0$, $d_z=1$: $A=1$, $B=2(-3)(1)=-6$, $C=9-1=8$. $\Delta=36-32=4$, $t=\frac{6\pm2}{2}=2$ or $4$.
+\step{2}{Check the $x$-range for each root (the new step for a cut tube).}
+
+(a) $x=0+3t$: $t=2\Rightarrow x=6$, $t=4\Rightarrow x=12$. Both outside $[0,4]$: \textbf{miss}.
+
+(b) $x=-6+2t$: $t=2\Rightarrow x=-2$ (outside), $t=4\Rightarrow x=2$ (inside). \textbf{Hit at $t=4$}: $\mathbf{p}=(2,0,1)$.
+\step{3}{Normal and direction.} Formula: $(0,0,1)/1=(0,0,1)$. But $\mathbf{d}\cdot\mathbf{n}=1>0$, so the normal points \emph{away} from the ray: we are seeing the \textbf{inside} wall through the open end. Flip it: $\mathbf{n}=(0,0,-1)$.
+\why{for a cut surface the first root may be cut away, so test both roots, not just the smaller one.}
+
+\subsection*{P1.4 · Ellipsoid normal}
+\step{1}{On the surface?} $\frac{(\sqrt2)^2}{4}+(\sqrt{1/2})^2+0=\frac24+\frac12=1$ \text{\ding{51}}.
+\step{2}{Gradient.} $\nabla f=\left(\frac{x}{2},\,2y,\,2z\right)=\left(\frac{\sqrt2}{2},\,2\sqrt{1/2},\,0\right)\approx(0.707,\,1.414,\,0)$.
+\step{3}{Normalise.} Length $\sqrt{0.5+2}=\sqrt{2.5}\approx1.581$, so $\mathbf{n}\approx(0.447,\,0.894,\,0)$.
+\step{4}{Compare.} $\mathbf{p}/\|\mathbf{p}\|$: $\|\mathbf{p}\|=\sqrt{2+0.5}\approx1.581$, giving $(0.894,\,0.447,\,0)$. \textbf{Different.} ``Normal $=$ position direction'' is true only for a sphere centred at the origin; in general use the gradient.
+
+\subsection*{P1.5 · Ray--plane}
+\step{1}{Derive.} Substitute $\mathbf{p}=\mathbf{e}+t\mathbf{d}$ into $\mathbf{n}\cdot(\mathbf{p}-\mathbf{a})=0$:
+\[\mathbf{n}\cdot(\mathbf{e}-\mathbf{a})+t\,(\mathbf{n}\cdot\mathbf{d})=0\ \Rightarrow\ \boxed{t=\frac{\mathbf{n}\cdot(\mathbf{a}-\mathbf{e})}{\mathbf{n}\cdot\mathbf{d}}}\]
+\step{2}{Apply.} Plane $y=-1$: $\mathbf{n}=(0,1,0)$, $\mathbf{a}=(0,-1,0)$. $\mathbf{a}-\mathbf{e}=(0,-2,0)$, so $\mathbf{n}\cdot(\mathbf{a}-\mathbf{e})=-2$; $\mathbf{n}\cdot\mathbf{d}=-1$. $t=\frac{-2}{-1}=2$, $\mathbf{p}=(0,1,0)+2(0,-1,1)=(0,-1,2)$ \text{\ding{51}} ($y=-1$).
+\step{3}{Misses.} $\mathbf{n}\cdot\mathbf{d}=0$ (ray parallel to the plane: division by zero) or $t<0$ (plane behind).
+
+\subsection*{P1.6 · Must $\mathbf{d}$ be unit length?}
+No. $A=\mathbf{d}\cdot\mathbf{d}$ absorbs the length, and the hit \emph{point} comes out the same. But $t$ is then measured in units of $\|\mathbf{d}\|$, not true distance, so only compare $t$ values computed with the same $\mathbf{d}$. The \textbf{normal} must still be normalised for shading.
+
+%=====================================================================
+\chap{Q2 · Implicit vs explicit surfaces (solutions)}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{Implicit} surface: $\{\mathbf{p}: f(\mathbf{p})=0\}$. It \textbf{tests} points: $f<0$ inside, $f=0$ on, $f>0$ outside. Example: sphere $f(\mathbf{p})=\|\mathbf{p}-\mathbf{c}\|^2-r^2$.
+\item \textbf{Explicit / parametric} surface: $\mathbf{f}(u,v)$. It \textbf{lists} points: plug in $(u,v)$, get a point. Example: triangle $\mathbf{f}(u,v)=\mathbf{a}+u(\mathbf{b}-\mathbf{a})+v(\mathbf{c}-\mathbf{a})$, $u,v\ge0$, $u+v\le1$.
+\item \textbf{Normals:} implicit $\mathbf{n}\propto\nabla f$; parametric $\mathbf{n}\propto\dfrac{\partial\mathbf{f}}{\partial u}\times\dfrac{\partial\mathbf{f}}{\partial v}$; triangle $(\mathbf{b}-\mathbf{a})\times(\mathbf{c}-\mathbf{a})$.
+\item \textbf{CSG} with $f<0$ inside: union $\min(f_A,f_B)$, intersection $\max(f_A,f_B)$, difference $A-B=\max(f_A,-f_B)$.
+\item \textbf{Sphere tracing} (for a signed distance function): step forward by $f(\mathbf{p})$; stop when $f<\varepsilon$.
+\end{itemize}
+\end{formulabox}
+
+\qrestate{Exam question (recap mock Q2)}{(a) One example of an implicit and an explicit surface. (b) Two advantages of each. (c) Why are implicit surfaces natural to ray trace but hard to rasterize?}
+
+\subsection*{(a) Examples}
+\textbf{Implicit:} the sphere $f(\mathbf{p})=\|\mathbf{p}-\mathbf{c}\|^2-r^2=0$. \textbf{Explicit:} the triangle $\mathbf{f}(u,v)=\mathbf{a}+u(\mathbf{b}-\mathbf{a})+v(\mathbf{c}-\mathbf{a})$ with $u,v\ge0$, $u+v\le1$ (or the parametric sphere with angles).
+
+\subsection*{(b) Advantages}
+\begin{tabularx}{\linewidth}{|X|X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Implicit}} & \textcolor{exred}{\textbf{Explicit}} \\ \hline
+\textbf{Inside/outside test is one evaluation}: check the sign of $f(\mathbf{p})$. & \textbf{Generating points is easy}: plug in $(u,v)$; good for drawing and sampling. \\ \hline
+\textbf{Closed (watertight) by construction}, and \textbf{CSG is trivial} with min/max. & \textbf{Texture mapping is natural}: $(u,v)$ are ready-made texture coordinates; triangles are what \textbf{GPUs rasterize}. \\ \hline
+\end{tabularx}
+
+\subsection*{(c) Ray tracing vs rasterization}
+\step{1}{What ray tracing needs.} Ray tracing asks ``at what $t$ does the ray meet the surface?'' Substitute $\mathbf{e}+t\mathbf{d}$ into $f$: you get one equation in one unknown, $f(\mathbf{e}+t\mathbf{d})=0$. For spheres and tubes it is a quadratic; for a general $f$ you march along the ray until the sign of $f$ changes. So an implicit surface plugs straight in.
+\step{2}{What rasterization needs.} Rasterization projects \textbf{primitives} (triangles with known vertices) onto the screen and fills the covered pixels. It needs points \textbf{on} the surface.
+\step{3}{The mismatch.} An implicit function only \textbf{tests} a point you already have; it does not \textbf{list} surface points. So for rasterization the surface must first be converted to a triangle mesh (for example with marching cubes), which costs time and loses detail.
+
+\subsection*{P2.1 · CSG by hand}
+$f_A(\mathbf{p})=\|\mathbf{p}\|^2-1$, $f_B(\mathbf{p})=\|\mathbf{p}-(1,0,0)\|^2-1$.
+\step{1}{Evaluate at $\mathbf{p}=(0.5,0,0)$.} $f_A=0.25-1=-0.75$ (inside A); $f_B=(-0.5)^2-1=-0.75$ (inside B).
+\step{2}{Combine.} Union $\min(-0.75,-0.75)=-0.75$: \textbf{in}. Intersection $\max(-0.75,-0.75)=-0.75$: \textbf{in}. $A-B=\max(-0.75,+0.75)=0.75$: \textbf{out}.
+\step{3}{Evaluate at $\mathbf{q}=(-0.5,0,0)$.} $f_A=-0.75$ (inside A); $f_B=(-1.5)^2-1=1.25$ (outside B).
+\step{4}{Combine.} Union $-0.75$: \textbf{in}. Intersection $1.25$: \textbf{out}. $A-B=\max(-0.75,-1.25)=-0.75$: \textbf{in}.
+\begin{checkbox}
+Common sense: $\mathbf{p}$ is in both spheres, so it is in the union and the intersection, but $A-B$ carves B away. $\mathbf{q}$ is only in A, so it is in the union and in $A-B$ but not the intersection. \text{\ding{51}}
+\end{checkbox}
+
+\subsection*{P2.2 · Normals both ways}
+\step{1}{Cross product.} $(\mathbf{b}-\mathbf{a})\times(\mathbf{c}-\mathbf{a})=(1,0,0)\times(0,1,0)=(0\cdot0-0\cdot1,\ 0\cdot0-1\cdot0,\ 1\cdot1-0\cdot0)=(0,0,1)$.
+\step{2}{Gradient.} The triangle lies in the plane $z=0$, so $f=z$ and $\nabla f=(0,0,1)$. Same answer.
+\step{3}{Order matters.} $(\mathbf{c}-\mathbf{a})\times(\mathbf{b}-\mathbf{a})=(0,0,-1)$: vertex order (counter-clockwise from the front) decides which side is the front.
+
+\subsection*{P2.3 · Sphere of radius 2, both ways}
+Implicit: $x^2+y^2+z^2-4=0$. Parametric: $\mathbf{f}(\theta,\varphi)=(2\sin\theta\cos\varphi,\ 2\sin\theta\sin\varphi,\ 2\cos\theta)$, $\theta\in[0,\pi]$, $\varphi\in[0,2\pi)$. The \textbf{parametric} one gives UVs for free: $(u,v)=(\varphi/2\pi,\ \theta/\pi)$, with a seam at $\varphi=0$ and squeezing at the poles.
+
+\subsection*{P2.4 · Sphere tracing}
+\step{1}{Start.} $\mathbf{p}_0=\mathbf{0}$: $f=\|(0,0,-10)\|-2=8$. Nothing is closer than 8, so step 8: $\mathbf{p}_1=(0,0,8)$.
+\step{2}{Next.} $f(\mathbf{p}_1)=\|(0,0,-2)\|-2=0<\varepsilon$: \textbf{hit at $t=8$}.
+\step{3}{Why safe.} $f(\mathbf{p})$ is the distance to the nearest surface, so a ball of that radius around $\mathbf{p}$ is empty: stepping that far cannot jump over anything.
+\step{4}{Why a fixed step is worse.} Small steps waste time in empty space; large steps can jump straight over thin objects.
+
+\subsection*{P2.5 · Closed by construction}
+Every point in space has a sign, so the boundary between ``negative'' and ``positive'' always encloses a region; there is nowhere for a hole to appear. A mesh is only a list of triangles: forget one and there is a crack, so closedness must be checked separately.
+
+%=====================================================================
+\chap{Q3 · Orthographic vs perspective ray generation (solutions)}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{Camera frame:} $\mathbf{w}=-\mathbf{g}/\|\mathbf{g}\|$, $\mathbf{u}=\dfrac{\mathbf{t}\times\mathbf{w}}{\|\mathbf{t}\times\mathbf{w}\|}$, $\mathbf{v}=\mathbf{w}\times\mathbf{u}$. The camera looks along $-\mathbf{w}$.
+\item \textbf{Image plane:} $h=f\tan(\theta/2)$, $a=h\,n_x/n_y$; it spans $[-a,a]\times[-h,h]$.
+\item \textbf{Pixel centre:} $x_s=-a+2a\dfrac{i+0.5}{n_x}$, $y_s=-h+2h\dfrac{j+0.5}{n_y}$; world position $\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w}$.
+\item \textbf{Orthographic ray:} origin $\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v}$, direction $-\mathbf{w}$.
+\item \textbf{Perspective ray:} origin $\mathbf{e}$, direction $x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w}$.
+\item \textbf{Cross product:} $(a_1,a_2,a_3)\times(b_1,b_2,b_3)=(a_2b_3-a_3b_2,\ a_3b_1-a_1b_3,\ a_1b_2-a_2b_1)$.
+\end{itemize}
+\end{formulabox}
+
+\qrestate{Exam question (recap mock Q3)}{Camera frame $(\mathbf{u},\mathbf{v},\mathbf{w})$ at $\mathbf{e}$, image $n_x\times n_y$, plane at distance $f$, vertical FOV $\theta$. (a) Position of the centre of pixel $(i,j)$. (b) Ray origin and direction, orthographic and perspective. (c) How do the images differ?}
+
+\subsection*{(a) Pixel centre}
+\step{1}{How big is the plane?} The top edge, the eye and the centre of the plane form a right triangle with angle $\theta/2$ at the eye, adjacent side $f$ and opposite side $h$. So $\tan(\theta/2)=h/f$, i.e.\ $h=f\tan(\theta/2)$. Pixels are square, so the half width is $a=h\,n_x/n_y$.
+\step{2}{Where is pixel $(i,j)$?} The width $2a$ is split into $n_x$ equal columns. Column $i$'s centre is $i+0.5$ columns from the left edge $-a$:
+\[x_s=-a+2a\,\frac{i+0.5}{n_x},\qquad y_s=-h+2h\,\frac{j+0.5}{n_y}.\]
+\step{3}{In world space.} Move $f$ forward (along $-\mathbf{w}$), $x_s$ right and $y_s$ up: $\mathbf{s}=\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w}$.
+
+\subsection*{(b) The two rays}
+\begin{tabularx}{\linewidth}{|p{0.2\linewidth}|X|X|}
+\hline
+\rowcolor{headbg} & \textcolor{exred}{\textbf{Origin}} & \textcolor{exred}{\textbf{Direction}} \\ \hline
+Orthographic & $\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v}$ (one per pixel) & $-\mathbf{w}$ (same for all) \\ \hline
+Perspective & $\mathbf{e}$ (same for all) & $\mathbf{s}-\mathbf{e}=x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w}$ (one per pixel) \\ \hline
+\end{tabularx}
+
+\subsection*{(c) How the images differ}
+Orthographic rays are parallel, so an object covers the same pixels at any distance: sizes stay true and parallel lines stay parallel (good for measuring: CAD, plans). Perspective rays spread out from the eye, so a farther object covers fewer pixels and looks smaller; parallel lines meet at vanishing points (realistic: games, film). Draw the figure below (the model answer from Concept 2, section 2.6):
+\begin{center}\includegraphics[width=0.85\linewidth]{fig/camdraw.pdf}\end{center}
+
+\subsection*{P3.1 · Camera frame}
+\step{1}{Gaze and $\mathbf{w}$.} Looking from $(3,0,0)$ at the origin: $\mathbf{g}=(0,0,0)-(3,0,0)=(-3,0,0)$, so $\mathbf{w}=-\mathbf{g}/\|\mathbf{g}\|=(1,0,0)$.
+\step{2}{$\mathbf{u}$.} $\mathbf{t}\times\mathbf{w}=(0,1,0)\times(1,0,0)=(1\cdot0-0\cdot0,\ 0\cdot1-0\cdot0,\ 0\cdot0-1\cdot1)=(0,0,-1)$, already unit: $\mathbf{u}=(0,0,-1)$.
+\step{3}{$\mathbf{v}$.} $\mathbf{w}\times\mathbf{u}=(1,0,0)\times(0,0,-1)=(0\cdot(-1)-0\cdot0,\ 0\cdot0-1\cdot(-1),\ 1\cdot0-0\cdot0)=(0,1,0)$.
+\step{4}{Right-handed check.} $\mathbf{u}\times\mathbf{v}=(0,0,-1)\times(0,1,0)=(0\cdot0-(-1)\cdot1,\ (-1)\cdot0-0\cdot0,\ 0\cdot1-0\cdot0)=(1,0,0)=\mathbf{w}$ \text{\ding{51}}. Picture: standing on the $+x$ axis looking at the origin, your right hand points to $-z$.
+
+\subsection*{P3.2 · Ray numbers for pixel $(3,1)$}
+\step{1}{Plane.} $h=1\cdot\tan45^\circ=1$, $a=1\cdot4/2=2$.
+\step{2}{Centre.} $x_s=-2+4\cdot\frac{3.5}{4}=1.5$, $y_s=-1+2\cdot\frac{1.5}{2}=0.5$.
+\step{3}{Rays.} Orthographic: origin $(1.5,\,0.5,\,0)$, direction $(0,0,-1)$. Perspective: origin $(0,0,0)$, direction $(1.5,\,0.5,\,-1)$; length $\sqrt{2.25+0.25+1}=\sqrt{3.5}\approx1.871$, unit $\approx(0.802,\,0.267,\,-0.535)$.
+
+\subsection*{P3.3 · FOV}
+\step{1}{} $h=\tan30^\circ\approx0.5774$; $a=0.5774\cdot\frac{800}{600}\approx0.7698$.
+\step{2}{Pixel $(0,0)$.} $x_s=-0.7698+1.5396\cdot\frac{0.5}{800}\approx-0.7688$; $y_s=-0.5774+1.1547\cdot\frac{0.5}{600}\approx-0.5764$. Bottom-left, half a pixel in from the corner.
+
+\subsection*{P3.4 · Does $f$ change the image?}
+Orthographic: \textbf{no}. Every ray goes along $-\mathbf{w}$; moving the plane only slides each origin along its own ray. Perspective with $\theta$ fixed: \textbf{no}. $h$ and $a$ are both proportional to $f$, so each direction $x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w}$ is just scaled by the same factor; the rays point the same way. Only $\theta$ (zoom) changes the perspective image.
+
+\subsection*{P3.5 · Up hint parallel to $\mathbf{g}$}
+Then $\mathbf{t}$ is parallel to $\mathbf{w}$ and $\mathbf{t}\times\mathbf{w}=\mathbf{0}$, which cannot be normalised (division by 0). Geometrically: if you look straight up, ``up'' tells you nothing about which way is right.

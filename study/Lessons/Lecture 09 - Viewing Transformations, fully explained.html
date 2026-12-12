@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 9, fully explained</title>
+<meta name="claude:search" content="An interactive beginner guide to viewing transformations in computer graphics: why rasterization needs them, the five coordinate spaces, combining scale, rotate and translate in the right order, change of frame, the camera from eye, gaze and up, orthographic projection to the canonical view volume, the viewport, the full algorithm, the rasterization pipeline and the z-buffer. Each lesson has a draggable figure, a like-I'm-five explanation, a quick check and a model exam answer, plus a picture-book glossary and an exam question bank.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: patient tutor for a beginner, one idea per lesson, every number explained
+   IDEA: a picture book you can poke: each lesson is one spread with a figure that moves
+   PICTURE: large SVG figure per lesson, orange = the thing you are tracking
+   COLOUR and TYPE: sky field #4fb3e8, white, ink #10223a, orange #ff7a1a accent; Outfit + Inter
+   LAYOUT: lesson chips on top, figure left and words right, stacks under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f0f8);--sky:#4fb3e8;--soft:light-dark(#eaf5fc,#12263d);--line:light-dark(#c9dbe8,#2a4560);--or:#ff7a1a;--mut:light-dark(#4b6077,#9fb4c8);--good:#2e9d63;--bad:#d64545;--kid:light-dark(#fff4ea,#2a1c10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(5vw,16px);max-width:1240px;margin:auto}
+.top{background:var(--sky);color:#10223a}
+h1{font:600 clamp(30px,4vw,44px)/1.05 Outfit,sans-serif;margin:0 0 8px;text-wrap:balance}
+h2{font:600 28px/1.15 Outfit,sans-serif;margin:0 0 10px;text-wrap:balance}
+h3{font:600 19px/1.3 Outfit,sans-serif;margin:16px 0 4px}
+.formula{background:#fff7d6;color:#10223a;border:2px solid #e0a800;border-radius:6px;padding:12px 16px;margin-top:14px}
+.formula b.t{display:block;margin-bottom:4px}
+.formula ol{margin:0;padding-left:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.chips button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,dfn:focus-visible,summary:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.lesson{display:none}.lesson.on{display:block}
+.two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;aspect-ratio:1/1;background:var(--soft);border-radius:8px}
+.fig.wide{aspect-ratio:16/10}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 4.5em;gap:4px 10px;align-items:center;margin-top:10px}
+.ctl input[type=range]{width:100%;height:32px}
+.ctl output{font-weight:600;text-align:right;white-space:nowrap}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns button,.rev{font:600 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.btns button.alt{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+.kid{background:var(--kid);border:2px solid var(--or);border-radius:8px;padding:10px 14px;margin:0 0 12px}
+.kid b:first-child{color:var(--or)}
+.box{border-left:4px solid var(--sky);padding:8px 12px;margin:12px 0;background:var(--soft);border-radius:0 6px 6px 0}
+.box.why{border-color:var(--or)}
+.box.no{border-color:var(--bad)}
+.readout{font:600 16px Inter,sans-serif;margin:10px 0 0;color:var(--or)}
+.readout.ok{color:var(--good)}.readout.bad{color:var(--bad)}
+.chk{border:2px solid var(--good);border-radius:6px;padding:10px 14px;margin-top:14px}
+.ans{display:none;margin-top:8px}.ans.on{display:block}
+details.exam{border:2px solid var(--ink);border-radius:6px;padding:10px 14px;margin-top:14px}
+details.exam summary{font-weight:600;cursor:pointer;min-height:32px}
+dfn{font-style:normal;font-weight:600;border-bottom:2px dotted var(--or);cursor:pointer}
+.term{position:sticky;top:8px;z-index:5;display:none;border:2px solid var(--or);border-radius:8px;padding:10px 40px 10px 14px;margin:0 0 12px;background:var(--kid);box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.term.on{display:block}
+.term button{position:absolute;right:6px;top:6px;width:32px;height:32px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer}
+ul,ol{padding-left:22px;margin:6px 0}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px 22px}
+.gl div{border-top:2px solid var(--line);padding-top:8px}
+.gl b{display:block;font-family:Outfit,sans-serif;font-size:18px}
+.gl i{display:block;color:var(--mut);font-style:normal;margin-top:4px}
+.stage{cursor:pointer}
+.note{font-size:13px;color:var(--mut)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px}
+.bar{height:26px;border-radius:4px;color:#fff;font:600 13px Inter;display:flex;align-items:center;padding:0 8px;white-space:nowrap;margin:4px 0}
+.mono{font-variant-numeric:tabular-nums}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600}}
+@media(prefers-reduced-motion:no-preference){.lesson.on{animation:fade .25s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<div class="top"><div class="band">
+<h1>Lecture 9, Viewing Transformations, fully explained</h1>
+<p style="margin:0;max-width:72ch">Ten short lessons, one idea each. Every lesson starts with a <b>"like you're 5"</b> picture, then the real explanation, a figure you can drag, a quick check, and the answer you'd write on the final. Tap any word with an <b>orange dotted underline</b> to see what it means.</p>
+<div class="formula"><b class="t">Formulas you need to know (names and jobs only: the prof said no matrices, no change-of-frame maths, no inverses on the final)</b>
+<ol><li><b>Spaces, in order:</b> object → world → camera → canonical view volume [−1,1]³ → screen (pixels)</li>
+<li><b>The transformation between each pair:</b> model, camera, projection (orthographic or perspective), viewport</li>
+<li><b>The chain:</b> p<sub>screen</sub> = M<sub>vp</sub> · M<sub>proj</sub> · M<sub>cam</sub> · M<sub>model</sub> · p<sub>object</sub> (read right to left: the step next to p happens first)</li>
+<li><b>Order rule:</b> scaling and rotating happen around the origin (0, 0). So first get the point you want to stay still onto the origin, then scale or rotate, then move it where it belongs.</li></ol></div>
+</div></div>
+
+<div class="band">
+<div class="chips" id="chips" role="tablist" aria-label="Lessons"></div>
+<div class="term" id="term" aria-live="polite"><button type="button" id="termx" aria-label="Close">×</button><span id="termt"></span></div>
+
+<!-- L1 -->
+<section class="lesson" id="l1" data-t="1 Why">
+<h2>Lesson 1. Why do we need viewing transformations at all?</h2>
+<div class="two"><div>
+<div class="fig"><svg id="f1" viewBox="0 0 400 400" role="img" aria-label="Pixel grid with a triangle"></svg></div>
+<div class="btns"><button type="button" id="f1rt">Ray tracing way</button><button type="button" id="f1ra" class="alt">Rasterization way</button></div>
+<div class="ctl"><label for="f1s">Step</label><input type="range" id="f1s" min="0" max="64" value="0"><output id="f1o">0</output></div>
+<p class="readout" id="f1r"></p>
+</div><div>
+<div class="kid"><b>Like you're 5.</b> You want to colour a picture of a toy. <b>Way 1:</b> point at every square of your paper, one by one, and ask "what toy is behind this square?" <b>Way 2:</b> take each toy, figure out where it lands on the paper, and colour those squares. Way 2 is much faster, but first you must know <i>where each toy lands on the paper</i>. Working that out is what this whole lecture is about.</div>
+<p><b>In plain words.</b> <dfn data-g="raytracing">Ray tracing</dfn> loops over <dfn data-g="pixel">pixels</dfn>: for each pixel it shoots a ray and asks which object it hits. <dfn data-g="rasterization">Rasterization</dfn> turns this inside out: it loops over <dfn data-g="triangle">triangles</dfn> and asks which pixels each one covers.</p>
+<p>To answer "which pixels does this triangle cover?", we need the triangle's three corners (<dfn data-g="vertex">vertices</dfn>) written in <b>pixel coordinates</b>. But the model file stores them in the object's own coordinates. The <b>viewing transformations</b> are the chain of steps that carries each vertex from the file to the screen.</p>
+<div class="box"><b>Try it.</b> Pick "Ray tracing way" and drag the step slider: it tests the pixels one by one. Then pick "Rasterization way": step 1 moves the corners to the screen, step 2 draws a box around them, step 3 fills the pixels inside.</div>
+<div class="box why"><b>Why it matters for the exam.</b> Rasterization only works once every vertex is on the screen. The viewing transformations are the "get every vertex onto the screen" part. In the GPU pipeline they run in the <dfn data-g="vertexshader">vertex shader</dfn> (Lesson 9).</div>
+<div class="chk"><b>Quick check</b><p>Ray tracing asks "which object is behind this pixel?". What question does rasterization ask, and what does it need to know first?</p><button class="rev" type="button">Show answer</button><div class="ans">Rasterization asks "which pixels does this triangle cover?". To answer it, it must first know where the triangle's corners land on the screen, in pixel coordinates. Getting them there is the job of the viewing transformations.</div></div>
+<details class="exam"><summary>If the exam asks (model answer)</summary><p><b>Q: Why does rasterization need viewing transformations?</b><br>Rasterization works per triangle: it finds the pixels each triangle covers. For that, each vertex must be expressed in screen (pixel) coordinates. The viewing transformations (model, camera, projection, viewport) carry every vertex from its object coordinates to the screen; only then can the triangle be filled pixel by pixel.</p></details>
+</div></div></section>
+
+<!-- L2 -->
+<section class="lesson" id="l2" data-t="2 Five spaces">
+<h2>Lesson 2. The five spaces (who is measuring, and from where)</h2>
+<div class="two"><div>
+<div class="fig"><svg id="f2" viewBox="0 0 400 400" role="img" aria-label="The mug in the chosen space"></svg></div>
+<div class="btns" id="f2b"></div>
+<p class="readout" id="f2r"></p>
+</div><div>
+<div class="kid"><b>Like you're 5.</b> Where is your teddy bear? <b>You</b> say "in my hand". <b>Mum</b> says "in the kitchen, next to the fridge". <b>The photo</b> says "bottom-left of the picture". Same bear, three different answers, because each one measures from a different place. Each "place you measure from" is a <dfn data-g="space">space</dfn>.</div>
+<p><b>In plain words.</b> A space is a choice of <dfn data-g="origin">origin</dfn> (where 0 is) and <dfn data-g="axes">axes</dfn> (which way is right, up and forward). The same point gets different <dfn data-g="coordinates">coordinates</dfn> in each space. Click the buttons to follow the tip of a mug's handle through all five.</p>
+<table class="stack"><thead><tr><th>Space</th><th>Measured from</th><th>Why it exists</th></tr></thead><tbody>
+<tr><td><dfn data-g="objectspace">Object</dfn></td><td>The object's own centre</td><td>Easy to model: rotate and scale happen in place. One model can be reused.</td></tr>
+<tr><td><dfn data-g="worldspace">World</dfn></td><td>One spot in the scene (a corner of the room)</td><td>To put all objects, the camera and the lights together.</td></tr>
+<tr><td><dfn data-g="cameraspace">Camera</dfn></td><td>The camera's eye</td><td>Projection needs positions relative to the eye.</td></tr>
+<tr><td><dfn data-g="canonical">Canonical view volume</dfn></td><td>The centre of a standard cube from −1 to 1</td><td>A convention: the camera doesn't need to know the image size.</td></tr>
+<tr><td><dfn data-g="screenspace">Screen</dfn></td><td>The bottom-left pixel</td><td>Rasterization works on pixels.</td></tr></tbody></table>
+<p>The four arrows between them are the four transformations: <dfn data-g="model">model</dfn>, <dfn data-g="camera">camera</dfn>, <dfn data-g="projection">projection</dfn>, <dfn data-g="viewport">viewport</dfn>. The step-by-step version with every number is in Lesson 1 of the mug page (<i>Lesson 1 - Five Spaces</i> in the same folder).</p>
+<div class="chk"><b>Quick check</b><p>In which space is each sentence easiest to say? (a) "The handle is 1.5 to the right of the mug's centre." (b) "The mug is on the table, 2 m from the door." (c) "The mug is 3 m in front of me, a bit to my left." (d) "The handle tip is in pixel (6, 5)."</p><button class="rev" type="button">Show answer</button><div class="ans">(a) Object space, measured from the mug itself. (b) World space, measured from the room. (c) Camera space, measured from the eye. (d) Screen space, measured in pixels.</div></div>
+<details class="exam"><summary>If the exam asks (model answer)</summary><p><b>Q: Name the coordinate spaces and the transformations between them, in order, and say what each transformation does.</b><br>Object space → <b>model</b> transformation (places, turns and sizes the object in the scene) → world space → <b>camera</b> transformation (re-expresses every point relative to the camera's eye and axes) → camera space → <b>projection</b> (orthographic or perspective: squeezes everything the camera can see into the cube [−1,1]³) → canonical view volume → <b>viewport</b> transformation (stretches [−1,1]² onto the n<sub>x</sub> × n<sub>y</sub> pixel grid, keeps depth for the depth test) → screen space.</p></details>
+</div></div></section>
+
+<!-- L3 -->
+<section class="lesson" id="l3" data-t="3 Order matters">
+<h2>Lesson 3. Combining scale, rotate and translate: order matters</h2>
+<div class="two"><div>
+<div class="fig"><svg id="f3" viewBox="0 0 400 400" role="img" aria-label="Mug after the chosen transformations"></svg></div>
+<div class="btns"><button type="button" data-op="S">Scale ×2</button><button type="button" data-op="R">Rotate 90°</button><button type="button" data-op="T">Move by (3, 1)</button><button type="button" class="alt" id="f3u">Undo</button><button type="button" class="alt" id="f3c">Reset</button></div>
+<p class="readout" id="f3r"></p>
+</div><div>
+<div class="kid"><b>Like you're 5.</b> "Stretch" means "everything gets twice as far from the middle of the room". If your toy is <b>in</b> the middle, stretching just makes it bigger. If you first push the toy to the wall and <b>then</b> stretch, the toy gets bigger <i>and</i> gets pushed twice as far, through the wall!</div>
+<p><b>Goal (the prof's "mug" question):</b> make the mug <b>2× bigger</b>, <b>turned 90°</b> (handle pointing up), with its base centre at <b>(3, 1)</b>. The dashed green outline shows the target. Press the buttons in different orders and see which orders hit the target.</p>
+<ul><li><dfn data-g="scale">Scale</dfn> ×2: (x, y) → (2x, 2y). Everything doubles its distance from (0, 0).</li>
+<li><dfn data-g="rotate">Rotate</dfn> 90°: (x, y) → (−y, x). Everything turns a quarter turn around (0, 0), counter-clockwise.</li>
+<li><dfn data-g="translate">Translate</dfn> by (3, 1): (x, y) → (x + 3, y + 1). Everything slides; nothing turns or grows.</li></ul>
+<div class="box why"><b>The one rule behind it.</b> Scale and rotate both work <b>around the origin</b>. The mug starts with its centre <i>on</i> the origin, so scale and rotate it there first (it grows and turns in place), then translate it last. If you translate first, the scale also multiplies the <dfn data-g="offset">offset</dfn> (3, 1) → (6, 2), and the rotation swings the mug around the origin like a ball on a string.</div>
+<div class="box"><b>How it's written.</b> Doing A first, then B, then C is written <b>M = C · B · A</b>: the first step sits next to the point, on the right. So "scale, then rotate, then translate" is <b>M = T · R · S</b>. The readout under the figure writes your sequence this way.</div>
+<div class="chk"><b>Quick check</b><p>A mug centred at (0, 0) is moved to (2, 0) first, then scaled ×3. Where does its centre end up? Where should it be?</p><button class="rev" type="button">Show answer</button><div class="ans">Move: (0, 0) → (2, 0). Scale ×3: (2, 0) → (6, 0). It ends up at (6, 0), three times too far. With scale first: (0, 0) → (0, 0) → (2, 0), which is right.</div></div>
+<details class="exam"><summary>If the exam asks (model answer)</summary><p><b>Q: A mug is modelled centred at the origin. Make it twice as large and place it at (3, 1). Give the order of the transformations and explain why the order matters.</b><br>Scale first, then translate: M = T(3, 1) · S(2) (applied right to left). Scaling is about the origin, so it must be done while the mug is still centred there; it then grows in place. If we translated first, the mug would be at (3, 1) when scaled, and scaling would also double that offset: it would end at (6, 2). Matrix multiplication is not commutative: T·S ≠ S·T. The same holds for rotation: rotate before translating, or the mug swings around the origin.</p></details>
+</div></div></section>
+
+<!-- L4 -->
+<section class="lesson" id="l4" data-t="4 Change of frame">
+<h2>Lesson 4. Change of frame: the same point, measured by the camera (idea only)</h2>
+<div class="two"><div>
+<div class="fig"><svg id="f4" viewBox="0 0 400 400" role="img" aria-label="Point measured from the world and from the camera"></svg></div>
+<div class="ctl"><label for="f4x">Eye x</label><input type="range" id="f4x" min="0" max="5" step="0.5" value="3"><output id="f4xo"></output>
+<label for="f4y">Eye y</label><input type="range" id="f4y" min="0" max="4" step="0.5" value="1"><output id="f4yo"></output>
+<label for="f4a">Camera turn</label><input type="range" id="f4a" min="0" max="90" step="1" value="37"><output id="f4ao"></output></div>
+<div class="btns"><button type="button" id="f4p">Slide example (09 p. 13)</button><button type="button" class="alt" id="f4z">Camera not turned</button></div>
+<p class="readout" id="f4r"></p>
+</div><div>
+<div class="kid"><b>Like you're 5.</b> Your friend stands somewhere in the playground, turned a bit sideways. To tell them where the ball is, you don't say "3 steps from the gate". You say "<b>1 step to your left and 2 steps in front of you</b>", using <i>their</i> left and <i>their</i> front. That's a change of <dfn data-g="frame">frame</dfn>.</div>
+<p><b>In plain words.</b> A <dfn data-g="frame">frame</dfn> is an origin plus axes. The world frame has origin (0, 0) and axes x, y. The camera's frame has origin at the <dfn data-g="eye">eye</dfn> <b>e</b> and its own axes <b>u</b> (camera's right) and <b>v</b> (camera's up). The orange point <b>p</b> is always the world point (1, 2). Move or turn the camera and watch its camera coordinates change while the point stays still.</p>
+<div class="box"><b>How the camera numbers are read off.</b> Walk from the eye along <b>u</b> by p<sub>u</sub> steps, then along <b>v</b> by p<sub>v</sub> steps, and you land on p (the orange path). With the slide example, e = (3, 1), u = (0.8, 0.6), v = (−0.6, 0.8): (3, 1) + (−1)(0.8, 0.6) + 2(−0.6, 0.8) = (3 − 0.8 − 1.2, 1 − 0.6 + 1.6) = (1, 2). ✓ So p is (−1, 2) for the camera.</div>
+<div class="box why"><b>"Rotate first, then translate" (the prof's example).</b> To build the camera's frame from the world's: first <b>turn</b> the axes so x becomes u and y becomes v (the origin is still at (0, 0), so turning doesn't move it), then <b>move</b> the origin to e. That's F = T(e) · R. If you moved to e first and then turned, the turn would happen around the world origin and swing the eye somewhere else. It's the same rule as Lesson 3.</div>
+<div class="box no"><b>Not on the final:</b> deriving the change-of-frame matrix, inverting it, or solving equations for it. Know the idea and the order only.</div>
+<div class="chk"><b>Quick check</b><p>Press "Camera not turned" and set the eye at (3, 1). What are p's camera coordinates, and why is it just a subtraction?</p><button class="rev" type="button">Show answer</button><div class="ans">p − e = (1 − 3, 2 − 1) = (−2, 1). With no turn, the camera's right and up are the same as the world's x and y, so "measure from the eye" is just "subtract the eye's position".</div></div>
+<details class="exam"><summary>If the exam asks (model answer)</summary><p><b>Q: How is the camera's frame placed in the world, and why in that order?</b><br>The camera frame is an origin (the eye e) plus axes u, v (and w in 3D). It is obtained from the world frame by first rotating the axes to u, v, w, then translating the origin to e: F = T(e) R. Rotation must come first because it is about the origin; translating first would make the rotation swing the origin away from e. The camera transformation does the reverse: it expresses world points in this camera frame.</p></details>
+</div></div></section>
+
+<!-- L5 -->
+<section class="lesson" id="l5" data-t="5 Camera">
+<h2>Lesson 5. The camera transformation: eye, gaze and up</h2>
+<div class="two"><div>
+<div class="fig"><svg id="f5" viewBox="0 0 400 400" role="img" aria-label="Camera seen from above with its axes"></svg></div>
+<div class="ctl"><label for="f5g">Gaze direction</label><input type="range" id="f5g" min="0" max="355" step="5" value="90"><output id="f5go"></output></div>
+<p class="readout" id="f5r"></p>
+</div><div>
+<div class="kid"><b>Like you're 5.</b> To describe how someone holds a camera, you need three things: <b>where they stand</b> (eye), <b>where they point it</b> (gaze), and <b>which way is up</b> for them (up), so the photo isn't sideways. From those three, the camera knows its own right, up and backwards.</div>
+<p><b>In plain words.</b> The user gives:</p>
+<ul><li><b>e</b>, the <dfn data-g="eye">eye</dfn> position (where the camera is),</li><li><b>g</b>, the <dfn data-g="gaze">gaze</dfn> direction (where it looks),</li><li><b>t</b>, the <dfn data-g="viewup">view-up</dfn> vector (which way is up, usually straight up).</li></ul>
+<p>From these we build the camera's own axes (09 p. 27 to 33):</p>
+<ul><li><b>w</b> points <b>backwards</b>, opposite the gaze. Convention: the camera looks down its −w axis (−z in camera space).</li><li><b>u</b> points to the camera's <b>right</b> (perpendicular to up and to w).</li><li><b>v</b> is the camera's own <b>up</b>, perpendicular to both.</li></ul>
+<p>The figure looks down from the ceiling: drag the gaze and watch u and w turn with it. v points out of the screen, towards you (the ⊙ symbol).</p>
+<div class="box"><b>What the camera transformation does.</b> It re-writes every world point as "how far along u (right), v (up) and w (back) of the eye". After it, the eye is at (0, 0, 0) and the camera looks down −z. This is <dfn data-g="cameraspace">camera space</dfn>.</div>
+<div class="box no"><b>For reference only:</b> w = −g/‖g‖, u = (t × w)/‖t × w‖, v = w × u, and the matrix M<sub>cam</sub>. The prof said you don't need these formulas. Know the inputs (eye, gaze, up) and the job.</div>
+<div class="chk"><b>Quick check</b><p>Why do we need the view-up vector t at all? Eye and gaze tell us where the camera is and where it looks.</p><button class="rev" type="button">Show answer</button><div class="ans">Because the camera could still spin around its gaze direction, like tilting your phone sideways. The up vector fixes that spin, so "up" in the photo is the up we want.</div></div>
+<details class="exam"><summary>If the exam asks (model answer)</summary><p><b>Q: What is the camera transformation, what does it need, and what does it produce?</b><br>It takes points from world space to camera space. Input: the eye position e, the gaze direction g and the view-up vector t. From them we build an orthonormal frame: w opposite the gaze, u to the right (perpendicular to t and w), v the camera's up. The transformation expresses each world point relative to e along u, v, w, so in camera space the eye is at the origin looking down −z. We need it because projection is simple only relative to the camera.</p></details>
+</div></div></section>
+
+<!-- L6 -->
+<section class="lesson" id="l6" data-t="6 Projection">
+<h2>Lesson 6. Orthographic projection: squeeze the view box into the standard cube</h2>
+<div class="two"><div>
+<div class="fig"><svg id="f6" viewBox="0 0 400 400" role="img" aria-label="View box being moved and squeezed"></svg></div>
+<div class="btns"><button type="button" data-s="0">1. Camera space</button><button type="button" data-s="1" class="alt">2. Move centre to origin</button><button type="button" data-s="2" class="alt">3. Squeeze to [−1, 1]</button></div>
+<div class="ctl"><label for="f6l">Left l</label><input type="range" id="f6l" min="-6" max="2" step="1" value="0"><output id="f6lo"></output>
+<label for="f6rr">Right r</label><input type="range" id="f6rr" min="-2" max="6" step="1" value="4"><output id="f6ro"></output>
+<label for="f6b">Bottom b</label><input type="range" id="f6b" min="-6" max="2" step="1" value="-2"><output id="f6bo"></output>
+<label for="f6t">Top t</label><input type="range" id="f6t" min="-2" max="6" step="1" value="2"><output id="f6to"></output></div>
+<p class="readout" id="f6r"></p>
+</div><div>
+<div class="kid"><b>Like you're 5.</b> Whatever you see through a window, you copy onto a <b>standard-size postcard</b>. Big window or small window, it always goes on the same postcard. Later you can print the postcard at any size you like.</div>
+<p><b>In plain words.</b> The camera sees only a region called the <dfn data-g="viewvolume">view volume</dfn>. For an <dfn data-g="ortho">orthographic</dfn> camera it is a box with six walls: left l, right r, bottom b, top t, near n, far f (09 p. 36). The <dfn data-g="projection">projection</dfn> squeezes this box into the <dfn data-g="canonical">canonical view volume</dfn>, the cube from −1 to 1 in every direction. The figure shows x and y (z works the same way with n and f).</p>
+<h3>The two steps (09 p. 39 to 41)</h3>
+<ol><li><b>Move the box's centre to the origin.</b> Centre c = ((l + r)/2, (b + t)/2). Subtract it from every point.</li>
+<li><b>Scale it to size 2.</b> The box is r − l wide; the cube is 2 wide. Multiply x by 2/(r − l) and y by 2/(t − b).</li></ol>
+<div class="box why"><b>Wait, here we translate <i>before</i> scaling. Didn't Lesson 3 say scale first?</b> It's the same rule, not a different one. Scaling works around the origin, so first put the point that must stay still on the origin. The mug started <i>on</i> the origin, so we scaled first. This box starts <i>off</i> the origin, so we move its centre there first, then scale. Click steps 1, 2, 3 and watch.</div>
+<div class="box"><b>Orthographic vs perspective.</b> Orthographic keeps sizes (like parallel rays in ray tracing). <dfn data-g="persp">Perspective</dfn> (lecture 12) first squeezes the pyramid-shaped view volume into a box, so far things get smaller (divide by depth), then does exactly these two steps.</div>
+<div class="chk"><b>Quick check</b><p>The view box is l = 0, r = 4, b = −2, t = 2. Where does the camera-space point (3, 1) land in the canonical square?</p><button class="rev" type="button">Show answer</button><div class="ans">Centre c = ((0 + 4)/2, (−2 + 2)/2) = (2, 0). Move: (3 − 2, 1 − 0) = (1, 1). Scale: width 4 so ×2/4 = ×0.5; height 4 so ×0.5. Result (0.5, 0.5). Set the sliders to those numbers to check: the orange point lands there.</div></div>
+<details class="exam"><summary>If the exam asks (model answer)</summary><p><b>Q: What does the orthographic projection transformation do?</b><br>It maps the camera's view volume, the box [l, r] × [b, t] × [n, f] in camera space, onto the canonical view volume [−1, 1]³. First it translates the box so its centre ((l+r)/2, (b+t)/2, (n+f)/2) is at the origin, then it scales each axis so the box has size 2 (factors 2/(r−l), 2/(t−b), 2/(n−f)). Sizes do not change with distance (unlike perspective). Everything outside the cube is not visible. Depth is kept for the depth test.</p></details>
+</div></div></section>
+
+<!-- L7 -->
+<section class="lesson" id="l7" data-t="7 Viewport">
+<h2>Lesson 7. The viewport: from the standard square to real pixels</h2>
+<div class="two"><div>
+<div class="fig"><svg id="f7" viewBox="0 0 400 400" role="img" aria-label="Pixel grid with the chosen point"></svg></div>
+<div class="ctl"><label for="f7n">Width n<sub>x</sub></label><input type="range" id="f7n" min="2" max="16" step="1" value="8"><output id="f7no"></output>
+<label for="f7m">Height n<sub>y</sub></label><input type="range" id="f7m" min="2" max="16" step="1" value="6"><output id="f7mo"></output>
+<label for="f7x">Canonical x</label><input type="range" id="f7x" min="-1" max="1" step="0.05" value="0.5"><output id="f7xo"></output>
+<label for="f7y">Canonical y</label><input type="range" id="f7y" min="-1" max="1" step="0.05" value="0"><output id="f7yo"></output></div>
+<p class="readout" id="f7r"></p>
+</div><div>
+<div class="kid"><b>Like you're 5.</b> The postcard from Lesson 6 now gets printed. The printer stretches it to fill the paper you have: a tiny sticker or a big poster. The picture is the same; only the size of the paper changes.</div>
+<p><b>In plain words.</b> The <dfn data-g="viewport">viewport transformation</dfn> stretches the square [−1, 1]² onto the image's <dfn data-g="pixel">pixel</dfn> grid of n<sub>x</sub> × n<sub>y</sub> pixels (the <dfn data-g="resolution">resolution</dfn>). −1 goes to the left/bottom edge of the image, +1 to the right/top edge. Depth z is kept as it is, for the depth test (09 p. 49).</p>
+<div class="box"><b>The numbers (09 p. 46 to 49).</b> x<sub>screen</sub> = (n<sub>x</sub>/2) · x + (n<sub>x</sub> − 1)/2, and the same for y with n<sub>y</sub>. It is a <b>scale</b> (by n<sub>x</sub>/2), then a <b>translate</b>. Why the "− 1"? Pixel centres sit at whole numbers 0, 1, 2, …, so the image's left edge is at −0.5 (09 p. 8: "x = −0.5"). Example: n<sub>x</sub> = 8, x = 0.5 gives 4 · 0.5 + 3.5 = 5.5, on the border between pixels 5 and 6.</div>
+<div class="box why"><b>Why have a separate viewport step?</b> This is the payoff of the canonical view volume: the viewport is the <b>only</b> step that knows the image size. Resize the window and only this step changes. Model, camera and projection stay the same. (If the window's shape changes, the projection's box should change too, so circles stay round: the "aspect ratio" from A5.)</div>
+<div class="chk"><b>Quick check</b><p>n<sub>x</sub> = 8. Which x<sub>screen</sub> do the canonical values −1, 0 and +1 give? What do they mean?</p><button class="rev" type="button">Show answer</button><div class="ans">4·(−1) + 3.5 = −0.5 (left edge of pixel 0, the image's left edge). 4·0 + 3.5 = 3.5 (the middle of the image, between pixels 3 and 4). 4·1 + 3.5 = 7.5 (right edge of pixel 7, the image's right edge).</div></div>
+<details class="exam"><summary>If the exam asks (model answer)</summary><p><b>Q: What does the viewport transformation do, and what changes if the window is resized?</b><br>It maps the canonical square [−1, 1]² to the n<sub>x</sub> × n<sub>y</sub> pixel grid: a scale by n<sub>x</sub>/2, n<sub>y</sub>/2 then a translation, so −1 lands on the image's left/bottom edge and +1 on the right/top edge. z is kept for the depth test. When the window is resized, only the viewport changes (plus the projection's aspect ratio if the shape changes): this is why the canonical view volume decouples the camera from the output resolution.</p></details>
+</div></div></section>
+
+<!-- L8 -->
+<section class="lesson" id="l8" data-t="8 Algorithm">
+<h2>Lesson 8. The whole algorithm, and why we multiply the matrices first</h2>
+<div class="two"><div>
+<div class="fig wide" style="aspect-ratio:auto;min-height:340px;padding:16px">
+<ol id="f8" style="margin:0;padding-left:26px"></ol></div>
+<div class="btns"><button type="button" id="f8n">Next step</button><button type="button" class="alt" id="f8r">Start over</button></div>
+<p class="readout" id="f8t"></p>
+<h3>Why combine first? (09 p. 53)</h3>
+<div class="ctl"><label for="f8c">Points n</label><input type="range" id="f8c" min="1" max="100" step="1" value="10"><output id="f8co"></output></div>
+<div id="f8bars"></div>
+</div><div>
+<div class="kid"><b>Like you're 5.</b> You have 1,000 cookies to decorate: icing, then sprinkles, then a cherry. Instead of walking to three tables for every cookie, you build <b>one</b> machine that does all three, once, and push every cookie through it. Building the machine costs a little; it saves a lot.</div>
+<p><b>In plain words.</b> Slide 52's algorithm, one step at a time (press "Next step"):</p>
+<ul><li>The <dfn data-g="viewport">viewport</dfn>, <dfn data-g="projection">projection</dfn> and <dfn data-g="camera">camera</dfn> matrices are the same for every object, so build them once and multiply them into one matrix M.</li>
+<li>Each object has its own <dfn data-g="model">model</dfn> matrix, so per object: M<sub>final</sub> = M · M<sub>model</sub>.</li>
+<li>Then every vertex is multiplied by M<sub>final</sub>: <b>one</b> matrix multiply per vertex instead of four.</li></ul>
+<div class="box"><b>The counting (2D, 3 transformations).</b> A 2 × 2 <dfn data-g="matrix">matrix</dfn> times a point costs 4 multiplications. One at a time: 3 transformations × 4 = 12 per point, so <b>12n</b>. Combine first: two 2 × 2 matrix products cost 8 + 8 = 16, once, then 4 per point: <b>16 + 4n</b>. Already at n = 3 points, combining wins. Drag the slider.</div>
+<div class="box why"><b>Why combining is allowed:</b> matrix multiplication is <b>associative</b>: (L<sub>3</sub>L<sub>2</sub>L<sub>1</sub>)X = L<sub>3</sub>(L<sub>2</sub>(L<sub>1</sub>X)), so you can put the brackets anywhere. It is <b>not commutative</b>: you can't swap the order (Lesson 3).</div>
+<div class="chk"><b>Quick check</b><p>Why is M = M<sub>vp</sub>M<sub>orth</sub>M<sub>cam</sub> built outside the "for each model" loop, but M<sub>model</sub> inside it?</p><button class="rev" type="button">Show answer</button><div class="ans">Viewport, projection and camera are the same for every object in the frame, so computing them once saves work. Each object sits in a different place in the world, so each needs its own model matrix.</div></div>
+<details class="exam"><summary>If the exam asks (model answer)</summary><p><b>Q: Describe the algorithm that draws a scene with the viewing transformations.</b><br>1. Build the viewport matrix M<sub>vp</sub> from the image size. 2. Build the projection matrix (M<sub>orth</sub>, or perspective) from the view volume. 3. Build the camera matrix M<sub>cam</sub> from eye, gaze and up. 4. Multiply once: M = M<sub>vp</sub>M<sub>orth</sub>M<sub>cam</sub>. 5. For each model: build its model matrix M<sub>model</sub> and M<sub>final</sub> = M · M<sub>model</sub>. 6. For every vertex p of each primitive: p<sub>final</sub> = M<sub>final</sub> p. 7. Rasterize the primitives. Combining matrices first is valid because matrix multiplication is associative, and it saves work: one multiply per vertex.</p></details>
+</div></div></section>
+
+<!-- L9 -->
+<section class="lesson" id="l9" data-t="9 Pipeline + z-buffer">
+<h2>Lesson 9. Where this happens in the rasterization pipeline, and the z-buffer</h2>
+<div class="fig wide" style="aspect-ratio:auto;height:190px"><svg id="f9" viewBox="0 0 1000 190" role="img" aria-label="Pipeline stages, click one"></svg></div>
+<p class="readout" id="f9r">Click a stage.</p>
+<div class="two" style="margin-top:14px"><div>
+<h3>The z-buffer, one pixel at a time</h3>
+<div class="fig wide" style="aspect-ratio:auto;min-height:220px;padding:14px"><div id="fz"></div></div>
+<div class="btns"><button type="button" id="fzn">Next fragment</button><button type="button" class="alt" id="fzs">New order</button><button type="button" class="alt" id="fzo">Depth test: ON</button></div>
+<h3>Why the z-buffer can fight: limited precision</h3>
+<div class="ctl"><label for="fzb">Bits stored</label><input type="range" id="fzb" min="4" max="14" step="1" value="8"><output id="fzbo"></output></div>
+<p class="readout" id="fzr"></p>
+</div><div>
+<div class="kid"><b>Like you're 5.</b> A factory line: the first worker moves each corner to the right place (that's where Lessons 2 to 7 happen), a machine finds which squares each triangle covers, the second worker paints each square, and a guard at the end only lets the paint through if nothing closer was already painted there. That guard keeps a notebook of "closest so far" for every square: the <dfn data-g="zbuffer">z-buffer</dfn>.</div>
+<p><b>Programmable vs fixed-function.</b> <dfn data-g="programmable">Programmable</dfn> stages run a little program you write (a <dfn data-g="shader">shader</dfn>). <dfn data-g="fixed">Fixed-function</dfn> stages are built into the hardware; you can only switch options. In the diagram, blue stages are programmable and grey ones are fixed.</p>
+<div class="box"><b>Where the viewing transformations live.</b> Model, camera and projection are applied in the <dfn data-g="vertexshader">vertex shader</dfn> (it must output each vertex in the canonical view volume). The viewport mapping (and the perspective divide) is done by the fixed-function part before rasterization. In A5: "all transformations must be applied in the shaders".</div>
+<div class="box"><b>Output merging and the z-buffer.</b> For each pixel we store the depth of the closest fragment so far, starting at "infinitely far". A new <dfn data-g="fragment">fragment</dfn> is drawn only if it is closer; then its depth is stored. So the closest surface wins, <b>whatever order</b> the triangles come in. Try "New order".</div>
+<div class="box no"><b>Problems of the z-buffer.</b> (1) <b>Limited precision, z-fighting:</b> two surfaces at almost the same depth get the same stored number and flicker (drag the bits slider). (2) With perspective, precision is uneven: worse far away; keep the near plane not too close. (3) <b>Transparency:</b> it keeps only one closest colour; see-through objects must be sorted and drawn back to front. (4) Extra memory, and fragments that are shaded and then thrown away.</div>
+<div class="chk"><b>Quick check</b><p>Fragments for one pixel arrive: yellow (0.6), purple (0.9), cyan (0.2), orange (0.4). Smaller = closer. Which colour is left? What if the depth test is off?</p><button class="rev" type="button">Show answer</button><div class="ans">With the test: yellow (store 0.6), purple 0.9 is farther so discard, cyan 0.2 is closer so draw (store 0.2), orange 0.4 is farther so discard. Cyan stays. With the test off, the last one drawn wins: orange.</div></div>
+<details class="exam"><summary>If the exam asks (model answer)</summary><p><b>Q: Which stages of the rasterization pipeline are programmable and which are fixed? What is the z-buffer and what problems does it have?</b><br>Programmable: the vertex shader (transforms each vertex with the model, camera and projection matrices into the canonical view volume) and the fragment shader (computes each fragment's colour). Fixed-function: primitive assembly and clipping, rasterization (viewport mapping, finding covered pixels, interpolating vertex values) and output merging (depth test and blending, configurable only). The z-buffer stores per pixel the depth of the closest fragment so far; a fragment is written only if it is closer, so visibility is correct in any drawing order. Problems: limited precision causes z-fighting between nearly coplanar surfaces (worse far away with perspective), transparency needs back-to-front sorting, and it costs memory and wasted shading.</p></details>
+</div></div></section>
+
+<!-- L10 -->
+<section class="lesson" id="l10" data-t="10 Exam practice">
+<h2>Lesson 10. Exam practice: questions the prof could ask</h2>
+<p>Try each one out loud or on paper first, then open the answer. These are original practice questions based on the lecture and the prof's hints, not leaked questions.</p>
+<div id="qb"></div>
+</section>
+
+<!-- L11 -->
+<section class="lesson" id="l11" data-t="Every word">
+<h2>Every word, explained like you're 5</h2>
+<p>Each word has a picture-book version first, then the grown-up meaning underneath.</p>
+<div class="gl" id="gl"></div>
+</section>
+
+<div class="nav"><button type="button" class="rev" id="prev">← Previous lesson</button><button type="button" class="rev" id="next">Next lesson →</button></div>
+<p class="note" style="margin-top:18px">Figures are in 2D so you can see everything; 3D works the same way with one more axis. Page numbers like "09 p. 39" are pages of the lecture PDF.</p>
+</div>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const f2=x=>{const r=Math.round(x*100)/100;return Object.is(r,-0)?'0':String(r)};
+const P=p=>'('+f2(p[0])+', '+f2(p[1])+')';
+function frame(v,W=400,H=400,pad=26){const[x0,x1,y0,y1]=v;return{X:x=>pad+(x-x0)/(x1-x0)*(W-2*pad),Y:y=>H-pad-(y-y0)/(y1-y0)*(H-2*pad)}}
+function grid(v,F,st=1,axes=true){const[x0,x1,y0,y1]=v;let g='';for(let x=Math.ceil(x0/st)*st;x<=x1+1e-9;x+=st)g+=`<line x1="${F.X(x)}" y1="${F.Y(y0)}" x2="${F.X(x)}" y2="${F.Y(y1)}" stroke="var(--line)"/>`;for(let y=Math.ceil(y0/st)*st;y<=y1+1e-9;y+=st)g+=`<line x1="${F.X(x0)}" y1="${F.Y(y)}" x2="${F.X(x1)}" y2="${F.Y(y)}" stroke="var(--line)"/>`;if(axes&&x0<=0&&x1>=0&&y0<=0&&y1>=0)g+=`<line x1="${F.X(x0)}" y1="${F.Y(0)}" x2="${F.X(x1)}" y2="${F.Y(0)}" stroke="var(--ink)" stroke-width="1.6"/><line x1="${F.X(0)}" y1="${F.Y(y0)}" x2="${F.X(0)}" y2="${F.Y(y1)}" stroke="var(--ink)" stroke-width="1.6"/>`;return g}
+function arrow(x1,y1,x2,y2,c,lab,w=3){const a=Math.atan2(y2-y1,x2-x1),h=11;return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/><polygon points="${x2},${y2} ${x2-h*Math.cos(a-0.4)},${y2-h*Math.sin(a-0.4)} ${x2-h*Math.cos(a+0.4)},${y2-h*Math.sin(a+0.4)}" fill="${c}"/>`+(lab?`<text x="${x2+8*Math.cos(a)}" y="${y2+8*Math.sin(a)+5}" font-size="15" font-weight="600" fill="${c}" text-anchor="middle">${lab}</text>`:'')}
+const lbl=(x,y,t,c='var(--ink)',s=13,a='start')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" text-anchor="${a}" paint-order="stroke" stroke="var(--soft)" stroke-width="4">${t}</text>`;
+const MUG=[[-1,0],[1,0],[1,2],[-1,2]],HD=[1.5,1];
+function mug(F,pts,h,o={}){const c=o.c||'var(--sky)';let g=`<polygon points="${pts.map(p=>F.X(p[0])+','+F.Y(p[1])).join(' ')}" fill="${o.fill===false?'none':c}" fill-opacity="${o.op??.55}" stroke="${o.st||'var(--ink)'}" stroke-width="2" ${o.dash?'stroke-dasharray="6 4"':''}/>`;const r=pts[1],t=pts[2],m=[(r[0]+t[0])/2,(r[1]+t[1])/2];g+=`<line x1="${F.X(m[0])}" y1="${F.Y(m[1])}" x2="${F.X(h[0])}" y2="${F.Y(h[1])}" stroke="${o.st||'var(--ink)'}" stroke-width="3" ${o.dash?'stroke-dasharray="6 4"':''}/>`;if(!o.noH)g+=`<circle cx="${F.X(h[0])}" cy="${F.Y(h[1])}" r="7" fill="var(--or)" stroke="#fff" stroke-width="2"/>`;return g}
+
+/* glossary: [title, like-5, grown-up] */
+const G={
+space:['Space (coordinate system)','"Where is the teddy?" depends on who answers: you, mum, or the photo. Each "who is measuring, and from where" is a space.','A choice of origin and axes. The same point has different coordinates in different spaces.'],
+origin:['Origin','The "start" spot where you begin counting steps.','The point (0, 0) (or (0, 0, 0)) of a space.'],
+axes:['Axes','The directions you count steps in: steps to the right, steps up, steps forward.','The directions of a space: x (right), y (up), z (depth).'],
+coordinates:['Coordinates','"3 steps right, 2 steps up" written as (3, 2).','The numbers saying how far a point is from the origin along each axis.'],
+frame:['Frame','A starting spot plus your own idea of right and up. Your friend facing the slide has a different frame from you facing the swings.','An origin plus a set of axes (a basis). Camera frame: origin e, axes u, v, w.'],
+vertex:['Vertex (plural vertices)','A corner of a shape, like the corners of a paper triangle.','A point stored in the model. Triangles are made of 3 vertices; transforming a model means transforming its vertices.'],
+triangle:['Triangle','The smallest flat shape. Every 3D model is built from lots of tiny triangles, like a mosaic.','The primitive that GPUs rasterize: 3 vertices.'],
+pixel:['Pixel','One tiny square of colour on your screen. A picture is a grid of them, like a mosaic of tiles.','One sample of the image; an n<sub>x</sub> × n<sub>y</sub> image has n<sub>x</sub>·n<sub>y</sub> pixels.'],
+resolution:['Resolution','How many tiles the mosaic has across and down.','Image size in pixels, n<sub>x</sub> × n<sub>y</sub>, e.g. 800 × 600.'],
+raytracing:['Ray tracing','For each tile of the mosaic, look through it and ask "what do I see?".','Rendering by shooting a ray through each pixel and finding the closest hit (A2 to A4).'],
+rasterization:['Rasterization','For each toy, find where it lands on the paper and colour those squares.','Rendering by projecting each triangle to the screen and finding the pixels it covers (A5).'],
+scale:['Scale','Stretch or shrink everything away from the middle of the room. ×2: everything twice as big and twice as far from the middle.','Multiply coordinates: (x, y) → (s<sub>x</sub>x, s<sub>y</sub>y). It is about the origin.'],
+rotate:['Rotate','Spin everything around the middle of the room, like a merry-go-round.','Turn about the origin: 90° counter-clockwise sends (x, y) → (−y, x).'],
+translate:['Translate','Slide everything over, without turning or stretching, like pushing a toy across the table.','Add an offset: (x, y) → (x + t<sub>x</sub>, y + t<sub>y</sub>).'],
+offset:['Offset','How far something is from the starting spot.','The vector from the origin (or a reference point) to the object.'],
+matrix:['Matrix (M)','A recipe card that says how to move every point. Following two recipe cards in a row can be written as one combined card.','A table of numbers; multiplying a point by it applies a transformation. Combining = multiplying matrices. Not on the final: the entries of M<sub>cam</sub>, M<sub>orth</sub>, M<sub>vp</sub>.'],
+objectspace:['Object space','The toy\'s own measuring: "the handle is 1.5 to the right of my middle".','Coordinates of a model around its own origin. Easy modelling; rotate and scale in place; reuse (instancing).'],
+worldspace:['World space','The whole room\'s measuring, from one corner, used for everyone.','One shared space where all objects, the camera and the lights are placed.'],
+cameraspace:['Camera space','Measuring from the camera\'s eye: "3 steps in front of me, 1 to my left".','Eye at the origin, axes u (right), v (up), w (back); the camera looks down −z.'],
+canonical:['Canonical view volume','The standard-size postcard everything gets copied onto, before printing.','The cube [−1, 1]³ (also called normalized device coordinates, NDC). A convention that decouples the camera from the output resolution.'],
+screenspace:['Screen space','Counting tiles on the final mosaic: "6 tiles from the left, 5 up".','Pixel coordinates; origin at the bottom-left pixel; depth z kept for the depth test.'],
+model:['Model transformation','Picking up the toy and putting it on the shelf: how big, which way it faces, where.','Object → world: usually scale, then rotate, then translate (M<sub>model</sub> = T R S).'],
+camera:['Camera transformation','Re-telling where everything is "from the camera\'s point of view".','World → camera: expresses each point relative to the eye along u, v, w. Built from eye, gaze and up.'],
+projection:['Projection','Copying what you see through the window onto the standard postcard.','Camera → canonical view volume: squeezes the view volume into [−1, 1]³ (orthographic or perspective).'],
+viewport:['Viewport transformation','Printing the postcard to fit the paper you have.','Canonical → screen: stretches [−1, 1]² onto the n<sub>x</sub> × n<sub>y</sub> pixel grid; keeps z.'],
+eye:['Eye e','Where the photographer stands.','The camera position in world coordinates; the origin of camera space.'],
+gaze:['Gaze g','Where the camera is pointing.','The viewing direction. w = −g/‖g‖ (w points backwards).'],
+viewup:['View-up t','Which way is "up" for the photographer, so the photo isn\'t sideways.','A vector giving the up direction; fixes the camera\'s spin around the gaze.'],
+viewvolume:['View volume','The part of the world you can see through the window.','The visible region: a box [l, r] × [b, t] × [n, f] (orthographic) or a frustum (perspective).'],
+ortho:['Orthographic projection','Far toys look just as big as near toys, like a building plan.','Projection without dividing by depth; all view rays parallel.'],
+persp:['Perspective projection','Far toys look smaller, like real eyes and photos.','Divides x and y by the depth; all view rays go through the eye (lecture 12).'],
+convention:['Convention','A rule everyone agrees on, like driving on the right.','An agreed choice, not forced by maths; e.g. using [−1, 1]³ or looking down −z.'],
+decouple:['Decouple','Untie two things so changing one doesn\'t change the other.','The camera set-up doesn\'t depend on the image size; only the viewport does.'],
+vertexshader:['Vertex shader','The first worker on the factory line: moves every corner to its place.','A programmable stage run once per vertex; applies M<sub>proj</sub>M<sub>cam</sub>M<sub>model</sub>; outputs the vertex in the canonical view volume.'],
+shader:['Shader','A tiny instruction card you write for one worker on the line.','A small program run by the GPU for each vertex or fragment.'],
+programmable:['Programmable stage','A worker who follows <i>your</i> instructions.','A pipeline stage that runs your shader code: vertex shader, fragment shader.'],
+fixed:['Fixed-function stage','A machine that always does the same job; you can only flip its switches.','Hardware stages: primitive assembly, clipping, rasterization, output merging (depth test, blending).'],
+fragment:['Fragment','One "maybe-paint this tile" ticket made by one triangle for one pixel.','A candidate pixel produced by rasterizing a triangle, with interpolated depth and values.'],
+zbuffer:['Z-buffer (depth buffer)','A notebook with one line per tile saying "the closest thing painted here so far was this far away".','A per-pixel array of depths; a fragment is kept only if closer than the stored depth.']
+};
+/* terms */
+const term=$('term'),termt=$('termt');
+document.addEventListener('click',e=>{const d=e.target.closest('dfn');if(!d)return;const g=G[d.dataset.g];if(!g)return;termt.innerHTML=`<b>${g[0]}.</b> <b style="color:var(--or)">Like you're 5:</b> ${g[1]}<br><b>Grown-up meaning:</b> ${g[2]}`;term.classList.add('on')});
+document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('dfn');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();d.click()}});
+document.querySelectorAll('dfn').forEach(d=>d.tabIndex=0);
+$('termx').addEventListener('click',()=>term.classList.remove('on'));
+$('gl').innerHTML=Object.values(G).map(([t,k,a])=>`<div><b>${t}</b>${k}<i>${a}</i></div>`).join('');
+/* reveal */
+document.addEventListener('click',e=>{const b=e.target.closest('.rev');if(!b||!b.nextElementSibling||!b.nextElementSibling.classList.contains('ans'))return;const a=b.nextElementSibling;a.classList.toggle('on');b.textContent=a.classList.contains('on')?'Hide answer':'Show answer'});
+
+/* ---------- L1 ---------- */
+const TRI=[[1.2,1],[7.3,2.4],[3,7.2]];
+function inTri(p){const[a,b,c]=TRI;const s=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);const d1=s(a,b,p),d2=s(b,c,p),d3=s(c,a,p);return!((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0))}
+let m1='rt';
+function draw1(){const k=+$('f1s').value,v=[0,8,0,8],F=frame(v);let g=grid(v,F,1,false);
+ const cell=(i,j,c,o)=>`<rect x="${F.X(i)}" y="${F.Y(j+1)}" width="${F.X(1)-F.X(0)}" height="${F.Y(0)-F.Y(1)}" fill="${c}" fill-opacity="${o}"/>`;
+ let msg='';
+ if(m1==='rt'){$('f1s').max=64;for(let n=0;n<Math.min(k,64);n++){const i=n%8,j=7-Math.floor(n/8);if(inTri([i+.5,j+.5]))g+=cell(i,j,'var(--or)',.7)}
+  g+=`<polygon points="${TRI.map(p=>F.X(p[0])+','+F.Y(p[1])).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  if(k<64){const i=k%8,j=7-Math.floor(k/8);g+=`<rect x="${F.X(i)}" y="${F.Y(j+1)}" width="${F.X(1)-F.X(0)}" height="${F.Y(0)-F.Y(1)}" fill="none" stroke="var(--or)" stroke-width="4"/>`;msg=`Testing pixel ${k+1} of 64: shoot a ray through its centre. ${inTri([i+.5,j+.5])?'It hits the triangle: colour it.':'It misses.'}`}else msg='All 64 pixels tested, one ray each. That is a lot of rays for one triangle.'}
+ else{$('f1s').max=3;const s=Math.min(k,3);
+  if(s>=1){g+=`<polygon points="${TRI.map(p=>F.X(p[0])+','+F.Y(p[1])).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;TRI.forEach(p=>g+=`<circle cx="${F.X(p[0])}" cy="${F.Y(p[1])}" r="7" fill="var(--or)" stroke="#fff" stroke-width="2"/>`)}
+  if(s>=2)g+=`<rect x="${F.X(1)}" y="${F.Y(8)}" width="${F.X(8)-F.X(1)}" height="${F.Y(1)-F.Y(8)}" fill="none" stroke="var(--sky)" stroke-width="3" stroke-dasharray="7 4"/>`;
+  if(s>=3)for(let i=1;i<8;i++)for(let j=1;j<8;j++)if(inTri([i+.5,j+.5]))g=cell(i,j,'var(--or)',.7)+g;
+  msg=['Step 0: the triangle is still in the model file, in object coordinates. Drag the slider.','Step 1: the viewing transformations move its 3 corners onto the screen (orange dots). This is what Lecture 9 is about.','Step 2: draw a box around the corners; only pixels in the box can be covered.','Step 3: fill the pixels whose centre is inside the triangle. Done, with no rays at all.'][s]}
+ $('f1').innerHTML=g;$('f1o').textContent=k;$('f1r').textContent=msg}
+$('f1s').addEventListener('input',draw1);
+$('f1rt').addEventListener('click',()=>{m1='rt';$('f1rt').className='';$('f1ra').className='alt';$('f1s').value=0;draw1()});
+$('f1ra').addEventListener('click',()=>{m1='ra';$('f1ra').className='';$('f1rt').className='alt';$('f1s').value=0;draw1()});
+
+/* ---------- L2 ---------- */
+const sc=p=>[p[0]*2+3,p[1]*2+1],ca=p=>[p[0]-4,p[1]-2],ka=p=>[p[0]/4,p[1]/4],vp=p=>[(p[0]+1)*4,(p[1]+1)*4];
+const SP=[['Object',[-4,4,-4,4],x=>x,'the mug\'s own centre'],['World',[-1,10,-1,10],sc,'the corner of the room'],['Camera',[-5,5,-5,5],x=>ca(sc(x)),'the eye at (4, 2)'],['Canonical',[-1.5,1.5,-1.5,1.5],x=>ka(ca(sc(x))),'the centre of the standard square'],['Screen',[0,8,0,8],x=>vp(ka(ca(sc(x)))),'the bottom-left pixel']];
+const SPmsg=['The artist builds the mug around its own origin: the middle of its base.','Model transformation: scale ×2, then move by (3, 1). (1.5, 1) → (3, 2) → (6, 3).','Camera transformation: measure from the eye e = (4, 2): (6, 3) − (4, 2) = (2, 1).','Projection: the camera sees −4 to 4; squeeze to −1 to 1 by dividing by 4: (0.5, 0.25).','Viewport: stretch −1..1 onto 0..8 pixels: (0.5 + 1) × 4 = 6, (0.25 + 1) × 4 = 5.'];
+let s2=0;$('f2b').innerHTML=SP.map((s,i)=>`<button type="button" data-i="${i}">${s[0]}</button>`).join('');
+function draw2(){const[n,v,f,who]=SP[s2],F=frame(v);let g=grid(v,F,(v[1]-v[0])>4?1:.5,s2!==4);
+ if(s2===3)g+=`<rect x="${F.X(-1)}" y="${F.Y(1)}" width="${F.X(1)-F.X(-1)}" height="${F.Y(-1)-F.Y(1)}" fill="none" stroke="var(--sky)" stroke-width="3" stroke-dasharray="6 4"/>`;
+ if(s2===2)g+=`<rect x="${F.X(-4)}" y="${F.Y(4)}" width="${F.X(4)-F.X(-4)}" height="${F.Y(-4)-F.Y(4)}" fill="none" stroke="var(--sky)" stroke-width="3" stroke-dasharray="6 4"/>`+lbl(F.X(-4)+4,F.Y(4)+16,'what the camera sees');
+ const h=f(HD);g+=mug(F,MUG.map(f),h)+lbl(F.X(h[0])+10,F.Y(h[1])-10,'H '+P(h),'var(--or)',15);
+ [...$('f2b').children].forEach((b,i)=>b.className=i===s2?'':'alt');
+ $('f2').innerHTML=g;$('f2r').textContent=`${n} space (measured from ${who}): H = ${P(h)}. ${SPmsg[s2]}`}
+$('f2b').addEventListener('click',e=>{const b=e.target.closest('button');if(b){s2=+b.dataset.i;draw2()}});
+
+/* ---------- L3 ---------- */
+const OPS={S:p=>[2*p[0],2*p[1]],R:p=>[-p[1],p[0]],T:p=>[p[0]+3,p[1]+1]};
+const NAME={S:'S',R:'R',T:'T'};let seq=[];
+const tgt=p=>OPS.T(OPS.R(OPS.S(p)));
+function draw3(){const v=[-8,8,-8,8],F=frame(v);let g=grid(v,F,1);
+ g+=mug(F,MUG.map(tgt),tgt(HD),{fill:false,st:'var(--good)',dash:1,noH:1})+lbl(F.X(tgt([0,0])[0])+6,F.Y(tgt([0,0])[1])+30,'target','var(--good)');
+ g+=mug(F,MUG,HD,{op:.15,noH:1});
+ const ap=p=>seq.reduce((q,o)=>OPS[o](q),p);let c=[0,0],path=[c];seq.forEach(o=>{c=OPS[o](c);path.push(c)});
+ g+=`<polyline points="${path.map(p=>F.X(p[0])+','+F.Y(p[1])).join(' ')}" fill="none" stroke="var(--or)" stroke-width="2" stroke-dasharray="4 4"/>`;
+ g+=mug(F,MUG.map(ap),ap(HD));const ce=ap([0,0]);g+=`<circle cx="${F.X(ce[0])}" cy="${F.Y(ce[1])}" r="5" fill="var(--ink)"/>`;
+ $('f3').innerHTML=g;
+ const ok=MUG.concat([HD]).every(p=>{const a=ap(p),b=tgt(p);return Math.abs(a[0]-b[0])<1e-9&&Math.abs(a[1]-b[1])<1e-9});
+ const r=$('f3r');const order=seq.length?seq.map(o=>({S:'scale',R:'rotate',T:'move'}[o])).join(', then '):'nothing yet';
+ const M=seq.length?'M = '+[...seq].reverse().map(o=>NAME[o]).join(' · '):'';
+ r.className='readout'+(seq.length?(ok?' ok':' bad'):'');
+ r.textContent=seq.length?`You did: ${order}. ${M}. Centre at ${P(ce)}. `+(ok?'✓ Hits the target!':(seq.length>=3?'✗ Not the target: look where the centre ended up.':'Keep going.')):'Press the buttons in any order. Faint mug = start, dashed green = target.'}
+document.querySelectorAll('#l3 [data-op]').forEach(b=>b.addEventListener('click',()=>{if(seq.length<6){seq.push(b.dataset.op);draw3()}}));
+$('f3u').addEventListener('click',()=>{seq.pop();draw3()});$('f3c').addEventListener('click',()=>{seq=[];draw3()});
+
+/* ---------- L4 ---------- */
+function draw4(){const ex=+$('f4x').value,ey=+$('f4y').value,ad=+$('f4a').value,a=ad*Math.PI/180;
+ const u=[Math.cos(a),Math.sin(a)],w=[-Math.sin(a),Math.cos(a)],p=[1,2],d=[p[0]-ex,p[1]-ey];
+ const pu=d[0]*u[0]+d[1]*u[1],pv=d[0]*w[0]+d[1]*w[1];
+ const v=[-1,6.5,-1,6.5],F=frame(v);let g=grid(v,F,1);
+ g+=lbl(F.X(0)+5,F.Y(0)+16,'world origin');
+ g+=arrow(F.X(ex),F.Y(ey),F.X(ex+1.6*u[0]),F.Y(ey+1.6*u[1]),'var(--sky)','u')+arrow(F.X(ex),F.Y(ey),F.X(ex+1.6*w[0]),F.Y(ey+1.6*w[1]),'var(--sky)','v');
+ const m=[ex+pu*u[0],ey+pu*u[1]];
+ g+=`<polyline points="${F.X(ex)},${F.Y(ey)} ${F.X(m[0])},${F.Y(m[1])} ${F.X(p[0])},${F.Y(p[1])}" fill="none" stroke="var(--or)" stroke-width="3" stroke-dasharray="6 4"/>`;
+ g+=`<circle cx="${F.X(ex)}" cy="${F.Y(ey)}" r="7" fill="var(--ink)"/>`+lbl(F.X(ex)+10,F.Y(ey)+18,'eye e '+P([ex,ey]));
+ g+=`<circle cx="${F.X(1)}" cy="${F.Y(2)}" r="8" fill="var(--or)" stroke="#fff" stroke-width="2"/>`+lbl(F.X(1)-10,F.Y(2)-12,'p','var(--or)',16,'end');
+ $('f4').innerHTML=g;$('f4xo').textContent=ex;$('f4yo').textContent=ey;$('f4ao').textContent=ad+'°';
+ $('f4r').textContent=`World: p = (1, 2), never changes. Camera: p = (${f2(pu)}, ${f2(pv)}), i.e. ${f2(Math.abs(pu))} along ${pu<0?'−':''}u, then ${f2(Math.abs(pv))} along ${pv<0?'−':''}v.`}
+['f4x','f4y','f4a'].forEach(i=>$(i).addEventListener('input',draw4));
+$('f4p').addEventListener('click',()=>{$('f4x').value=3;$('f4y').value=1;$('f4a').value=37;draw4();const a=Math.asin(.6),d=[-2,1];$('f4r').textContent='Slide example: e = (3, 1), u = (0.8, 0.6), v = (−0.6, 0.8) (a turn of about 37°). Camera coordinates of p = (1, 2): (−1, 2). (−2,1)·u = −1.6 + 0.6 = −1, (−2,1)·v = 1.2 + 0.8 = 2.'});
+$('f4z').addEventListener('click',()=>{$('f4a').value=0;draw4()});
+
+/* ---------- L5 ---------- */
+function draw5(){const gd=+$('f5g').value,a=gd*Math.PI/180,gv=[Math.cos(a),Math.sin(a)],wv=[-gv[0],-gv[1]],uv=[gv[1],-gv[0]];
+ const v=[-4,4,-4,4],F=frame(v);let g=grid(v,F,1,false);
+ const L=3.2,ang=0.45;g+=`<polygon points="${F.X(0)},${F.Y(0)} ${F.X(L*Math.cos(a+ang)/Math.cos(ang))},${F.Y(L*Math.sin(a+ang)/Math.cos(ang))} ${F.X(L*Math.cos(a-ang)/Math.cos(ang))},${F.Y(L*Math.sin(a-ang)/Math.cos(ang))}" fill="var(--sky)" fill-opacity=".25"/>`;
+ g+=lbl(F.X(2.4*gv[0]),F.Y(2.4*gv[1])+24,'what it sees','var(--ink)',13,'middle');
+ g+=arrow(F.X(0),F.Y(0),F.X(2.6*gv[0]),F.Y(2.6*gv[1]),'var(--or)','g (gaze)');
+ g+=arrow(F.X(0),F.Y(0),F.X(1.7*wv[0]),F.Y(1.7*wv[1]),'var(--sky)','w (back)');
+ g+=arrow(F.X(0),F.Y(0),F.X(1.7*uv[0]),F.Y(1.7*uv[1]),'var(--good)','u (right)');
+ g+=`<circle cx="${F.X(0)}" cy="${F.Y(0)}" r="13" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><circle cx="${F.X(0)}" cy="${F.Y(0)}" r="4" fill="var(--ink)"/>`+lbl(F.X(0)-16,F.Y(0)+30,'eye e, v = up (towards you)','var(--ink)',13,'middle');
+ g+=lbl(F.X(-3.9),F.Y(3.6),'seen from the ceiling, looking down','var(--mut)',13);
+ $('f5').innerHTML=g;$('f5go').textContent=gd+'°';
+ $('f5r').textContent=`g = ${P(gv)} → w = −g = ${P(wv)}, u = ${P(uv)} (the camera's right), v = straight up.`}
+$('f5g').addEventListener('input',draw5);
+
+/* ---------- L6 ---------- */
+let s6=0;const Q6=[3,1];
+function draw6(){let l=+$('f6l').value,r=+$('f6rr').value,b=+$('f6b').value,t=+$('f6t').value;
+ if(r<=l){r=l+1;$('f6rr').value=r}if(t<=b){t=b+1;$('f6t').value=t}
+ ['l','r','b','t'].forEach((k,i)=>$('f6'+k+'o').textContent=[l,r,b,t][i]);
+ const c=[(l+r)/2,(b+t)/2],sx=2/(r-l),sy=2/(t-b);
+ const tr=p=>s6===0?p:s6===1?[p[0]-c[0],p[1]-c[1]]:[(p[0]-c[0])*sx,(p[1]-c[1])*sy];
+ const v=s6===2?[-1.6,1.6,-1.6,1.6]:[-7,7,-7,7],F=frame(v);let g=grid(v,F,s6===2?.5:1);
+ if(s6===2)g+=`<rect x="${F.X(-1)}" y="${F.Y(1)}" width="${F.X(1)-F.X(-1)}" height="${F.Y(-1)-F.Y(1)}" fill="var(--good)" fill-opacity=".12" stroke="var(--good)" stroke-width="2"/>`;
+ const A=tr([l,b]),B=tr([r,t]);g+=`<rect x="${F.X(A[0])}" y="${F.Y(B[1])}" width="${F.X(B[0])-F.X(A[0])}" height="${F.Y(A[1])-F.Y(B[1])}" fill="var(--sky)" fill-opacity=".3" stroke="var(--ink)" stroke-width="2.5"/>`;
+ const C=tr(c);g+=`<circle cx="${F.X(C[0])}" cy="${F.Y(C[1])}" r="5" fill="var(--ink)"/>`+lbl(F.X(C[0])+7,F.Y(C[1])+16,'centre c');
+ const inside=Q6[0]>=l&&Q6[0]<=r&&Q6[1]>=b&&Q6[1]<=t,q=tr(Q6);
+ g+=`<circle cx="${F.X(q[0])}" cy="${F.Y(q[1])}" r="8" fill="var(--or)" stroke="#fff" stroke-width="2"/>`+lbl(F.X(q[0])+10,F.Y(q[1])-10,'q '+P(q),'var(--or)',15);
+ if(s6!==2)g+=lbl(F.X(A[0])+4,F.Y(B[1])-6,'view box');
+ $('f6').innerHTML=g;
+ document.querySelectorAll('#l6 [data-s]').forEach(x=>x.className=+x.dataset.s===s6?'':'alt');
+ const msg=[`Camera space. The box goes from l = ${l} to r = ${r} and b = ${b} to t = ${t}. The point q = (3, 1) is ${inside?'inside the box, so visible':'outside the box, so it will be cut away'}.`,
+ `Move: subtract c = ${P(c)}. q → (3 − ${f2(c[0])}, 1 − ${f2(c[1])}) = ${P(q)}. The box is now centred on the origin.`,
+ `Squeeze: x × 2/(r − l) = ×${f2(sx)}, y × 2/(t − b) = ×${f2(sy)}. q → ${P(q)}. The box is now exactly the green square [−1, 1]².${inside?'':' q lies outside it: not visible.'}`][s6];
+ $('f6r').textContent=msg}
+['f6l','f6rr','f6b','f6t'].forEach(i=>$(i).addEventListener('input',draw6));
+document.querySelectorAll('#l6 [data-s]').forEach(b=>b.addEventListener('click',()=>{s6=+b.dataset.s;draw6()}));
+
+/* ---------- L7 ---------- */
+function draw7(){const nx=+$('f7n').value,ny=+$('f7m').value,x=+$('f7x').value,y=+$('f7y').value;
+ $('f7no').textContent=nx;$('f7mo').textContent=ny;$('f7xo').textContent=f2(x);$('f7yo').textContent=f2(y);
+ const xs=nx/2*x+(nx-1)/2,ys=ny/2*y+(ny-1)/2,m=Math.max(nx,ny);
+ const v=[-0.5,m-0.5,-0.5,m-0.5],F=frame(v,400,400,34);let g='';
+ const pi=Math.min(nx-1,Math.max(0,Math.round(xs))),pj=Math.min(ny-1,Math.max(0,Math.round(ys)));
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const on=i===pi&&j===pj;g+=`<rect x="${F.X(i-.5)}" y="${F.Y(j+.5)}" width="${F.X(.5)-F.X(-.5)}" height="${F.Y(-.5)-F.Y(.5)}" fill="${on?'var(--or)':'var(--bg)'}" fill-opacity="${on?.45:1}" stroke="var(--line)"/>`;if(nx<=10&&ny<=10)g+=`<circle cx="${F.X(i)}" cy="${F.Y(j)}" r="2" fill="var(--mut)"/>`}
+ g+=`<rect x="${F.X(-.5)}" y="${F.Y(ny-.5)}" width="${F.X(nx-.5)-F.X(-.5)}" height="${F.Y(-.5)-F.Y(ny-.5)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+ if(nx<=12)for(let i=0;i<nx;i++)g+=lbl(F.X(i),F.Y(-.5)+16,i,'var(--mut)',12,'middle');
+ if(ny<=12)for(let j=0;j<ny;j++)g+=lbl(F.X(-.5)-6,F.Y(j)+4,j,'var(--mut)',12,'end');
+ g+=`<circle cx="${F.X(xs)}" cy="${F.Y(ys)}" r="8" fill="var(--or)" stroke="#fff" stroke-width="2"/>`;
+ $('f7').innerHTML=g;
+ $('f7r').textContent=`x: ${nx}/2 × ${f2(x)} + (${nx} − 1)/2 = ${f2(xs)};  y: ${ny}/2 × ${f2(y)} + (${ny} − 1)/2 = ${f2(ys)}. In pixel (${pi}, ${pj}).`}
+['f7n','f7m','f7x','f7y'].forEach(i=>$(i).addEventListener('input',draw7));
+
+/* ---------- L8 ---------- */
+const AL=[['Construct the viewport matrix M<sub>vp</sub>','From the image size n<sub>x</sub> × n<sub>y</sub> (Lesson 7). Same for the whole frame.'],
+['Construct the projection matrix M<sub>orth</sub>','From the view box l, r, b, t, n, f (Lesson 6). Same for the whole frame.'],
+['Construct the camera matrix M<sub>cam</sub>','From eye, gaze and up (Lesson 5). Same for the whole frame.'],
+['M = M<sub>vp</sub> M<sub>orth</sub> M<sub>cam</sub>','Multiply the three once. Read right to left: camera first, viewport last.'],
+['For each model: construct M<sub>model</sub>','Each object has its own size, turn and place (Lesson 3).'],
+['M<sub>final</sub> = M · M<sub>model</sub>','One matrix that takes this object straight from object space to pixels.'],
+['For every point p of each primitive: p<sub>final</sub> = M<sub>final</sub> p','One multiplication per vertex. In the GPU this is the vertex shader\'s job.'],
+['Rasterize the model','Now the corners are in pixels: find the covered pixels and colour them (Lesson 1, Lesson 9).']];
+let s8=-1;
+function draw8(){$('f8').innerHTML=AL.map((a,i)=>`<li style="padding:5px 8px;border-radius:6px;margin:2px 0;${i===s8?'background:var(--or);color:#fff':i<s8?'opacity:.6':''}${i>=4&&i<=7?';margin-left:'+(i>=6&&i<=6?36:18)+'px':''}">${a[0]}</li>`).join('');
+ $('f8t').innerHTML=s8<0?'Press "Next step".':`Step ${s8+1}: ${AL[s8][1]}`;
+ const n=+$('f8c').value,a=12*n,b=16+4*n,mx=Math.max(a,b);$('f8co').textContent=n;
+ $('f8bars').innerHTML=`<div class="bar" style="width:${Math.max(18,a/mx*100)}%;background:var(--bad)">one at a time: 12n = ${a}</div><div class="bar" style="width:${Math.max(18,b/mx*100)}%;background:var(--good)">combine first: 16 + 4n = ${b}</div>`}
+$('f8n').addEventListener('click',()=>{s8=Math.min(AL.length-1,s8+1);draw8()});$('f8r').addEventListener('click',()=>{s8=-1;draw8()});$('f8c').addEventListener('input',draw8);
+
+/* ---------- L9 ---------- */
+const ST=[['Vertex shader','prog','Runs once per vertex. Applies model, camera and projection: outputs the vertex in the canonical view volume [−1,1]³. All of Lessons 2 to 6 happen here.'],
+['Primitive assembly + clipping','fix','Groups vertices into triangles (every 3) and cuts away the parts outside the canonical view volume.'],
+['Rasterization','fix','Applies the viewport (Lesson 7) to get pixel positions, finds the pixels each triangle covers, and interpolates vertex values (colour, depth, normal) into fragments.'],
+['Fragment shader','prog','Runs once per fragment (candidate pixel): computes its colour, e.g. lighting.'],
+['Output merging','fix','Depth test with the z-buffer, then blending; writes the final colour into the framebuffer. Configurable only (A5 lets you write it as the "blending shader").']];
+let s9=-1;
+function draw9(){let g='';const w=180,gap=20;ST.forEach((s,i)=>{const x=10+i*(w+gap),pr=s[1]==='prog';g+=`<g class="stage" data-i="${i}" tabindex="0" role="button"><rect x="${x}" y="30" width="${w}" height="110" rx="10" fill="${pr?'var(--sky)':'var(--line)'}" fill-opacity="${pr?.85:.7}" stroke="${i===s9?'var(--or)':'var(--ink)'}" stroke-width="${i===s9?5:1.5}"/><text x="${x+w/2}" y="${s[0].length>18?72:82}" font-size="17" font-weight="600" text-anchor="middle" fill="#10223a">${s[0].length>18?s[0].replace(' + ','</text><text x="'+(x+w/2)+'" y="94" font-size="17" font-weight="600" text-anchor="middle" fill="#10223a">+ '):s[0]}</text><text x="${x+w/2}" y="125" font-size="13" text-anchor="middle" fill="#10223a">${pr?'programmable':'fixed-function'}</text></g>`;if(i<4)g+=arrow(x+w+2,85,x+w+gap-2,85,'var(--ink)','',2)});
+ g+=lbl(10,20,'Click a stage. Blue = programmable (you write a shader), grey = fixed-function.','var(--mut)',14);
+ $('f9').innerHTML=g;if(s9>=0)$('f9r').textContent=ST[s9][0]+': '+ST[s9][2]}
+$('f9').addEventListener('click',e=>{const s=e.target.closest('.stage');if(s){s9=+s.dataset.i;draw9()}});
+$('f9').addEventListener('keydown',e=>{const s=e.target.closest('.stage');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();s9=+s.dataset.i;draw9()}});
+let FR=[['red','#d64545',.7],['blue','#3b7dd8',.3],['green','#2e9d63',.5]],k9=0,zon=true;
+function drawz(){let st=Infinity,col='background';const rows=[];for(let i=0;i<k9;i++){const[n,c,d]=FR[i];let act;if(!zon||d<st){act=zon?`${d} < ${st===Infinity?'∞':st}: draw, store ${d}`:'test off: draw over it';st=zon?d:st;col=n}else act=`${d} > ${st}: discard`;rows.push(`<tr><td><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${c}"></span> ${n}</td><td class="mono">${d}</td><td>${act}</td></tr>`)}
+ $('fz').innerHTML=`<table><thead><tr><th>Fragment arrives</th><th>Depth</th><th>What the guard does</th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="3">Stored depth = ∞ (nothing drawn yet). Press "Next fragment".</td></tr>'}</tbody></table><p class="readout">Pixel shows: ${col}${k9===3?(zon?' (the closest one, whatever the order)':' (just the last one drawn: wrong if it is behind)'):''}</p>`}
+$('fzn').addEventListener('click',()=>{if(k9<3)k9++;drawz()});
+$('fzs').addEventListener('click',()=>{FR.push(FR.shift());if(Math.random()<.5)[FR[0],FR[1]]=[FR[1],FR[0]];k9=0;drawz()});
+$('fzo').addEventListener('click',()=>{zon=!zon;$('fzo').textContent='Depth test: '+(zon?'ON':'OFF');k9=0;drawz()});
+function drawb(){const b=+$('fzb').value,n=2**b,d1=.5017,d2=.5003,q1=Math.floor(d1*n),q2=Math.floor(d2*n);$('fzbo').textContent=b;
+ const r=$('fzr');r.className='readout '+(q1===q2?'bad':'ok');
+ r.textContent=`Wall at depth 0.5017, poster at 0.5003 (just in front; smaller = closer). With ${b} bits the buffer can store ${n} different depths: wall → ${q1}, poster → ${q2}. `+(q1===q2?'Same number! The GPU cannot tell which is in front: they flicker (z-fighting).':'Different numbers: the poster correctly wins.')}
+$('fzb').addEventListener('input',drawb);
+
+/* ---------- L10 ---------- */
+const QB=[
+['Name the coordinate spaces from a model to the image, in order, and the transformation between each pair. Say what each transformation does.','Object → (model: place, turn and size the object in the scene) → world → (camera: express points relative to the eye and its axes u, v, w) → camera → (projection, orthographic or perspective: squeeze the view volume into [−1,1]³) → canonical view volume → (viewport: stretch [−1,1]² onto the n<sub>x</sub> × n<sub>y</sub> pixels, keep z) → screen.'],
+['Why do we model objects in object space?','Each object is built around its own origin. Rotation and scaling act about the origin, so the object turns and grows in place, which makes modelling easy; and one model can be reused (instanced) many times with different model matrices.'],
+['What is the canonical view volume and why is it used?','The cube [−1,1]³. The projection maps everything the camera sees into it. It is a convention that decouples the camera from the output resolution: the viewport then scales it to any image size, so resizing the window only changes the viewport. It also gives one fixed region for clipping.'],
+['A mug is modelled centred at the origin. Make it 3 times larger and place its centre at (2, 5). Which order? What happens with the other order?','Scale first, then translate: M = T(2,5)·S(3). Centre: (0,0) → (0,0) → (2,5). ✓ Other order S(3)·T(2,5): (0,0) → (2,5) → (6,15): three times too far, because scaling is about the origin and also scales the offset.'],
+['You want the mug rotated 90° in place and moved to (3, 0). Why must you rotate before translating?','Rotation is about the origin. Rotating first turns the mug in place (it is centred on the origin), then T moves it: centre ends at (3,0). Translating first would put it at (3,0) and the rotation would swing it around the origin to (0,3).'],
+['The camera frame is obtained from the world frame by "rotate, then translate to e". Explain why that order.','The rotation turns the axes into u, v, w while the origin is still at (0,0), so the origin does not move. Then translating moves the origin to e. If we translated first, the rotation (about the world origin) would also move the origin away from e.'],
+['What does the camera transformation need as input, and what does it produce?','Input: eye e, gaze g, view-up t. It builds the camera axes (w opposite the gaze, u to the right, v up) and expresses every world point relative to e along u, v, w. Output: camera space, eye at the origin looking down −z.'],
+['Describe the orthographic projection transformation in words. Why is the translation done before the scaling here?','It maps the view box [l,r]×[b,t]×[n,f] to [−1,1]³: first translate the box centre ((l+r)/2,(b+t)/2,(n+f)/2) to the origin, then scale each axis so the box has size 2. Translation first because scaling is about the origin, and the box\'s centre (the point that should stay fixed) starts away from the origin.'],
+['Orthographic vs perspective projection: one difference and when objects look the same size.','Orthographic does not divide by depth: an object keeps its size at any distance (parallel view rays). Perspective divides x, y by depth: far objects look smaller (rays through the eye). Two equal objects at different depths look the same only in orthographic.'],
+['What does the viewport transformation do? The window changes from 800×600 to 1600×1200: which transformation(s) change?','It scales and translates [−1,1]² onto the pixel grid (−1 to the left/bottom edge, +1 to the right/top edge), keeping z. Only the viewport changes; the shape is still 4:3, so the projection (aspect ratio) can stay.'],
+['Why do we multiply M<sub>vp</sub>M<sub>orth</sub>M<sub>cam</sub>M<sub>model</sub> into one matrix before transforming the vertices?','Matrix multiplication is associative, so the product gives the same result. Combining costs a few matrix products once; after that each vertex needs one multiplication instead of four (2D example: 16 + 4n instead of 12n operations).'],
+['In which pipeline stage are the viewing transformations applied? Which stages are programmable?','Model, camera and projection: in the vertex shader (programmable), which outputs canonical coordinates. Viewport: fixed-function, before rasterization. Programmable: vertex and fragment shaders. Fixed: primitive assembly/clipping, rasterization, output merging.'],
+['Explain the z-buffer with three fragments, and name two problems.','Per pixel, store the closest depth so far (start at ∞). Red 0.7: draw, store 0.7. Blue 0.3: closer, draw, store 0.3. Green 0.5: farther, discard. Blue remains in any order. Problems: limited precision causes z-fighting for nearly equal depths; transparency needs sorting back to front (plus memory and wasted shading).']];
+$('qb').innerHTML=QB.map((q,i)=>`<div class="chk" style="border-color:var(--ink)"><b>Q${i+1}.</b> ${q[0]}<br><button class="rev" type="button" style="margin-top:8px">Show answer</button><div class="ans">${q[1]}</div></div>`).join('');
+
+/* ---------- navigation ---------- */
+const L=[...document.querySelectorAll('.lesson')];
+$('chips').innerHTML=L.map(s=>`<button type="button" role="tab" data-id="${s.id}">${s.dataset.t}</button>`).join('');
+function go(id,push){const s=L.find(x=>x.id===id)||L[0];L.forEach(x=>x.classList.toggle('on',x===s));[...$('chips').children].forEach(b=>b.setAttribute('aria-current',b.dataset.id===s.id));const i=L.indexOf(s);$('prev').disabled=i===0;$('next').disabled=i===L.length-1;$('prev').style.opacity=i===0?.35:1;$('next').style.opacity=i===L.length-1?.35:1;term.classList.remove('on');if(push&&location.hash!=='#'+s.id)history.replaceState(null,'','#'+s.id)}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){go(b.dataset.id,1);window.scrollTo({top:$('chips').offsetTop-10})}});
+$('prev').addEventListener('click',()=>{const i=L.findIndex(x=>x.classList.contains('on'));if(i>0){go(L[i-1].id,1);window.scrollTo({top:$('chips').offsetTop-10})}});
+$('next').addEventListener('click',()=>{const i=L.findIndex(x=>x.classList.contains('on'));if(i<L.length-1){go(L[i+1].id,1);window.scrollTo({top:$('chips').offsetTop-10})}});
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+draw1();draw2();draw3();draw4();draw5();draw6();draw7();draw8();draw9();drawz();drawb();
+go(location.hash.slice(1)||'l1');
+}
+</script></body></html>

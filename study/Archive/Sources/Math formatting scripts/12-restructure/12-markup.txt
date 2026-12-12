@@ -1,0 +1,134 @@
+1|Similar triangles: the image height is the real height scaled by d / z.	Similar triangles: the image height is the real height scaled by $d/z$.
+2|The final has 8 questions worth 10 marks each, in parts like (a) derive or compute, (b) explain a case, (c) explain a difference. This deck feeds Q6.	8 questions × 10 marks; this deck feeds Q6. Each part opens with a yellow “Formulas you need to know” slide (5, 13, 22) and ends with “Key things to remember” (9, 16, 26).
+2|The matrix P and its third row (11–16). The full transformation and divide by w (18, 24–25).	The matrix $P$ and its third row (13–20). The full transformation and divide by $w$ (22–23, 31–32).
+2|Similar triangles (5). Choosing n, f and field of view (19–21). Orthographic vs perspective (22–23).	Similar triangles (6). Choosing $n$, $f$ and field of view (24, 27–28). Orthographic vs perspective (25, 29–30).
+2|What a projective transformation does to shapes (6–9).	What a projective transformation does to shapes (7–8, 10–11).
+2|P has rows (n,0,0,0), (0,n,0,0), (0,0,n+f,−fn), (0,0,1,0).	$P$ has rows $(n, 0, 0, 0)$, $(0, n, 0, 0)$, $(0, 0, n + f, −f n)$, $(0, 0, 1, 0)$.
+2|After P, divide by w = z. Depth order is kept, but not linearly.	After $P$, divide by $w = z$. Depth order is kept, but not linearly.
+2|t = |n| tan(θ/2), r = t × aspect, b = −t, l = −r.	$t = |n| tan(θ/2)$, $r = t · aspect$, $b = −t$, $l = −r$.
+2|Perspective = M_orth · P: one extra matrix and one division.	Perspective $= M_{orth} · P$: one extra matrix and one division.
+3|M_orth	$M_{orth}$
+3|M_orth · P	$M_{orth} · P$
+3|Squash the frustum into a box with a new matrix P. Then apply the orthographic matrix from lecture 09 to that box.	Squash the frustum into a box with a new matrix $P$. Then apply the orthographic matrix from lecture 09 to that box.
+4|Perspective is a division by z. Matrices cannot divide, unless we extend homogeneous coordinates.	Perspective is a division by $z$. Matrices cannot divide, unless we extend homogeneous coordinates.
+5|A point at height y and depth z appears on the image plane at height y_s = d y / z.	A point at height $y$ and depth $z$ appears on the image plane at height $y_s = d y / z$.
+5|y_s / d = y / z	$y_s / d = y / z$
+5|y_s = d y / z	$y_s = d y / z$
+5|d = 1, y = 2. At z = 4, y_s = 0.5. At z = 8, y_s = 0.25. Twice as far, half as tall.	$d = 1$, $y = 2$. At $z = 4$, $y_s = 0.5$. At $z = 8$, $y_s = 0.25$. Twice as far, half as tall.
+5|A matrix can only add and multiply. Dividing by z needs something extra.	A matrix can only add and multiply. Dividing by $z$ needs something extra.
+6|(x, y, w) ~ (x/w, y/w, 1)	$(x, y, w) ∼ (x/w, y/w, 1)$
+6|Give the matrix a last row (e f g) instead of (0 0 1). The last coordinate becomes e x + f y + g, and reading the point divides by it.	Give the matrix a last row $(e  f  g)$ instead of $(0  0  1)$. The last coordinate becomes $e x + f y + g$, and reading the point divides by it.
+6|Multiply as many matrices as you like. Divide by w once, at the end.	Multiply as many matrices as you like. Divide by $w$ once, at the end.
+7|Division by w	Division by $w$
+8|Light derivation. M has rows (2, 0, −1), (0, 3, 0), (0, 2/3, 1/3). Apply it to the corners of the unit square.	Light derivation. $M$ has rows $(2, 0, −1)$, $(0, 3, 0)$, $(0, 2/3, 1/3)$. Apply it to the corners of the unit square.
+8|Multiply M by (x, y, 1)	Multiply $M$ by $(x, y, 1)$
+8|Then divide by the last coordinate: (x′, y′, w′) ~ (x′/w′, y′/w′)	Then divide by the last coordinate: $(x′, y′, w′) ∼ (x′/w′, y′/w′)$
+8|3. Is M affine? How can you tell?	3. Is $M$ affine? How can you tell?
+9|Each corner is multiplied by M and then divided by its own w.	Each corner is multiplied by $M$ and then divided by its own $w$.
+9|M · (x, y, 1)	$M · (x, y, 1)$
+9|After dividing by w	After dividing by $w$
+9|The last row is (0, 2/3, 1/3), not (0, 0, 1). So w = 2y/3 + 1/3 depends on y, and each row of the square is divided by a different amount.	The last row is $(0, 2/3, 1/3)$, not $(0, 0, 1)$. So $w = 2y/3 + 1/3$ depends on $y$, and each row of the square is divided by a different amount.
+10|A matrix P that turns the frustum into a box.	A matrix $P$ that turns the frustum into a box.
+11|Put z into the last coordinate. The division then happens automatically.	Put $z$ into the last coordinate. The division then happens automatically.
+11|Side view. P makes the rays through the eye parallel.	Side view. $P$ makes the rays through the eye parallel.
+11|Camera at the origin, looking along −z.	Camera at the origin, looking along $−z$.
+11|The image plane is the near plane: d = n.	The image plane is the near plane: $d = n$.
+11|What P must do	What $P$ must do
+11|Scale x and y by n / z.	Scale $x$ and $y$ by $n / z$.
+11|Keep a usable z for the depth test.	Keep a usable $z$ for the depth test.
+12|The matrix P and its effect on a point	The matrix $P$ and its effect on a point
+12|The last row (0 0 1 0) copies z into w. The third row is chosen so the near and far planes stay put.	The last row $(0  0  1  0)$ copies $z$ into $w$. The third row is chosen so the near and far planes stay put.
+12|P =	$P =$
+12|n	$n$
+12|n + f	$n + f$
+12|−f n	$−f n$
+12|P (x, y, z, 1) = (n x, n y, (n + f) z − f n, z)	$P (x, y, z, 1) = (n x, n y, (n + f) z − f n, z)$
+12|~ ( n x / z,  n y / z,  n + f − f n / z,  1 )	$∼ (n x / z, n y / z, n + f − f n / z, 1)$
+12|x and y	$x$ and $y$
+12|Scaled by n / z: the similar-triangles rule with d = n.	Scaled by $n / z$: the similar-triangles rule with $d = n$.
+12|z′ = (A z + B)/z with z′(n) = n and z′(f) = f gives A = n + f and B = −f n.	$z′ = (A z + B)/z$ with $z′(n) = n$ and $z′(f) = f$ gives $A = n + f$ and $B = −f n$.
+12|Depth becomes non-linear, but points keep their front-to-back order. The z-buffer only needs the order.	Depth becomes non-linear, but points keep their front-to-back order. The $z$-buffer only needs the order.
+13|Practice 2 · Derive the third row of P	Practice 2 · Derive the third row of $P$
+13|Light derivation. After multiplying by P and dividing by w = z, the depth is z′ = (A z + B) / z.	Light derivation. After multiplying by $P$ and dividing by $w = z$, the depth is $z′ = (A z + B) / z$.
+13|z′ = (A z + B) / z	$z′ = (A z + B) / z$
+13|The near plane must stay at n: z′(n) = n	The near plane must stay at $n$: $z′(n) = n$
+13|The far plane must stay at f: z′(f) = f	The far plane must stay at $f$: $z′(f) = f$
+13|2. Check the result at z = n and z = f.	2. Check the result at $z = n$ and $z = f$.
+13|3. Explain why the third row cannot simply be (0, 0, 1, 0).	3. Explain why the third row cannot simply be $(0, 0, 1, 0)$.
+14|Model answer · A = n + f and B = −f n	Model answer · $A = n + f$ and $B = −f n$
+14|A n + B = n²   and   A f + B = f²	$A n + B = n^2$   and   $A f + B = f^2$
+14|Subtract: A (n − f) = (n − f)(n + f), so A = n + f	Subtract: $A (n − f) = (n − f)(n + f)$, so $A = n + f$
+14|B = n² − (n + f) n = −f n	$B = n^2 − (n + f) n = −f n$
+14|z′(n) = ((n + f) n − f n) / n = n	$z′(n) = ((n + f) n − f n) / n = n$
+14|z′(f) = ((n + f) f − f n) / f = f	$z′(f) = ((n + f) f − f n) / f = f$
+14|3. Why not (0, 0, 1, 0)	3. Why not $(0, 0, 1, 0)$
+14|The third coordinate would be z, and dividing by w = z gives 1 for every point.	The third coordinate would be $z$, and dividing by $w = z$ gives 1 for every point.
+14|All depth would be lost, so the z-buffer could not work.	All depth would be lost, so the $z$-buffer could not work.
+14|Interpretation: P moves points only between the near and far planes, never across them.	Interpretation: $P$ moves points only between the near and far planes, never across them.
+15|Practice 3 · Push a point through P	Practice 3 · Push a point through $P$
+15|Light derivation. n = −1, f = −5. Camera-space point p = (2, 1, −4).	Light derivation. $n = −1$, $f = −5$. Camera-space point $@p = (2, 1, −4)$.
+15|P has rows (n, 0, 0, 0), (0, n, 0, 0), (0, 0, n + f, −f n), (0, 0, 1, 0)	$P$ has rows $(n, 0, 0, 0)$, $(0, n, 0, 0)$, $(0, 0, n + f, −f n)$, $(0, 0, 1, 0)$
+15|Divide by w afterwards	Divide by $w$ afterwards
+15|1. Compute P p and normalise it.	1. Compute $P @p$ and normalise it.
+15|2. Interpret x′ and y′.	2. Interpret $x′$ and $y′$.
+15|3. The point (0, 0, −3) is halfway between the planes. Where does its depth go?	3. The point $(0, 0, −3)$ is halfway between the planes. Where does its depth go?
+16|Model answer · p maps to (0.5, 0.25, −4.75)	Model answer · $@p$ maps to $(0.5, 0.25, −4.75)$
+16|Four times farther than the near plane, so x and y shrink by four.	Four times farther than the near plane, so $x$ and $y$ shrink by four.
+16|P p = (−2, −1, (−6)(−4) − 5, −4) = (−2, −1, 19, −4)	$P @p = (−2, −1, (−6)(−4) − 5, −4) = (−2, −1, 19, −4)$
+16|Divide by w = −4: (0.5, 0.25, −4.75)	Divide by $w = −4$: $(0.5, 0.25, −4.75)$
+16|The point is 4 times as far as the near plane, so x and y are divided by 4. This is where the line from the eye to p crosses the near plane.	The point is 4 times as far as the near plane, so $x$ and $y$ are divided by 4. This is where the line from the eye to $@p$ crosses the near plane.
+16|z = −3: z′ = −6 − 5/(−3) = −4.33.	$z = −3$: $z′ = −6 − 5/(−3) = −4.33$.
+16|The middle of the frustum lands near the far plane. Depth after P is not linear, although the order is kept.	The middle of the frustum lands near the far plane. Depth after $P$ is not linear, although the order is kept.
+16|Check: z′ = −4.75 lies between n = −1 and f = −5, as it must.	Check: $z′ = −4.75$ lies between $n = −1$ and $f = −5$, as it must.
+17|Frustum to box with P, box to cube with M_orth, and how to choose the parameters.	Frustum to box with $P$, box to cube with $M_{orth}$, and how to choose the parameters.
+18|P turns the frustum into the box [l, r] × [b, t] × [f, n]. M_orth turns that box into the canonical cube.	$P$ turns the frustum into the box $[l, r] × [b, t] × [f, n]$. $M_{orth}$ turns that box into the canonical cube.
+18|P	$P$
+18|Scales x, y by n / z. Near plane fixed.	Scales $x$, $y$ by $n / z$. Near plane fixed.
+18|[l, r] × [b, t] × [f, n], as in lecture 09.	$[l, r] × [b, t] × [f, n]$, as in lecture 09.
+18|M_orth	$M_{orth}$
+18|M_per = M_orth · P	$M_{per} = M_{orth} · P$
+18|M = M_vp · M_orth · P · M_cam · M_model,   then divide by w	$M = M_{vp} · M_{orth} · P · M_{cam} · M_{model}$,   then divide by $w$
+18|Orthographic and perspective pipelines differ by exactly one matrix, P, and one division by w.	Orthographic and perspective pipelines differ by exactly one matrix, $P$, and one division by $w$.
+19|tan(θ/2) = |b| / |n|	$tan(θ/2) = |b| / |n|$
+19|width / height = r / t	$width / height = r / t$
+19|Choose n, f and θ	Choose $n$, $f$ and $θ$
+19|t = |n| tan(θ/2),  b = −t	$t = |n| tan(θ/2)$,  $b = −t$
+19|r = t · width/height,  l = −r	$r = t · width/height$,  $l = −r$
+19|Larger θ: wide angle. Smaller θ: zoomed in.	Larger $θ$: wide angle. Smaller $θ$: zoomed in.
+20|Light derivation. Image 800 × 400 pixels. Near plane n = −1, far plane f = −10. Vertical field of view θ = 90°.	Light derivation. Image 800 × 400 pixels. Near plane $n = −1$, far plane $f = −10$. Vertical field of view $θ = 90°$.
+20|tan(θ/2) = |b| / |n|	$tan(θ/2) = |b| / |n|$
+20|width / height = r / t	$width / height = r / t$
+20|1. Find t, b, r, l.	1. Find $t$, $b$, $r$, $l$.
+20|2. What changes if θ is reduced to 60°?	2. What changes if $θ$ is reduced to 60°?
+21|Model answer · t = 1, b = −1, r = 2, l = −2	Model answer · $t = 1$, $b = −1$, $r = 2$, $l = −2$
+21|1. θ = 90°	1. $θ = 90°$
+21|t = |n| tan 45° = 1,  b = −1	$t = |n| tan 45° = 1$,  $b = −1$
+21|r / t = 800/400 = 2, so r = 2, l = −2	$r / t = 800/400 = 2$, so $r = 2$, $l = −2$
+21|2. θ = 60°	2. $θ = 60°$
+21|t = tan 30° ≈ 0.577,  b ≈ −0.577	$t = tan 30° ≈ 0.577$,  $b ≈ −0.577$
+21|r ≈ 1.155,  l ≈ −1.155	$r ≈ 1.155$,  $l ≈ −1.155$
+23|Shrinks like 1 / z	Shrinks like $1 / z$
+23|M_orth = S T(−c)	$M_{orth} = S T(−@c)$
+23|M_orth · P	$M_{orth} · P$
+23|Projective: last row (0 0 1 0), divide by w	Projective: last row $(0  0  1  0)$, divide by $w$
+23|Linear in z	Linear in $z$
+24|Where the division by w happens	Where the division by $w$ happens
+24|Why the division cannot be part of a matrix, and why z is kept.	Why the division cannot be part of a matrix, and why $z$ is kept.
+25|Model answer · four matrices, then divide by w	Model answer · four matrices, then divide by $w$
+25|From n, θ and the aspect ratio: l, r, b, t.	From $n$, $θ$ and the aspect ratio: $l$, $r$, $b$, $t$.
+25|M_cam	$M_{cam}$
+25|P	$P$
+25|Frustum to box. Puts z into w.	Frustum to box. Puts $z$ into $w$.
+25|M_orth, M_vp	$M_{orth}$, $M_{vp}$
+25|Divide by w	Divide by $w$
+25|Homogeneous to Cartesian: x, y and depth.	Homogeneous to Cartesian: $x$, $y$ and depth.
+25|A matrix product is linear, so it cannot divide by z. Putting z into w and dividing once at the end keeps every other step a matrix multiplication. z is kept so that the z-buffer can order surfaces.	A matrix product is linear, so it cannot divide by $z$. Putting $z$ into $w$ and dividing once at the end keeps every other step a matrix multiplication. $z$ is kept so that the $z$-buffer can order surfaces.
+26|y_s = d y / z. Twice as far, half as tall.	$y_s = d y / z$. Twice as far, half as tall.
+26|(x, y, w) ~ (x/w, y/w, 1). Divide once at the end.	$(x, y, w) ∼ (x/w, y/w, 1)$. Divide once at the end.
+26|Matrix P	Matrix $P$
+26|Rows (n,0,0,0), (0,n,0,0), (0,0,n+f,−fn), (0,0,1,0).	Rows $(n, 0, 0, 0)$, $(0, n, 0, 0)$, $(0, 0, n + f, −f n)$, $(0, 0, 1, 0)$.
+26|M_per = M_orth · P. Near and far planes stay fixed.	$M_{per} = M_{orth} · P$. Near and far planes stay fixed.
+26|tan(θ/2) = |b|/|n| and width/height = r/t.	$tan(θ/2) = |b|/|n|$ and $width/height = r/t$.
+23|Affine: last row (0 0 0 1)	Affine: last row $(0  0  0  1)$
+13|1. Solve for A and B.	1. Solve for $A$ and $B$.
+12|Why the z row looks like that	Why the $z$ row looks like that

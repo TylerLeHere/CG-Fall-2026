@@ -1,0 +1,526 @@
+\documentclass[11pt]{article}
+\newcommand{\docshort}{Q3 Ray Generation Walkthrough}
+\input{preamble}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing}
+\setcounter{secnumdepth}{0}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{#1}}
+
+\newcommand{\e}{\vec{e}}
+\newcommand{\dd}{\vec{d}}
+\newcommand{\p}{\vec{p}}
+\newcommand{\s}{\vec{s}}
+\newcommand{\uu}{\vec{u}}
+\newcommand{\vv}{\vec{v}}
+\newcommand{\ww}{\vec{w}}
+\newcommand{\step}[1]{\par\smallskip\noindent{\color{exred}\bfseries #1}\quad}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\sffamily\Huge\color{exred} Q3 · Orthographic vs Perspective Ray Generation}\\[3mm]
+{\Large\color{muted} A beginner's walkthrough with every step written out}\\[2mm]
+{\color{exred}\rule{7cm}{1.5pt}}
+\end{center}
+
+\begin{questionbox}{The exam question (mock Q3, [10 marks])}
+A camera has frame $(\uu,\vv,\ww)$ at $\e$ and an image of $n_x\times n_y$ pixels. The image plane is at distance $f$ in front of the camera, and the vertical field of view is $\theta$.\\[2pt]
+\textbf{(a)} Give the position of the centre of pixel $(i,j)$ on the image plane.\\
+\textbf{(b)} Give the ray origin and direction for that pixel under orthographic and perspective projection.\\
+\textbf{(c)} How do the two images differ?
+\end{questionbox}
+
+\begin{prepbox}{How to use this document}
+Read it top to bottom once. Nothing is skipped: every formula is built from a picture, and every number in the examples is worked out in full.
+Then cover the page and redo Sections~3 and~4 on blank paper: draw the side-view triangle, get $h$ and $a$, then write the pixel centre and the two rays.
+Section~9 is the short answer you would actually write in the exam. Section~10 is a practice problem for you, with the solution after it.
+\end{prepbox}
+
+\begin{intuitionbox}{Where this is taught}
+\textbf{Lecture 05 Ray Tracing} (ray generation, orthographic vs perspective cameras: your 05 deck, slides 6--10).
+\textbf{Lecture 09 Viewing Transformations} (the camera frame $\uu,\vv,\ww$ built from eye, gaze and up: 09 deck, slides 11--14).
+\textbf{Lecture 12 Perspective Projection} (why far things look smaller, the same idea from the rasterization side).
+Your \textbf{Assignment 2} ray tracer does exactly this step for every pixel.
+\end{intuitionbox}
+
+\setcounter{tocdepth}{1}\tableofcontents
+\vspace{4mm}
+
+%=====================================================================
+\section{0. The big picture: what is the question really asking?}
+
+A ray tracer makes an image one pixel at a time. For every pixel it does three things (lecture 05):
+\begin{enumerate}
+\item \textbf{Generate} a ray for that pixel. \hfill $\leftarrow$ \emph{this whole question}
+\item \textbf{Intersect} the ray with the scene and keep the closest hit (like Q1, the tube).
+\item \textbf{Shade} the hit point (Phong, shadows, reflections).
+\end{enumerate}
+So Q3 asks: \emph{for pixel $(i,j)$, exactly which ray do we shoot?} A ray is an origin plus a direction, $\p(t)=\text{origin}+t\cdot\text{direction}$, so we need those two things. To get them, we first need to know \emph{where the pixel is} in 3D. That gives the order of the question:
+
+\begin{keybox}{The 4-step recipe}
+\begin{enumerate}
+\item Work out \textbf{how big the screen is} (its half-height $h$ and half-width $a$) from $f$, $\theta$, $n_x$, $n_y$.
+\item Find the \textbf{pixel centre} in screen coordinates $(x_s,y_s)$, using $i+0.5$ and $j+0.5$. \hfill (part a)
+\item Turn $(x_s,y_s)$ into a \textbf{3D point} using the camera frame: $\s=\e+x_s\uu+y_s\vv-f\ww$. \hfill (part a)
+\item Build the \textbf{two rays}: orthographic (parallel) and perspective (through the eye). \hfill (part b)
+\end{enumerate}
+Then explain what each kind of ray does to the picture. \hfill (part c)
+\end{keybox}
+
+%=====================================================================
+\section{1. The ingredients: what each symbol means}
+
+\paragraph{The eye $\e$.} A point in 3D: where the camera sits.
+
+\paragraph{The camera frame $(\uu,\vv,\ww)$.} Three unit vectors, each at right angles to the other two. They are the camera's own ``right, up, backwards'' directions:
+\begin{itemize}
+\item $\uu$ points to the camera's \textbf{right};
+\item $\vv$ points \textbf{up} (out of the top of the camera);
+\item $\ww$ points \textbf{backwards}, out of the back of the camera. So the camera \textbf{looks along $-\ww$}.
+\end{itemize}
+Why backwards? With $\uu$ right and $\vv$ up, a right-handed frame forces $\ww=\uu\times\vv$ to point toward you, out of the screen. So ``forward'' is $-\ww$. This is the convention of the textbook and of lecture 09. (Lecture 09 builds the frame from the gaze $\vec g$ and view-up $\vec t$: $\ww=-\vec g/\|\vec g\|$, $\uu=(\vec t\times\ww)/\|\vec t\times\ww\|$, $\vv=\ww\times\uu$. You do not need that here: the question gives you the frame.)
+
+\begin{tipbox}{The simplest camera (use it to check every formula)}
+$\e=(0,0,0)$, $\uu=(1,0,0)$, $\vv=(0,1,0)$, $\ww=(0,0,1)$. Right is $+x$, up is $+y$, and the camera looks along $-\ww=(0,0,-1)$, down the negative $z$-axis.
+\end{tipbox}
+
+\paragraph{The image plane at distance $f$.} Imagine a window floating $f$ units in front of the eye, facing the eye. The picture is ``painted'' on this window. Its centre is the point straight ahead of the eye:
+\[
+\text{centre of the image plane}=\e+f\cdot(-\ww)=\e-f\ww .
+\]
+
+\paragraph{The pixels $n_x\times n_y$.} The window is cut into a grid of $n_x$ columns and $n_y$ rows of small squares. Each square is one pixel. Pixel $(i,j)$ is column $i$ and row $j$, counted from $0$. We count $i$ from the \textbf{left} and $j$ from the \textbf{bottom} (the same as your 05 deck). So $i$ runs $0,1,\dots,n_x-1$ and $j$ runs $0,1,\dots,n_y-1$.
+
+\paragraph{The vertical field of view $\theta$.} Stand at the eye. Look at the bottom edge of the window, then the top edge. The angle your gaze sweeps through is $\theta$. A big $\theta$ is a wide-angle lens; a small $\theta$ is a zoom lens.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  % camera frame
+  \coordinate (E) at (0,0);
+  \draw[-{Stealth},thick,exred] (E) -- (1.1,0) node[below]{$\uu$ right};
+  \draw[-{Stealth},thick,exgreen] (E) -- (0,1.1) node[above]{$\vv$ up};
+  \draw[-{Stealth},thick,exblue] (E) -- (-0.8,-0.55) node[below left]{$\ww$ back};
+  \fill (E) circle (2pt) node[left=3pt]{$\e$};
+  % image plane: a slanted rectangle in front (along -w = up-right)
+  \coordinate (C) at (4.2,2.6);
+  \draw[thick,exblue,fill=bluebg] ($(C)+(-1.6,-1.1)$) -- ($(C)+(1.2,-1.1)$) -- ($(C)+(1.6,1.1)$) -- ($(C)+(-1.2,1.1)$) -- cycle;
+  \foreach \k in {-0.8,0,0.8} { \draw[black!25] ($(C)+(\k-0.4,-1.1)$) -- ($(C)+(\k+0.4,1.1)$); }
+  \foreach \k in {-0.55,0,0.55} { \draw[black!25] ($(C)+(-1.4+0.36*\k/0.55*0.55,\k)$) -- ($(C)+(1.4+0.36*\k/0.55*0.55,\k)$); }
+  \draw[-{Stealth},thick,dashed,muted] (E) -- (C) node[pos=0.45,above left,sloped,inner sep=2pt]{\small $f$ along $-\ww$};
+  \fill[exred] (C) circle (2pt);
+  \node[exred,right,fill=white,inner sep=1pt] at (6.0,2.6) {\small centre $=\e-f\ww$};
+  \draw[exred,thin] (C) -- (6.0,2.6);
+  \node[exblue] at (4.4,4.05) {\small image plane: $n_x\times n_y$ pixels};
+\end{tikzpicture}
+\end{center}
+
+%=====================================================================
+\section{2. Step 1: how big is the screen? (from $\theta$ and $f$)}
+
+\paragraph{Look at the camera from the side.} From the side, the window is just a vertical line segment, $f$ in front of the eye. Its top is $h$ above the centre and its bottom is $h$ below (it is symmetric). The two lines from the eye to the top and bottom make the angle $\theta$.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.15]
+  \fill (0,0) circle (2pt) node[left]{eye $\e$};
+  \draw[thick,exblue] (4,-1.8) -- (4,1.8);
+  \node[exblue,right] at (4,-1.8) {\small bottom ($-h$)};
+  \node[exblue,right] at (4,1.8) {\small top ($+h$)};
+  \draw[thick] (0,0) -- (4,1.8);
+  \draw[thick] (0,0) -- (4,-1.8);
+  \draw[dashed,muted] (0,0) -- (4,0);
+  \draw[decorate,decoration={brace,mirror,amplitude=5pt}] (0,-0.08) -- (4,-0.08) node[midway,below=6pt]{$f$};
+  \draw[{Stealth}-{Stealth},exred,thick] (4.15,0) -- (4.15,1.8) node[midway,right]{$h$};
+  \draw[exred] (1.0,0) arc (0:24.2:1.0); \node[exred] at (1.35,0.25) {\small $\theta/2$};
+  \draw[muted] (0.6,0) arc (0:24.2:0.6); \draw[muted] (0.6,0) arc (0:-24.2:0.6);
+  \node[muted] at (0.45,-0.55) {\small $\theta$ total};
+  \draw (3.8,0) -- (3.8,0.2) -- (4,0.2);
+\end{tikzpicture}
+\end{center}
+
+\step{1. Cut the angle in half.}
+The dashed line (straight ahead) splits $\theta$ into two equal halves, $\theta/2$ above and $\theta/2$ below. The top half is a \textbf{right triangle}: the right angle is where the dashed line meets the window.
+
+\step{2. Name the sides.} Seen from the angle $\theta/2$ at the eye:
+\begin{itemize}
+\item the side \textbf{opposite} the angle is $h$ (from the centre up to the top);
+\item the side \textbf{adjacent} to the angle is $f$ (from the eye to the window).
+\end{itemize}
+
+\step{3. Use tangent.} SOH-CAH-\textbf{TOA}: $\tan(\text{angle})=\dfrac{\text{opposite}}{\text{adjacent}}$. So
+\[
+\tan\!\left(\frac{\theta}{2}\right)=\frac{h}{f}
+\quad\Longrightarrow\quad
+\boxed{\;h=f\tan\!\left(\frac{\theta}{2}\right)\;}
+\]
+(multiply both sides by $f$). The top of the screen is at $+h$, the bottom at $-h$, and the full height is $2h$.
+
+\step{4. Get the width from the pixel shape.}
+We want square pixels, so the screen must have the same shape (width : height) as the image:
+\[
+\frac{\text{width}}{\text{height}}=\frac{n_x}{n_y}
+\quad\Longrightarrow\quad
+\frac{2a}{2h}=\frac{n_x}{n_y}
+\quad\Longrightarrow\quad
+\boxed{\;a=h\cdot\frac{n_x}{n_y}\;}
+\]
+where $a$ is the half-width. The left edge is at $-a$ and the right edge at $+a$.
+
+\begin{warnbox}{Common errors in this step}
+\begin{itemize}
+\item Using $\tan\theta$ instead of $\tan(\theta/2)$. The right triangle only contains \emph{half} the angle.
+\item Getting the width from $\theta$ too. $\theta$ is the \emph{vertical} field of view; the width comes from the aspect ratio $n_x/n_y$.
+\item Calculator in the wrong mode: $\tan(45^\circ)=1$, but $\tan(45\text{ rad})\approx1.62$.
+\end{itemize}
+\end{warnbox}
+
+\begin{intuitionbox}{Other names you may see}
+The textbook and lecture 09 call the screen edges $l,r,b,t$ (left, right, bottom, top). Here $t=h$, $b=-h$, $r=a$, $l=-a$. Some versions of the slides also put the screen at $f=1$ (the plane $-\ww$ one unit away). Same idea, just $f=1$.
+\end{intuitionbox}
+
+%=====================================================================
+\section{3. Step 2 (part a): where is the centre of pixel $(i,j)$?}
+
+\paragraph{One dimension first.} Look only along the width. The screen runs from $-a$ to $+a$, a total width of $2a$, and it is cut into $n_x$ equal columns. So:
+\[
+\text{width of one pixel}=\frac{2a}{n_x}.
+\]
+
+\begin{center}
+\begin{tikzpicture}[scale=1.3]
+  \foreach \k in {0,1,2,3,4} { \draw[thick] (\k*1.5,0) -- (\k*1.5,0.6); }
+  \draw[thick] (0,0) -- (6,0); \draw[thick] (0,0.6) -- (6,0.6);
+  \node[below] at (0,0) {$-a$}; \node[below] at (6,0) {$+a$};
+  \foreach \k in {0,1,2,3} { \node[muted] at (\k*1.5+0.75,0.3) {\small $i=\k$}; }
+  \foreach \k in {0,1,2,3} { \fill[exred] (\k*1.5+0.75,0.6) circle (1.5pt); }
+  \draw[decorate,decoration={brace,amplitude=4pt}] (0,0.7) -- (1.5,0.7) node[midway,above=4pt]{\small $\tfrac{2a}{n_x}$};
+  \draw[decorate,decoration={brace,amplitude=4pt}] (1.5,0.7) -- (2.25,0.7) node[midway,above=4pt]{\small half};
+  \node[exred] at (3.75,1.25) {\small red dots = pixel centres};
+  \node[muted] at (3,-0.55) {\small example: $n_x=4$};
+\end{tikzpicture}
+\end{center}
+
+\step{1. Find the left edge of column $i$.}
+Start at the left edge $-a$. Columns $0,1,\dots,i-1$ come before column $i$, which is $i$ whole pixels. So column $i$ starts at
+\[
+-a+i\cdot\frac{2a}{n_x}.
+\]
+
+\step{2. Go half a pixel further to reach the centre.}
+The centre of a square is halfway across it, so add another $\tfrac12$ pixel:
+\[
+x_s=-a+i\cdot\frac{2a}{n_x}+\frac12\cdot\frac{2a}{n_x}
+=\boxed{\;-a+2a\,\frac{i+0.5}{n_x}\;}
+\]
+(both terms had the factor $\tfrac{2a}{n_x}$, so we pulled it out: $i\cdot\tfrac{2a}{n_x}+0.5\cdot\tfrac{2a}{n_x}=(i+0.5)\tfrac{2a}{n_x}$).
+
+\step{3. Do the same for the height.} The screen runs from $-h$ to $+h$ in $n_y$ rows, and row $j$ is counted from the bottom, so exactly the same reasoning gives
+\[
+y_s=\boxed{\;-h+2h\,\frac{j+0.5}{n_y}\;}
+\]
+
+\paragraph{What do $x_s$ and $y_s$ mean?} They are ``how far right'' and ``how far up'' the pixel centre is, measured from the centre of the screen, in the same units as $f$. A negative $x_s$ means left of centre; a negative $y_s$ means below centre.
+
+\begin{tipbox}{Quick checks you can do in the exam}
+\begin{itemize}
+\item First column, $i=0$: $x_s=-a+2a\cdot\frac{0.5}{n_x}$, which is half a pixel in from the left edge. \ding{51}
+\item Last column, $i=n_x-1$: $x_s=-a+2a\cdot\frac{n_x-0.5}{n_x}=-a+2a-\frac{a}{n_x}=a-\frac{a}{n_x}$, half a pixel in from the right edge. \ding{51}
+\item If $n_x$ is odd, the middle column $i=\frac{n_x-1}{2}$ gives $i+0.5=\frac{n_x}{2}$, so $x_s=-a+a=0$: dead centre. \ding{51}
+\end{itemize}
+\end{tipbox}
+
+\begin{warnbox}{Why the $+0.5$ matters}
+Without it, $i=0$ gives $x_s=-a$: the left \emph{corner} of the pixel, not its centre. Every ray would be shifted half a pixel to the left and down, and the image would be off-centre. This is the most common mistake (your 05 deck, slide 8).
+If a question counts $j$ from the \textbf{top} (like image rows in memory), use $y_s=h-2h\frac{j+0.5}{n_y}$ instead. Say which convention you use.
+\end{warnbox}
+
+%=====================================================================
+\section{4. Step 3 (part a, continued): the pixel centre in 3D}
+
+$(x_s,y_s)$ are 2D numbers on the screen. The ray needs a 3D point. The camera frame turns one into the other: each number says how far to walk along one camera direction.
+
+\step{Walk there from the eye.}
+\begin{enumerate}
+\item Start at the eye: $\e$.
+\item Walk $f$ forward. Forward is $-\ww$, so add $-f\ww$. Now you are at the centre of the screen.
+\item Walk $x_s$ to the right: add $x_s\uu$.
+\item Walk $y_s$ up: add $y_s\vv$.
+\end{enumerate}
+Adding up the walk:
+\[
+\boxed{\;\s=\e+x_s\,\uu+y_s\,\vv-f\,\ww\;}
+\]
+This is the answer to part (a): the pixel centre $\s$ on the image plane, with $x_s$ and $y_s$ from Section~3.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  \fill (0,0) circle (2pt) node[below]{$\e$};
+  \draw[-{Stealth},very thick,muted] (0,0) -- (3,0) node[midway,below]{$-f\ww$};
+  \draw[-{Stealth},very thick,exred] (3,0) -- (4.6,0.7) node[midway,below right]{$x_s\uu$};
+  \draw[-{Stealth},very thick,exgreen] (4.6,0.7) -- (4.6,2.0) node[midway,right]{$y_s\vv$};
+  \fill[exblue] (4.6,2.0) circle (2.2pt) node[above]{$\s$};
+  \draw[dashed,exblue] (0,0) -- (4.6,2.0);
+  \node[muted] at (3,-0.75) {\small centre of screen};
+  \draw[blue!40,thick] (2.2,-1.2) -- (5.6,0.4) -- (5.6,3.1) -- (2.2,1.5) -- cycle;
+\end{tikzpicture}
+\end{center}
+
+\begin{intuitionbox}{Why this works}
+$\uu,\vv,\ww$ are unit vectors at right angles. Walking $x_s\uu$ moves you exactly $x_s$ units to the camera's right and nowhere else. So the three walks do not interfere with each other. The camera can be anywhere and point anywhere: the frame takes care of it.
+\end{intuitionbox}
+
+%=====================================================================
+\section{5. Step 4 (part b): the two kinds of ray}
+
+Every ray has the form $\p(t)=\vec o+t\,\dd$: an \textbf{origin} $\vec o$ and a \textbf{direction} $\dd$. The two cameras differ only in these two choices.
+
+\subsection{Orthographic: same direction, different starts}
+All rays are \textbf{parallel}. They all point straight ahead, and each one starts at its own pixel.
+\begin{align*}
+\text{origin}\quad \vec o&=\e+x_s\,\uu+y_s\,\vv &&\text{(the pixel, moved back onto the eye's plane)}\\
+\text{direction}\quad \dd&=-\ww &&\text{(straight ahead, the same for every pixel)}
+\end{align*}
+Why drop the $-f\ww$ in the origin? The ray goes straight ahead anyway, so starting it at $\e+x_s\uu+y_s\vv$ or at $\s$ gives the same line. Starting at the eye's plane (like the textbook does) means objects between the eye and the screen are not missed. Your 05 deck writes ``origin $=$ the pixel position $\p$''. Both are accepted.
+
+\subsection{Perspective: same start, different directions}
+All rays \textbf{start at the eye} and fan out, one through each pixel centre.
+\begin{align*}
+\text{origin}\quad \vec o&=\e &&\text{(the same for every pixel)}\\
+\text{direction}\quad \dd&=\s-\e=x_s\,\uu+y_s\,\vv-f\,\ww &&\text{(from the eye to the pixel: different for every pixel)}
+\end{align*}
+The direction is ``end minus start'': the arrow from $\e$ to $\s$ is $\s-\e$. Substituting $\s$ from Section~4, the $\e$ cancels:
+\[
+\s-\e=(\e+x_s\uu+y_s\vv-f\ww)-\e=x_s\uu+y_s\vv-f\ww .
+\]
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+  % Orthographic
+  \begin{scope}
+    \node[exred] at (2.2,2.8) {\textbf{Orthographic}};
+    \draw[thick,exblue] (1,-1.8) -- (1,1.8); \node[exblue,above] at (1,1.8) {\small screen};
+    \foreach \y in {-1.5,-0.9,-0.3,0.3,0.9,1.5} { \draw[-{Stealth},exred] (0,\y) -- (4.4,\y); \fill (0,\y) circle (1pt); }
+    \draw[muted,thin] (0,-1.8) -- (0,1.8); \node[muted,left] at (0,0) {\small origins};
+    \node[muted] at (2.2,-2.5) {\small all parallel, direction $-\ww$};
+  \end{scope}
+  % Perspective
+  \begin{scope}[xshift=7cm]
+    \node[exred] at (2.2,2.8) {\textbf{Perspective}};
+    \fill (0,0) circle (2pt) node[left]{$\e$};
+    \draw[thick,exblue] (1.5,-0.75) -- (1.5,0.75); \node[exblue,above] at (1.5,0.75) {\small screen};
+    \foreach \y in {-0.625,-0.375,-0.125,0.125,0.375,0.625} { \draw[-{Stealth},exred] (0,0) -- ({4.4},{\y*4.4/1.5}) ; }
+    \node[muted] at (2.2,-2.5) {\small all from $\e$, direction $\s-\e$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{keybox}{Memory hook}
+\textbf{Orthographic:} same direction, different starts (rain).\qquad
+\textbf{Perspective:} same start, different directions (a flashlight).
+\end{keybox}
+
+\begin{tipbox}{Check with the middle of the screen}
+At the screen centre $x_s=y_s=0$. Orthographic: origin $\e$, direction $-\ww$. Perspective: origin $\e$, direction $-f\ww$, which points the same way. So the centre ray is identical in both cameras, as it should be.
+\end{tipbox}
+
+\begin{warnbox}{Normalising the direction}
+$\s-\e$ is not a unit vector (its length is $\sqrt{x_s^2+y_s^2+f^2}$). That is fine for finding hits, since $t$ just scales. Many ray tracers normalise it, $\dd=(\s-\e)/\|\s-\e\|$, so that $t$ equals distance. Mention it if the question asks for a unit direction. $-\ww$ is already a unit vector.
+\end{warnbox}
+
+\begin{warnbox}{Orthographic and the field of view}
+Strictly, an orthographic camera has no field of view: its rays never spread out, so the visible region is just the screen rectangle, $2a$ by $2h$. In this question we reuse the same $h$ and $a$ so both cameras use the same screen. The size of an orthographic picture comes from $l,r,b,t$, not from an angle.
+\end{warnbox}
+
+%=====================================================================
+\section{6. Part (c): how do the two images differ?}
+
+\subsection{Why far things look smaller in perspective (similar triangles)}
+Put an object of height $H$ straight ahead at distance $z$ from the eye. How tall is it on the screen?
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+  \fill (0,0) circle (2pt) node[left]{$\e$};
+  \draw[thick,exblue] (2,-0.3) -- (2,1.6); \node[exblue,below] at (2,-0.3) {\small screen};
+  \draw[very thick,exgreen] (6,0) -- (6,2.4) node[above]{\small object, height $H$};
+  \draw (0,0) -- (6,2.4);
+  \draw[dashed,muted] (0,0) -- (6.5,0);
+  \draw[very thick,exred] (2,0) -- (2,0.8);
+  \node[exred,left] at (2,0.45) {\small $H'$};
+  \draw[decorate,decoration={brace,mirror,amplitude=4pt}] (0,-0.1) -- (2,-0.1) node[midway,below=5pt]{$f$};
+  \draw[decorate,decoration={brace,mirror,amplitude=4pt}] (0,-0.75) -- (6,-0.75) node[midway,below=5pt]{$z$};
+\end{tikzpicture}
+\end{center}
+
+The small triangle (eye, screen) and the big triangle (eye, object) have the same angle at the eye, so they are similar: their sides are in the same ratio.
+\[
+\frac{H'}{f}=\frac{H}{z}\quad\Longrightarrow\quad \boxed{\;H'=\frac{f\,H}{z}\;}
+\]
+The image size is divided by the distance $z$. Twice as far away means half as tall. This is \textbf{foreshortening}, and it is the whole reason for lecture 12's ``divide by $z$''.
+
+In the \textbf{orthographic} camera the rays are parallel, so the top of the object is seen at height $H$ on the screen whatever $z$ is: $H'=H$.
+
+\begin{tipbox}{Numbers}
+$f=2$, two identical poles of height $H=2$, one at $z=5$ and one at $z=10$.
+Perspective: $H'=\frac{2\cdot2}{5}=0.8$ and $H'=\frac{2\cdot2}{10}=0.4$. The far one looks half as tall.
+Orthographic: both are $2$ tall on the screen. You cannot tell which is further away.
+\end{tipbox}
+
+\subsection{The full comparison}
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{3.2cm}XX}
+\toprule
+ & Orthographic & Perspective\\
+\midrule
+Ray origin & a different point per pixel, $\e+x_s\uu+y_s\vv$ & the eye $\e$ for every pixel\\
+Ray direction & $-\ww$ for every pixel & $\s-\e$, different per pixel\\
+Rays are & parallel & spreading out from one point\\
+Size vs distance & size does not change with distance & far objects look smaller ($H'=fH/z$)\\
+Parallel lines & stay parallel in the image & converge to a vanishing point\\
+Depth cue & none: near and far look alike & strong: looks like a photo or your eye\\
+Measurements & true lengths and ratios can be measured & distorted by distance\\
+Used for & CAD, architecture plans, engineering drawings, 2D games & films, games, realistic images\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{intuitionbox}{Picture it: railway tracks}
+Stand between two rails and look down the line. With your eye (perspective), the rails meet at a point on the horizon. In an orthographic picture they stay the same distance apart all the way, like on a map. This is the ``draw parallel vs perspective rays'' question that former students were asked: practise drawing the two ray diagrams in Section~5.
+\end{intuitionbox}
+
+%=====================================================================
+\section{7. Worked example 1 (the simple camera)}
+
+\textbf{Given:} $\e=(0,0,0)$, $\uu=(1,0,0)$, $\vv=(0,1,0)$, $\ww=(0,0,1)$; image $n_x=6$ by $n_y=4$; $f=2$; $\theta=90^\circ$. Find the rays for pixel $(i,j)=(4,1)$.
+
+\step{1. Screen size.}
+\[
+h=f\tan\!\left(\frac{\theta}{2}\right)=2\tan(45^\circ)=2\cdot1=2,\qquad
+a=h\,\frac{n_x}{n_y}=2\cdot\frac{6}{4}=3 .
+\]
+So the screen runs from $-3$ to $3$ across and $-2$ to $2$ up. Each pixel is $\frac{2a}{n_x}=\frac{6}{6}=1$ wide and $\frac{2h}{n_y}=\frac{4}{4}=1$ tall (square, as planned \ding{51}).
+
+\step{2. Pixel centre on the screen.}
+\begin{align*}
+x_s&=-a+2a\,\frac{i+0.5}{n_x}=-3+6\cdot\frac{4.5}{6}=-3+4.5=1.5\\
+y_s&=-h+2h\,\frac{j+0.5}{n_y}=-2+4\cdot\frac{1.5}{4}=-2+1.5=-0.5
+\end{align*}
+Check by counting: columns $0,1,2,3$ cover $-3$ to $1$; column 4 covers $1$ to $2$, centre $1.5$ \ding{51}. Row 0 covers $-2$ to $-1$, row 1 covers $-1$ to $0$, centre $-0.5$ \ding{51}.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.7]
+  \draw[step=1,black!35] (-3,-2) grid (3,2);
+  \draw[thick] (-3,-2) rectangle (3,2);
+  \fill[exred!25] (1,-1) rectangle (2,0);
+  \fill[exred] (1.5,-0.5) circle (3pt);
+  \node[exred,right] at (3.1,-0.5) {\small $(i,j)=(4,1)$, centre $(1.5,-0.5)$};
+  \foreach \k in {0,...,5} { \node[muted,below] at (-2.5+\k,-2) {\scriptsize $\k$}; }
+  \foreach \k in {0,...,3} { \node[muted,left] at (-3,-1.5+\k) {\scriptsize $\k$}; }
+  \node[muted,below] at (0,-2.6) {\small $i$}; \node[muted,left] at (-3.5,0) {\small $j$};
+  \fill (0,0) circle (1.5pt);
+\end{tikzpicture}
+\end{center}
+
+\step{3. Pixel centre in 3D.}
+\[
+\s=\e+x_s\uu+y_s\vv-f\ww=(0,0,0)+1.5(1,0,0)-0.5(0,1,0)-2(0,0,1)=(1.5,\,-0.5,\,-2).
+\]
+
+\step{4. Orthographic ray.}
+Origin $\e+x_s\uu+y_s\vv=(1.5,\,-0.5,\,0)$. Direction $-\ww=(0,0,-1)$.\\
+So $\p(t)=(1.5,\,-0.5,\,-t)$. At $t=2$ it passes through $\s=(1.5,-0.5,-2)$ \ding{51}.
+
+\step{5. Perspective ray.}
+Origin $\e=(0,0,0)$. Direction $\s-\e=(1.5,\,-0.5,\,-2)$.\\
+Length: $\sqrt{1.5^2+0.5^2+2^2}=\sqrt{2.25+0.25+4}=\sqrt{6.5}\approx2.550$.\\
+Unit direction: $\dd\approx\frac{(1.5,\,-0.5,\,-2)}{2.550}\approx(0.588,\,-0.196,\,-0.784)$.\\
+Check: the ray points right ($+x$), a bit down ($-y$) and forward ($-z$), matching a pixel right of and below the centre \ding{51}.
+
+%=====================================================================
+\section{8. Worked example 2 (a camera that is turned)}
+
+\textbf{Given:} the same image, $f$ and $\theta$ (so again $x_s=1.5$, $y_s=-0.5$), but now the camera sits at $\e=(2,0,0)$ and looks along $-x$:
+\[
+\uu=(0,0,-1),\qquad \vv=(0,1,0),\qquad \ww=(1,0,0).
+\]
+Check the frame: it looks along $-\ww=(-1,0,0)$ \ding{51}. Right-handed: $\uu\times\vv=\bigl(0\cdot0-(-1)\cdot1,\ (-1)\cdot0-0\cdot0,\ 0\cdot1-0\cdot0\bigr)=(1,0,0)=\ww$ \ding{51}.
+
+\step{1. Pixel centre in 3D.} Do each piece, then add:
+\begin{align*}
+x_s\uu&=1.5\,(0,0,-1)=(0,0,-1.5)\\
+y_s\vv&=-0.5\,(0,1,0)=(0,-0.5,0)\\
+-f\ww&=-2\,(1,0,0)=(-2,0,0)\\
+\s&=(2,0,0)+(0,0,-1.5)+(0,-0.5,0)+(-2,0,0)=(0,\,-0.5,\,-1.5).
+\end{align*}
+
+\step{2. Orthographic ray.} Origin $\e+x_s\uu+y_s\vv=(2,\,-0.5,\,-1.5)$. Direction $-\ww=(-1,0,0)$.
+
+\step{3. Perspective ray.} Origin $\e=(2,0,0)$. Direction $\s-\e=(0-2,\,-0.5-0,\,-1.5-0)=(-2,\,-0.5,\,-1.5)$.\\
+Check: it has length $\sqrt{4+0.25+2.25}=\sqrt{6.5}$, the same as example 1. Turning the camera turns the ray but does not change its length or its angle to the centre ray \ding{51}.
+
+\begin{intuitionbox}{The lesson}
+$x_s$ and $y_s$ only depend on the image and the lens ($n_x,n_y,f,\theta$). Where the camera is and which way it points only enters in the last step, through $\e,\uu,\vv,\ww$.
+\end{intuitionbox}
+
+%=====================================================================
+\clearpage
+\section{9. What to write in the exam (model answer)}
+
+\begin{keybox}[unbreakable]{Model answer (about 10 lines)}
+\textbf{(a)} The camera looks along $-\ww$. Screen size from the field of view: $h=f\tan(\theta/2)$ (half-height), $a=h\,n_x/n_y$ (half-width, square pixels). With $i$ from the left and $j$ from the bottom, the centre of pixel $(i,j)$ is
+\[
+x_s=-a+2a\,\frac{i+0.5}{n_x},\qquad y_s=-h+2h\,\frac{j+0.5}{n_y},
+\]
+\[
+\s=\e+x_s\,\uu+y_s\,\vv-f\,\ww .
+\]
+\textbf{(b)} Orthographic: origin $\e+x_s\uu+y_s\vv$ (or $\s$), direction $-\ww$ for every pixel.\\
+Perspective: origin $\e$ for every pixel, direction $\s-\e=x_s\uu+y_s\vv-f\ww$ (normalise if needed).
+
+\textbf{(c)} Orthographic rays are parallel: an object's image size does not depend on its distance and parallel lines stay parallel (no depth cue; good for CAD and plans, since lengths can be measured). Perspective rays fan out from the eye: image size $\propto 1/z$, so far objects look smaller (foreshortening) and parallel lines converge to vanishing points, which looks realistic.
+\end{keybox}
+
+%=====================================================================
+\clearpage
+\section{10. Practice}
+
+\begin{questionbox}{Your turn}
+A camera sits at $\e=(0,1,4)$ with frame $\uu=(1,0,0)$, $\vv=(0,1,0)$, $\ww=(0,0,1)$. The image is $n_x=8$ by $n_y=4$ pixels, $f=1$, and $\theta=60^\circ$. Use $\tan30^\circ\approx0.577$.
+\begin{enumerate}[label=\textbf{(\alph*)}]
+\item Find $h$, $a$ and the size of one pixel.
+\item Find the 3D centre $\s$ of pixel $(i,j)=(0,3)$. Which corner of the image is this pixel in?
+\item Give the orthographic and the perspective ray for that pixel.
+\item Two identical upright sticks of height $H=1$ stand on the centre line, one at distance $z=3$ and one at $z=6$ in front of the eye. How tall does each look on the screen in each camera?
+\item A student writes $x_s=-a+2a\,\frac{i}{n_x}$. What goes wrong in the image?
+\item Explain in one sentence each why an architect might choose orthographic and a game designer perspective.
+\end{enumerate}
+\end{questionbox}
+\workspace{9.5cm}
+
+\clearpage
+\section{11. Practice solutions}
+
+\solh{(a)} $h=f\tan(\theta/2)=1\cdot\tan30^\circ\approx0.577$. $a=h\,\frac{n_x}{n_y}=0.577\cdot\frac{8}{4}\approx1.155$.
+Pixel width $\frac{2a}{n_x}=\frac{2.309}{8}\approx0.289$; pixel height $\frac{2h}{n_y}=\frac{1.155}{4}\approx0.289$. Square \ding{51}.
+
+\solh{(b)}
+\begin{align*}
+x_s&=-a+2a\,\frac{0+0.5}{8}=-1.155+2.309\cdot0.0625\approx-1.155+0.144=-1.011\\
+y_s&=-h+2h\,\frac{3+0.5}{4}=-0.577+1.155\cdot0.875\approx-0.577+1.010=0.433\\
+\s&=(0,1,4)+(-1.011)(1,0,0)+0.433(0,1,0)-1\cdot(0,0,1)=(-1.011,\;1.433,\;3).
+\end{align*}
+$i=0$ is the leftmost column and $j=3=n_y-1$ is the top row, so this is the \textbf{top-left} pixel. Check: $x_s<0$ (left) and $y_s>0$ (up) \ding{51}.
+
+\solh{(c)} Orthographic: origin $\e+x_s\uu+y_s\vv=(-1.011,\;1.433,\;4)$, direction $-\ww=(0,0,-1)$.\\
+Perspective: origin $\e=(0,1,4)$, direction $\s-\e=(-1.011,\;0.433,\;-1)$. Length $\sqrt{1.022+0.187+1}=\sqrt{2.209}\approx1.486$, so unit $\dd\approx(-0.680,\;0.291,\;-0.673)$.
+
+\solh{(d)} Perspective: $H'=\frac{fH}{z}=\frac{1\cdot1}{3}\approx0.333$ at $z=3$ and $\frac{1}{6}\approx0.167$ at $z=6$: the far stick looks half as tall. Orthographic: both look $1$ tall (the screen is $2h\approx1.155$ tall, so they fit). Distance makes no difference.
+
+\solh{(e)} Without $+0.5$ every ray goes through the bottom-left \emph{corner} of its pixel instead of its centre. The whole image is shifted half a pixel left (and down, if the same mistake is made for $y_s$), so it is no longer centred on the view direction, and the last column never reaches the right edge.
+
+\solh{(f)} Architect: in orthographic views sizes do not change with distance and parallel walls stay parallel, so lengths can be measured straight off the drawing. Game designer: perspective makes far things smaller and lines converge, like a real eye or camera, which gives a strong sense of depth.
+
+\vfill
+\begin{tipbox}{One-line summary}
+Screen size from $h=f\tan(\theta/2)$ and $a=h\,n_x/n_y$; pixel centre with $i+0.5$, $j+0.5$; $\s=\e+x_s\uu+y_s\vv-f\ww$. Orthographic: same direction $-\ww$, different starts. Perspective: same start $\e$, direction $\s-\e$.
+\end{tipbox}
+
+\end{document}

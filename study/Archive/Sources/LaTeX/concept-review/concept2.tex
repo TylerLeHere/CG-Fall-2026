@@ -1,0 +1,183 @@
+\chap{Concept 2 · Perspective rays vs parallel (orthographic) rays}
+
+\begin{ideabox}
+Both cameras put a grid of pixels on an \textbf{image plane} (a flat window) in front of the eye. For every pixel we shoot one ray through the \textbf{centre} of that pixel. The only difference between the two cameras is how the rays leave the grid.
+\begin{itemize}
+\item \textbf{Orthographic (parallel):} every ray goes in the \textbf{same direction} ($-\mathbf{w}$, straight ahead), but each one starts at \textbf{its own pixel}. Objects keep their size no matter how far away they are.
+\item \textbf{Perspective:} every ray starts at the \textbf{same point} (the eye $\mathbf{e}$), and each goes in \textbf{its own direction}, through its pixel. Far objects look smaller, like in a photo.
+\end{itemize}
+Short version to remember: \textbf{orthographic changes the origin, perspective changes the direction.}
+\end{ideabox}
+
+\begin{formulabox}
+\textbf{1. Screen size} (from the field of view $\theta$ and the distance $f$ to the screen):
+\[h=f\tan\frac{\theta}{2}\ \ (\text{half the height}),\qquad a=h\cdot\frac{n_x}{n_y}\ \ (\text{half the width}).\]
+\textbf{2. Pixel centre} of pixel $(i,j)$, measured from the middle of the screen:
+\[x_s=-a+2a\,\frac{i+0.5}{n_x},\qquad y_s=-h+2h\,\frac{j+0.5}{n_y}.\]
+\textbf{3. The same point in 3D:}\quad $\mathbf{s}=\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v}-f\,\mathbf{w}$.
+
+\textbf{4. The two rays} for that pixel:
+\begin{itemize}
+\item \textbf{Orthographic:} origin $\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v}$ (different per pixel), direction $-\mathbf{w}$ (the same for all).
+\item \textbf{Perspective:} origin $\mathbf{e}$ (the same for all), direction $x_s\mathbf{u}+y_s\mathbf{v}-f\,\mathbf{w}$ (different per pixel).
+\end{itemize}
+\textbf{5. Apparent size} (perspective): an object of height $H$ at distance $z$ looks $H'=\dfrac{f\,H}{z}$ tall. Twice as far $\Rightarrow$ half as big. Orthographic: $H'=H$ at any distance.
+\end{formulabox}
+
+\section*{2.1 · What every symbol means}
+Two kinds of symbols are easy to mix up: ones that say \textbf{which} pixel, ones that say \textbf{how many} pixels, and ones that say \textbf{where} a pixel is.
+
+\begin{tabularx}{\linewidth}{|>{\centering\arraybackslash}p{0.11\linewidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{0.3\linewidth}|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Symbol}} & \textcolor{exred}{\textbf{What it really is}} & \textcolor{exred}{\textbf{Example}} \\ \hline
+$n_x,\ n_y$ & \textbf{How many} pixels: $n_x$ = number of columns (across), $n_y$ = number of rows (up). The small $x$ or $y$ just means ``in the $x$ direction''. They are \textbf{counts}, not positions. & a $640\times480$ image: $n_x=640$, $n_y=480$ \\ \hline
+$i,\ j$ & \textbf{Which} pixel: column $i$ counted from the \textbf{left}, row $j$ counted from the \textbf{bottom}, both starting at 0. So $i=0,\dots,n_x-1$ and $j=0,\dots,n_y-1$. & $(0,0)$ = bottom-left pixel \\ \hline
+$x_s,\ y_s$ & \textbf{Where} that pixel's centre is on the screen, measured from the \textbf{middle} of the screen. $x_s$ = how far right (negative = left), $y_s$ = how far up (negative = down). The ``s'' stands for \emph{screen}. & $x_s=-0.75$: three quarters of the way to the left edge \\ \hline
+$\mathbf{e}$ & The eye: where the camera sits (a 3D point). & $(0,0,0)$ \\ \hline
+$\mathbf{u},\mathbf{v},\mathbf{w}$ & The camera's own directions: $\mathbf{u}$ = right, $\mathbf{v}$ = up, $\mathbf{w}$ = \textbf{backwards}. So the camera looks along $-\mathbf{w}$. & simplest camera: $\mathbf{u}=(1,0,0)$, $\mathbf{v}=(0,1,0)$, $\mathbf{w}=(0,0,1)$ \\ \hline
+$f$ & Distance from the eye to the screen (image plane). & $f=1$ \\ \hline
+$\theta$ & Vertical field of view: the angle from the bottom edge of the screen to the top edge, seen from the eye. Big = wide angle; small = zoomed in. & $\theta=90^\circ$ \\ \hline
+$h,\ a$ & \textbf{Half} the screen's height and \textbf{half} its width. The screen runs from $-a$ to $a$ across and $-h$ to $h$ up. & $h=a=1$: screen from $-1$ to $1$ \\ \hline
+$\mathbf{s}$ & The pixel centre as a 3D point in the world. & $(-0.75,\,0.75,\,-1)$ \\ \hline
+\end{tabularx}
+
+\begin{tipbox}{How they fit together}
+$(i,j)$ says \emph{which} pixel. $(n_x,n_y)$ says \emph{how many} there are. The pixel-centre formula turns ``which one'' into ``where it is'': $(x_s,y_s)$. Then $\mathbf{u},\mathbf{v},\mathbf{w}$ turn that 2D spot into a 3D point $\mathbf{s}$, and the ray goes through $\mathbf{s}$.
+\end{tipbox}
+
+\begin{questionbox}{Quick check 1}
+A $1920\times1080$ image: what are $n_x$ and $n_y$? Which pixel is $(i,j)=(0,0)$, and what is the largest possible $i$?
+\end{questionbox}
+
+\section*{2.2 · Step 1: how big is the screen?}
+\begin{center}\includegraphics[width=0.55\linewidth,height=4.8cm,keepaspectratio]{fig/fig3.pdf}\\[1mm]{\small\color{muted}Side view. Half the field of view, the distance $f$ and the half-height $h$ form a right triangle.}\end{center}
+Cut the field of view in half: you get a right triangle with the angle $\theta/2$ at the eye, the side $f$ next to it and the side $h$ opposite it. Since $\tan(\text{angle})=\dfrac{\text{opposite}}{\text{adjacent}}$:
+\[\tan\frac{\theta}{2}=\frac{h}{f}\qquad\Longrightarrow\qquad h=f\tan\frac{\theta}{2}.\]
+Pixels are square, so the screen has the same shape as the image: width/height $=n_x/n_y$. Therefore $a=h\cdot n_x/n_y$.
+\why{$h$ is \textbf{half} the height, so it goes with \textbf{half} the angle. Using $\tan\theta$ is the classic mistake.}
+
+\begin{questionbox}{Quick check 2}
+$f=2$, $\theta=90^\circ$, $n_x=n_y$. What are $h$ and $a$? Where are the screen's edges?
+\end{questionbox}
+
+\section*{2.3 · Step 2: where is the centre of pixel $(i,j)$?}
+Picture the screen as graph paper with $(0,0)$ in the middle. Here is the $4\times4$ case with $a=h=1$:
+
+\begin{center}\includegraphics[width=0.82\linewidth]{fig/pixgrid.pdf}\\[1mm]{\small\color{muted}Each square is a pixel; each red dot is a pixel centre. The ray for a pixel goes through its red dot.}\end{center}
+
+\noindent Now build the formula for $x_s$ in three moves (the same works for $y_s$):
+
+\step{a}{How wide is one pixel?} The screen is $2a$ wide and has $n_x$ columns, so one pixel is $\dfrac{2a}{n_x}$ wide. (Here: $\frac{2}{4}=0.5$.)
+
+\step{b}{Walk to the left edge of column $i$.} Start at the left edge of the screen, $-a$. Columns $0,1,\dots,i-1$ come first: that is $i$ whole pixels. So column $i$ \emph{starts} at $-a+i\cdot\dfrac{2a}{n_x}$.
+
+\step{c}{Walk half a pixel more to reach the centre.} The centre of a square is halfway across it, so add $\tfrac12$ a pixel:
+\[x_s=-a+i\cdot\frac{2a}{n_x}+\frac12\cdot\frac{2a}{n_x}=\boxed{-a+2a\,\frac{i+0.5}{n_x}}\]
+That $+0.5$ is ``half a pixel''. Without it, you land on the pixel's left \textbf{corner}, not its centre, and the whole image is shifted half a pixel.
+
+\paragraph{All four columns when $n_x=4$, $a=1$:}
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\rowcolor{headbg}$i$ & $\frac{i+0.5}{4}$ & $x_s=-1+2\cdot\frac{i+0.5}{4}$ & meaning \\ \hline
+0 & 0.125 & $-0.75$ & left column \\ \hline
+1 & 0.375 & $-0.25$ & just left of the middle \\ \hline
+2 & 0.625 & $0.25$ & just right of the middle \\ \hline
+3 & 0.875 & $0.75$ & right column \\ \hline
+\end{tabular}
+\end{center}
+The centres are evenly spaced, one pixel ($0.5$) apart, and half a pixel in from each edge. Rows work the same way, with $j=0$ at the \textbf{bottom}: $y_s=-0.75,-0.25,0.25,0.75$ for $j=0,1,2,3$. So pixel $(0,3)$ is at $(-0.75,\,0.75)$: the \textbf{top-left} pixel, as the grid shows.
+
+\begin{warnbox}{If rows are counted from the top}
+Image files and some APIs put row $0$ at the top. Then use $y_s=h-2h\,\frac{j+0.5}{n_y}$. On the exam, \textbf{say which convention you use}. This course (deck 05) counts $j$ from the bottom.
+\end{warnbox}
+
+\begin{questionbox}{Quick check 3}
+Same setup ($n_x=n_y=4$, $a=h=1$). (a) What is $x_s$ for $i=2$? (b) What would you get if you forgot the $+0.5$, and where is that point? (c) Give $(x_s,y_s)$ for pixel $(1,0)$.
+\end{questionbox}
+
+\section*{2.4 · Step 3: the pixel centre as a 3D point}
+$(x_s,y_s)$ are 2D numbers on the screen. To get a point in the world, start at the eye and walk along the camera's own directions:
+\[\mathbf{s}=\underbrace{\mathbf{e}}_{\text{start at the eye}}\ +\ \underbrace{x_s\,\mathbf{u}}_{x_s\text{ to the right}}\ +\ \underbrace{y_s\,\mathbf{v}}_{y_s\text{ up}}\ \underbrace{-\,f\,\mathbf{w}}_{f\text{ forward}}.\]
+With the simplest camera ($\mathbf{e}=\mathbf{0}$, $\mathbf{u},\mathbf{v},\mathbf{w}$ = the $x,y,z$ axes) this is just $\mathbf{s}=(x_s,\,y_s,\,-f)$.
+
+\begin{questionbox}{Quick check 4}
+Simplest camera, $f=1$, pixel centre $x_s=0.25$, $y_s=-0.25$. What is $\mathbf{s}$?
+\end{questionbox}
+
+\section*{2.5 · Step 4: the two rays}
+\begin{center}\includegraphics[width=0.95\linewidth]{fig/rays.pdf}\\[1mm]{\small\color{muted}Left: every ray has its own origin and the same direction. Right: every ray has the same origin and its own direction.}\end{center}
+\begin{itemize}
+\item \textbf{Orthographic:} the ray starts at the pixel (moved back level with the eye) and goes straight ahead: origin $\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v}$, direction $-\mathbf{w}$. Think of \textbf{rain}: all drops fall the same way.
+\item \textbf{Perspective:} the ray starts at the eye and goes \textbf{through} the pixel centre. Direction = end minus start $=\mathbf{s}-\mathbf{e}=x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w}$. Think of a \textbf{flashlight}: all beams leave one bulb.
+\end{itemize}
+\paragraph{Worked example.} Simplest camera, $f=1$, $\theta=90^\circ$, $n_x=n_y=4$, pixel $(0,3)$: $h=\tan45^\circ=1$, $a=1$, $x_s=-0.75$, $y_s=0.75$. Orthographic ray: origin $(-0.75,\,0.75,\,0)$, direction $(0,0,-1)$. Perspective ray: origin $(0,0,0)$, direction $(-0.75,\,0.75,\,-1)$.
+
+\begin{questionbox}{Quick check 5}
+For pixel $(3,1)$ in the same camera, give both rays. Which ray type has the \emph{same} origin for every pixel?
+\end{questionbox}
+
+\section*{2.6 · The drawing question: what a full-mark answer looks like}
+The past student said they had to \textbf{draw} the difference between perspective and fixed parallel rays. Draw it as a side view: the camera on the left, the scene on the right, and two boxes of the \textbf{same size}, one near and one far. Then show which pixels each box lands on.
+
+\begin{center}\includegraphics[width=0.98\linewidth]{fig/camdraw.pdf}\\[1mm]{\small\color{muted}The model answer. Follow each red ray from its pixel: the box it hits first is what that pixel shows. The strip on the right is the finished image.}\end{center}
+
+\begin{exambox}
+\textbf{Label} on each picture: the eye $\mathbf{e}$ (perspective), the image plane with a few pixels, arrows for the rays, and the two equal boxes. Then write two or three sentences:
+
+``In the \textbf{orthographic} camera every ray starts at its own pixel and all rays point the same way ($-\mathbf{w}$), so they stay the same distance apart. A box covers the same number of rays at any distance, so the near and far boxes appear the \textbf{same size}. In the \textbf{perspective} camera every ray starts at the eye and goes through its own pixel, so the rays spread apart with distance. The far box fits between fewer rays, so it covers fewer pixels and appears \textbf{smaller} ($H'=fH/z$). Perspective looks like a photograph (games, film); orthographic keeps true sizes, so it is used for measuring (CAD, architectural plans, maps).''
+\end{exambox}
+
+\section*{2.7 · What the final might ask, and the traps}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.42\linewidth}|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{headbg}\textcolor{exred}{\textbf{Likely question}} & \textcolor{exred}{\textbf{What to give}} \\ \hline
+(a) ``Give the position of the centre of pixel $(i,j)$.'' & $h=f\tan(\theta/2)$, $a=hn_x/n_y$, the $x_s,y_s$ formulas, then $\mathbf{s}=\mathbf{e}+x_s\mathbf{u}+y_s\mathbf{v}-f\mathbf{w}$. \\ \hline
+(b) ``Give the ray origin and direction, orthographic and perspective.'' & The table in the yellow box: ortho = own origin, direction $-\mathbf{w}$; perspective = origin $\mathbf{e}$, direction $\mathbf{s}-\mathbf{e}$. \\ \hline
+(c) ``Draw the rays for both cameras.'' & The model drawing in 2.6, labelled, with the near/far boxes. \\ \hline
+(d) ``How do the images differ? When would you use each?'' & Size vs distance, parallel lines, depth cue; perspective for realism, orthographic for measuring. \\ \hline
+(e) A numeric version: ``$n_x=\dots$, $\theta=\dots$, pixel $(i,j)=\dots$; give the rays.'' & Work Steps 1 to 4 in order, writing each number. \\ \hline
+(f) ``Does moving the screen ($f$) change the image?'' & No for both (with $\theta$ fixed): $h$ and $a$ scale with $f$, so the rays point the same way. \\ \hline
+\end{tabularx}
+
+\begin{warnbox}{The traps}
+\begin{itemize}
+\item \textbf{Forgetting the $+0.5$}: the ray goes through the pixel's corner, not its centre.
+\item \textbf{$\tan\theta$ instead of $\tan(\theta/2)$}: $h$ is half the height, so use half the angle.
+\item \textbf{Counting $j$ the wrong way}: this course counts rows from the bottom. If you count from the top, use $y_s=h-2h\frac{j+0.5}{n_y}$ and say so.
+\item \textbf{$+f\mathbf{w}$ instead of $-f\mathbf{w}$}: $\mathbf{w}$ points backwards; the camera looks along $-\mathbf{w}$.
+\item \textbf{Swapping the drawings}: perspective rays all start at the eye; orthographic rays all start at the image plane and are parallel.
+\item \textbf{Mixing up $n_x$ and $x_s$}: $n_x$ is a count (like 640); $x_s$ is a position (like $-0.75$).
+\end{itemize}
+\end{warnbox}
+
+\begin{tipbox}{Quick check answers}
+\textbf{1.} $n_x=1920$, $n_y=1080$; $(0,0)$ is the bottom-left pixel; the largest $i$ is $1919$.\quad
+\textbf{2.} $h=2\tan45^\circ=2$, $a=2$; the screen runs from $-2$ to $2$ both ways.\quad
+\textbf{3.} (a) $-1+2\cdot\frac{2.5}{4}=0.25$. (b) $-1+2\cdot\frac{2}{4}=0$: the line between columns 1 and 2 (a corner, not a centre). (c) $x_s=-1+2\cdot\frac{1.5}{4}=-0.25$, $y_s=-0.75$.\quad
+\textbf{4.} $\mathbf{s}=(0.25,\,-0.25,\,-1)$.\quad
+\textbf{5.} $x_s=0.75$, $y_s=-0.25$. Orthographic: origin $(0.75,-0.25,0)$, direction $(0,0,-1)$. Perspective: origin $(0,0,0)$, direction $(0.75,-0.25,-1)$. Perspective has the same origin for every pixel.
+\end{tipbox}
+
+\section*{Practice}
+\begin{practiceitem}
+\probnum{2.1 (draw and explain).} Draw an orthographic camera and a perspective camera side by side, each with an image plane of five pixels. Put two identical boxes in the scene, one near and one far. Label the eye, the image plane, the ray origins and directions. How big does each box appear in each image?
+\end{practiceitem}
+\workspace{7cm}
+\begin{practiceitem}
+\probnum{2.2 (compute the rays).} $\mathbf{e}=\mathbf{0}$, $\mathbf{u},\mathbf{v},\mathbf{w}$ are the world $x,y,z$ axes, $f=1$, $\theta=90^\circ$, $n_x=n_y=4$. Give the orthographic and the perspective ray for pixel $(0,3)$. Which corner of the image is it in?
+\end{practiceitem}
+\workspace{6cm}
+\begin{practiceitem}
+\probnum{2.3 (apparent size).} Two balls of radius 1 sit on the viewing axis at distances 5 and 10 from a perspective camera with $f=1$. Using the top point of each ball, how high does each appear on the image plane? What would an orthographic camera show?
+\end{practiceitem}
+\workspace{5cm}
+\begin{practiceitem}
+\probnum{2.4 (when to use).} Give two situations where you would choose an orthographic camera and two where you would choose perspective, with a reason for each.
+\end{practiceitem}
+\workspace{4.5cm}
+\begin{practiceitem}
+\probnum{2.5 (a new camera).} $n_x=6$, $n_y=4$, $f=1$, $\theta=90^\circ$, simplest camera. Find $h$, $a$, the width of one pixel, and $(x_s,y_s)$ for pixel $(5,0)$. Which corner is it? Give both rays.
+\end{practiceitem}
+\workspace{6cm}
+

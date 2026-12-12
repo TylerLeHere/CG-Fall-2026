@@ -1,0 +1,38 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage{amsmath}\renewcommand{\familydefault}{\sfdefault}
+\definecolor{exred}{HTML}{9B1C1C}\definecolor{exblue}{HTML}{1D5FA8}\definecolor{muted}{HTML}{5B6575}\definecolor{exgreen}{HTML}{1F7A4A}\definecolor{examber}{HTML}{A35A00}
+\begin{document}
+\begin{tikzpicture}[>=Stealth,font=\small]
+\tikzset{near/.style={fill=exblue!30,draw=exblue,thick},far/.style={fill=exgreen!30,draw=exgreen,thick},ray/.style={->,exred,semithick}}
+% ---------------- ORTHOGRAPHIC ----------------
+\begin{scope}
+\node[font=\bfseries,exred,anchor=west] at (-0.4,4.3) {Orthographic camera: parallel rays};
+\draw[very thick] (0.8,0) -- (0.8,3); \node[font=\scriptsize,muted,align=center] at (0.8,-0.45) {image plane\\(6 pixels)};
+\foreach \y in {0.5,1,...,2.5} \draw (0.72,\y) -- (0.88,\y);
+\draw[near] (2.2,0.5) rectangle (3.0,1.5); \node[exblue,font=\scriptsize] at (2.6,0.25) {near box};
+\draw[far] (4.8,1.5) rectangle (5.6,2.5); \node[exgreen,font=\scriptsize] at (5.2,1.3) {far box (same size)};
+\foreach \y/\x in {0.25/6.4,0.75/2.2,1.25/2.2,1.75/4.8,2.25/4.8,2.75/6.4}{\fill[exred] (0.8,\y) circle (1.5pt); \draw[ray] (0.8,\y) -- (\x,\y);}
+\node[font=\scriptsize,align=left,anchor=west] at (1.3,3.55) {every ray starts at \textbf{its own pixel}\\and goes the \textbf{same direction} $-\mathbf{w}$};
+% image strip
+\node[font=\scriptsize,muted] at (7.45,3.35) {image};
+\foreach \j/\c in {0/white,1/exblue!30,2/exblue!30,3/exgreen!30,4/exgreen!30,5/white}{\draw[fill=\c] (7.2,\j*0.5) rectangle (7.7,\j*0.5+0.5);}
+\node[font=\scriptsize,align=left,anchor=west] at (7.85,1.5) {near: 2 pixels\\far: 2 pixels\\\textbf{same size}};
+\end{scope}
+% ---------------- PERSPECTIVE ----------------
+\begin{scope}[yshift=-5.6cm]
+\node[font=\bfseries,exred,anchor=west] at (-0.4,4.3) {Perspective camera: rays fan out from the eye};
+\fill (0,1.5) circle (2.4pt) node[left]{eye $\mathbf{e}$};
+\draw[very thick] (1.0,0.75) -- (1.0,2.25); \node[font=\scriptsize,muted,align=center] at (1.0,2.75) {image plane\\(6 pixels)};
+\foreach \y in {1.0,1.25,...,2.0} \draw (0.94,\y) -- (1.06,\y);
+\draw[near] (1.6,0.35) rectangle (2.4,1.4); \node[exblue,font=\scriptsize] at (2.0,0.1) {near box};
+\draw[far] (5.0,1.5) rectangle (5.8,2.55); \node[exgreen,font=\scriptsize] at (5.4,1.25) {far box (same size)};
+\foreach \k/\ex/\ey in {-0.625/1.6/0.5,-0.375/1.6/0.9,-0.125/1.6/1.3,0.125/5.0/2.125,0.375/5.6/3.6,0.625/3.36/3.6}{
+  \fill[exred] (1.0,1.5+\k) circle (1.3pt); \draw[ray] (0,1.5) -- (\ex,\ey);}
+\node[font=\scriptsize,align=left,anchor=west] at (2.7,0.55) {every ray starts at \textbf{the eye}\\and goes through \textbf{its own pixel}};
+\node[font=\scriptsize,muted] at (7.45,3.35) {image};
+\foreach \j/\c in {0/exblue!30,1/exblue!30,2/exblue!30,3/exgreen!30,4/white,5/white}{\draw[fill=\c] (7.2,\j*0.5) rectangle (7.7,\j*0.5+0.5);}
+\node[font=\scriptsize,align=left,anchor=west] at (7.85,1.5) {near: 3 pixels\\far: 1 pixel\\\textbf{far looks smaller}};
+\end{scope}
+\end{tikzpicture}
+\end{document}

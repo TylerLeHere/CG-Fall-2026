@@ -1,0 +1,182 @@
+\chap{Answers to the quick checks}
+\markboth{Quick check answers}{Quick check answers}
+
+\textbf{Q1.1.} \texttt{l 2 3} joins vertex 2 $=(4,0,0)$ and vertex 3 $=(4,3,0)$. OBJ counts from 1, so the array indices are \textbf{1 and 2}.
+
+\textbf{Q1.2.} 1 crossing (it leaves through $e_4$ into the notch, then exits the bounding region through the open top), so \textbf{inside}.
+
+\textbf{Q1.3.} $x\in[1,7]$, $y\in[1,8]$. Outside point: $(8,9)$ (any point beyond the box works).
+
+\textbf{Q1.4.} $\mathbf{b}-\mathbf{a}=(2,0)$: $\operatorname{o}(\mathbf{a},\mathbf{b},\mathbf{c})=2(-1)-0(3)=-2$, $\operatorname{o}(\mathbf{a},\mathbf{b},\mathbf{d})=2(1)-0(3)=2$: opposite. $\mathbf{d}-\mathbf{c}=(0,2)$: $\operatorname{o}(\mathbf{c},\mathbf{d},\mathbf{a})=0(0+1)-2(0-3)=6$, $\operatorname{o}(\mathbf{c},\mathbf{d},\mathbf{b})=0(0+1)-2(2-3)=2$: \textbf{same sign}. So no intersection \ok.
+
+\textbf{Q2.1.} (a) uniform, (b) attribute, (c) uniform, (d) attribute, (e) uniform.
+
+\textbf{Q2.2.} right $=1\cdot\frac{800}{400}=2$. With right $=1$ the square $[-1,1]^2$ is stretched onto an image twice as wide as tall, so the bunny looks \textbf{twice too wide}.
+
+\textbf{Q2.3.} $\beta=3/4=0.75$, $\gamma=2/4=0.5$, $\alpha=1-0.75-0.5=-0.25<0$: \textbf{not covered} (indeed $x+y=5>4$).
+
+\textbf{Q2.4.} $3\times1000=3000$ segments, $6000$ line vertices (2 per segment).
+
+\textbf{Q2.5.} Sum $(1,0,1)$, length $\sqrt2$: $\mathbf{n}_v=(1,0,1)/\sqrt2\approx(0.707,0,0.707)$.
+
+\textbf{Q2.6.} The barycenter $\mathbf{c}$. $T(-\mathbf{c})$ sends it to the origin, the rotation leaves the origin where it is, and $T(\mathbf{c})$ sends it back.
+
+\textbf{Q2.7.} $\mathbf{v}=\dfrac{(0,0,0)-(0,0,-4)}{4}=(0,0,1)$.
+
+\textbf{Q4.1.} $(1.5,\,-4)$.
+
+\textbf{Q4.2.} $(\cos45^\circ-\sin45^\circ,\ \sin45^\circ+\cos45^\circ)=(0,\sqrt2)\approx(0,1.414)$. And $(3,1)\mapsto(-1,3)$.
+
+\textbf{Q4.3.} Point $(1,2,1)\mapsto(6,2,1)$, i.e.\ $(6,2)$. Direction $(1,2,0)\mapsto(1,2,0)$: unchanged. The 0 in the third coordinate multiplies the translation column, so directions are not moved (a direction has no position).
+
+\textbf{Q4.4.} $M(0,0,1)^T=(3,1)$; $M(1,0,1)^T=(3,3)$; $M(0,1,1)^T=(-1+3,\,0+1)=(2,1)$. Matches the picture \ok.
+
+\textbf{Q4.5.} Scale then translate ($TS$): $(1,1)\to(2,2)\to(3,2)$. Translate then scale ($ST$): $(1,1)\to(2,1)\to(4,2)$. \textbf{Different}: the translation gets scaled in the second order.
+
+\textbf{Q4.6.} $M(1,3,1)^T=(0-3+2,\ 1+0+0)=(-1,1)$. Check: $(1,3)-\mathbf{c}=(0,2)\xrightarrow{R}(-2,0)\xrightarrow{+\mathbf{c}}(-1,1)$ \ok.
+
+\textbf{Q4.7.} (a) model; (b) camera; (c) viewport (and the projection's left/right, to keep the aspect ratio); (d) projection.
+
+%-------------------------------------------------------------
+\chap{Solutions 1 · A1 Point in polygon}
+\markboth{Solutions 1 · A1}{Solutions 1 · A1}
+
+\subsection*{1.1}
+Use the model answer of section 1.6 (goal, input/output, 5 steps, segment test, why it works, edge case, sketch). Marks usually go to: \textbf{outside point from the bounding box}, \textbf{count crossings with every edge}, \textbf{odd = inside}, \textbf{how the segment test works}, \textbf{why it works}.
+
+\subsection*{1.2}
+\step{1}{Relative to $\mathbf{ab}$.} $\mathbf{b}-\mathbf{a}=(4,2)$.
+$\operatorname{o}(\mathbf{a},\mathbf{b},\mathbf{c})=4(4-1)-2(2-1)=12-2=10$.
+$\operatorname{o}(\mathbf{a},\mathbf{b},\mathbf{d})=4(0-1)-2(4-1)=-4-6=-10$. Opposite \ok.
+\step{2}{Relative to $\mathbf{cd}$.} $\mathbf{d}-\mathbf{c}=(2,-4)$.
+$\operatorname{o}(\mathbf{c},\mathbf{d},\mathbf{a})=2(1-4)-(-4)(1-2)=-6-4=-10$.
+$\operatorname{o}(\mathbf{c},\mathbf{d},\mathbf{b})=2(3-4)-(-4)(5-2)=-2+12=10$. Opposite \ok.
+\ans{Both pairs have opposite signs: the segments \textbf{intersect} (at $(3,2)$, which lies on both).}
+
+\subsection*{1.3}
+\step{1}{Bounding box.} $x\in[0,6]$, $y\in[0,6]$. Outside point $O=(7,7)$.
+\step{2}{$Q_1=(1,1)$.} The segment to $(7,7)$ runs along $y=x$. It meets the hypotenuse $x+y=6$ at $(3,3)$, which is inside both segments (not a vertex). It does not touch the legs $y=0$ or $x=0$ again. \textbf{1 crossing: inside.}
+\step{3}{$Q_2=(4,4)$.} $4+4=8>6$, and the segment to $(7,7)$ stays where $x+y>6$: \textbf{0 crossings: outside.}
+
+\subsection*{1.4}
+(a) To find a point that is \textbf{guaranteed} to be outside: the polygon lies inside its box, so anything beyond the box is outside. (b) The walk would then end \emph{inside}, so the parity flips: every inside point would be reported outside and vice versa. (c) Each crossing toggles inside/outside, whatever the shape, so parity always works. ``Left of every edge'' describes the intersection of half-planes, which is exactly a \emph{convex} region: for a notch, an inside point can be on the wrong side of a notch edge.
+
+\subsection*{1.5}
+Two edges meet at the vertex. Both may report a crossing (counted twice, parity wrong), or neither (orientation is 0, not strictly opposite). Fixes: choose $O$ off the grid (e.g.\ $(x_{max}+1.37,\ y_{max}+2.71)$) so it is almost impossible; or use the half-open rule: count an edge only if one endpoint is strictly on one side and the other is on or beyond the other side, so a vertex is counted for exactly one of its two edges.
+
+\subsection*{1.6}
+Read each line: a line starting with \texttt{v} adds a vertex (keep $x,y$); a line starting with \texttt{l i j} adds an edge between vertices $i$ and $j$, and since OBJ numbers from 1, store it as $i-1$, $j-1$. To save: write the number of points on the first line, then one line \texttt{x y z} per point (here $z=0$).
+
+%-------------------------------------------------------------
+\chap{Solutions 2 · A5 Rasterization}
+\markboth{Solutions 2 · A5}{Solutions 2 · A5}
+
+\subsection*{2.1}
+Use the first model answer of 2.9. Must appear: vertex attributes vs uniforms; \textbf{vertex shader} transforms by the model/camera/projection/viewport chain and (per-vertex) computes the lighting at the vertex; \textbf{rasterization} by bounding box + barycentric inside test, interpolating colour and depth; \textbf{fragment shader} outputs the colour; \textbf{blending shader} does the depth test (keep if closer, update the depth buffer). Sketch: the pipeline.
+
+\subsection*{2.2}
+Flat: face normal at all three corners, one colour per triangle, faceted. Per-vertex: averaged normals at the vertices, colour computed at the vertices and interpolated, smooth. Same lighting code. Duplication: the rasterizer only accepts per-vertex attributes, and a shared vertex would need a different normal for each triangle, so each triangle gets its own copies. Count: $3\times1000=\mathbf{3000}$ vertices (instead of 500).
+
+\subsection*{2.3}
+$\mathbf{b}-\mathbf{a}=(-1,1,0)$, $\mathbf{c}-\mathbf{a}=(-1,0,1)$.
+\[(\mathbf{b}-\mathbf{a})\times(\mathbf{c}-\mathbf{a})=\big(1\cdot1-0\cdot0,\ \ 0\cdot(-1)-(-1)\cdot1,\ \ (-1)\cdot0-1\cdot(-1)\big)=(1,1,1).\]
+\ans{$\mathbf{n}_f=(1,1,1)/\sqrt3\approx(0.577,0.577,0.577)$. Check: dot with $\mathbf{b}-\mathbf{a}$ is $-1+1+0=0$ \ok.}
+
+\subsection*{2.4}
+Sum $=(1,2,0)$, length $\sqrt5$. \ans{$\mathbf{n}_v=(1,2,0)/\sqrt5\approx(0.447,0.894,0)$.} Unnormalised, the length is $\sqrt5\approx2.24$, so $\mathbf{n}\cdot\mathbf{l}$ is up to 2.24 times too big: the surface is too bright (and the colour can saturate).
+
+\subsection*{2.5}
+\begin{center}\begin{tabular}{|c|c|c|c|}\hline
+\rowcolor{headbg} Fragment & Closer? & Colour & Depth\\\hline
+green 7 & $7<\infty$ yes & green & 7\\\hline
+red 2 & $2<7$ yes & red & 2\\\hline
+blue 9 & $9<2$ no & red & 2\\\hline
+yellow 2.5 & $2.5<2$ no & red & 2\\\hline
+\end{tabular}\end{center}
+\ans{red, depth 2. Without a depth test the last fragment wins: \textbf{yellow}, even though it is behind red.}
+
+\subsection*{2.6}
+(a) $\beta=2/6=1/3$, $\gamma=3/6=1/2$, $\alpha=1-1/3-1/2=1/6$. All $\ge0$: covered. Colour $=\tfrac16(1,0,0)+\tfrac13(0,1,0)+\tfrac12(0,0,1)=(0.167,\,0.333,\,0.5)$.\\
+(b) $\beta=4/6=2/3$, $\gamma=1/2$, $\alpha=-1/6<0$: \textbf{not covered} ($x+y=7>6$).
+
+\subsection*{2.7}
+(a) Use the third model answer of 2.9: barycenter; for each frame, $M_{model}=T(\mathbf{c})R_y(\alpha_k)T(-\mathbf{c})$ multiplied into one matrix, passed as a uniform, applied in the vertex shader to positions and normals; render and append the frame.\\
+(b) $\mathbf{c}=\frac14\big((0,0,0)+(2,0,0)+(0,2,0)+(2,2,4)\big)=\frac14(4,4,4)=(1,1,1)$. \ans{$M_{model}=T(1,1,1)\,R_y(\alpha)\,T(-1,-1,-1)$.}
+
+\subsection*{2.8}
+(a) In camera space the eye is at the origin, so the view vector is just $-\mathbf{p}$ normalised, and distances and angles are the real ones. The perspective projection is not a rigid motion: it squashes space non-uniformly, so normals and angles measured after it are distorted and the lighting comes out wrong.\\
+(b) The projection ignored the aspect ratio: the canonical square was stretched onto a $2:1$ image. Fix: make the visible box's width match the image shape, right $=$ top $\times\frac{1000}{500}$ (left $=-$right).
+
+\subsection*{2.9}
+For each triangle, send its three edges $\mathbf{ab}$, $\mathbf{bc}$, $\mathbf{ca}$ as line segments (two vertices each), transform them with the same vertex shader and rasterize lines instead of filled triangles. 1000 triangles $\Rightarrow$ \textbf{3000} segments (shared edges are drawn twice, which does not change the picture).
+
+%-------------------------------------------------------------
+\chap{Solutions 3 · A2, A3, A4 in words}
+\markboth{Solutions 3 · A2--A4}{Solutions 3 · A2--A4}
+
+\textbf{3.1 to 3.4, 3.6 to 3.8.} The model answers in Chapter 3 are full-mark answers; compare yours line by line. The points graders look for:
+\begin{itemize}
+\item \textbf{3.1:} per pixel; pixel centre; ray origin/direction for perspective (eye, through the pixel); closest hit with $t\ge0$; background if none; shade with normal and lights. Drawing: parallel rays vs a fan from one point.
+\item \textbf{3.2:} plane points $\mathbf{a}+u\mathbf{s}_1+v\mathbf{s}_2$; set equal to the ray; solve $3\times3$ for $u,v,t$; hit iff $0\le u,v\le1$ and $t\ge0$; normal $\mathbf{s}_1\times\mathbf{s}_2$.
+\item \textbf{3.3:} ray from the hit point to each light; blocked before the light $\Rightarrow$ no diffuse/specular from it; $\varepsilon$ offset avoids hitting the same surface due to rounding (shadow acne, black speckles); ambient still added once.
+\item \textbf{3.4:} reflected direction, new ray from the hit point, recursive call with counter $-1$, add weighted colour; counter stops infinite bounces between mirrors.
+\item \textbf{3.6:} miss box $\Rightarrow$ skip subtree; hit $\Rightarrow$ both children; leaf $\Rightarrow$ exact triangle test; keep the nearest. Both children because boxes overlap and the first box hit may not contain the nearest triangle.
+\item \textbf{3.7:} finite aperture; several random rays per pixel through the same focal-plane point; average; on-plane points agree (sharp), off-plane points differ per ray (blur).
+\item \textbf{3.8:} corner gradients, dot with offsets, interpolate along $x$ then $y$; cubic removes visible grid creases (smooth derivative at cell borders).
+\end{itemize}
+
+\subsection*{3.5}
+\step{1}{Root.} Centroids spread most along $x$, so sort by $x$: $0,1,3,5,7,9$. Six triangles: $S_1=\{0,1,3\}$, $S_2=\{5,7,9\}$.
+\step{2}{Split $S_1$.} Three triangles: left half rounded up $=2$: $\{0,1\}$ and $\{3\}$. Then $\{0,1\}\to\{0\},\{1\}$.
+\step{3}{Same on $S_2$.} $\{5,7\}$ and $\{9\}$, then $\{5\},\{7\}$.
+\begin{center}
+\begin{tikzpicture}[level distance=10mm,sibling distance=36mm,every node/.style={draw,rounded corners,font=\scriptsize,inner sep=2pt},level 2/.style={sibling distance=18mm},level 3/.style={sibling distance=9mm}]
+\node {0,1,3,5,7,9}
+ child {node {0,1,3} child {node {0,1} child {node {0}} child {node {1}}} child {node {3}}}
+ child {node {5,7,9} child {node {5,7} child {node {5}} child {node {7}}} child {node {9}}};
+\end{tikzpicture}
+\end{center}
+Every node's box is then the merge of its children's boxes, computed on the way back up the recursion.
+
+%-------------------------------------------------------------
+\chap{Solutions 4 · Transformations}
+\markboth{Solutions 4 · Transformations}{Solutions 4 · Transformations}
+
+\subsection*{4.1}
+\step{1}{Order.} $M=T\,S\,R$ with $R=R(90^\circ)$, $S=\operatorname{diag}(2,2)$, $T=T(1,1)$.
+\step{2}{$SR$.} $\begin{bmatrix}2&0&0\\0&2&0\\0&0&1\end{bmatrix}\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}=\begin{bmatrix}0&-2&0\\2&0&0\\0&0&1\end{bmatrix}$.
+\step{3}{$T(SR)$: add $(1,1)$ to the last column.} $M=\begin{bmatrix}0&-2&1\\2&0&1\\0&0&1\end{bmatrix}$.
+\step{4}{Apply.} $(0,0)\mapsto(1,1)$;\quad $(1,0)\mapsto(0+1,\ 2+1)=(1,3)$;\quad $(0,1)\mapsto(-2+1,\ 0+1)=(-1,1)$.
+\step{5}{Check $(1,0)$.} $R$: $(0,1)$. $S$: $(0,2)$. $T$: $(1,3)$ \ok.
+
+\subsection*{4.2}
+$TS\mathbf{p}$: scale first, $(2,1)\to(6,1)$, then translate $\to(5,3)$.\quad $ST\mathbf{p}$: translate first, $(2,1)\to(1,3)$, then scale $\to(3,3)$.
+\ans{$(5,3)$ vs $(3,3)$. In $ST$ the translation is applied before the scale, so the shift $(-1,2)$ is itself scaled (its $x$ part becomes $-3$).}
+
+\subsection*{4.3}
+$M=T(2,2)\,R(90^\circ)\,T(-2,-2)$. $R\,T(-2,-2)=\begin{bmatrix}0&-1&2\\1&0&-2\\0&0&1\end{bmatrix}$ (last column $=R(-2,-2)=(2,-2)$). Add $(2,2)$: $M=\begin{bmatrix}0&-1&4\\1&0&0\\0&0&1\end{bmatrix}$.
+$M(3,2,1)^T=(-2+4,\ 3)=\mathbf{(2,3)}$. Pivot: $M(2,2,1)^T=(-2+4,\ 2)=(2,2)$ \ok. Step check: $(3,2)-\mathbf{c}=(1,0)\to(0,1)\to(2,3)$ \ok.
+
+\subsection*{4.4}
+$\cos60^\circ=0.5$, $\sin60^\circ\approx0.866$. $M=T(1,0)R(60^\circ)=\begin{bmatrix}0.5&-0.866&1\\0.866&0.5&0\\0&0&1\end{bmatrix}$.
+$M(2,0,1)^T=(1+1,\ 1.732)=\mathbf{(2,\,1.732)}$. Check: rotating $(2,0)$ gives $(1,1.732)$, then $+1$ in $x$ \ok.
+
+\subsection*{4.5}
+$M=TSR\Rightarrow M^{-1}=R^{-1}S^{-1}T^{-1}=R(-90^\circ)\,\operatorname{diag}(\tfrac12,\tfrac12)\,T(-1,-1)$ (undo the last step first).
+$(1,3)\xrightarrow{T^{-1}}(0,2)\xrightarrow{S^{-1}}(0,1)\xrightarrow{R(-90^\circ):(x,y)\mapsto(y,-x)}(1,0)$. \ans{$(1,0)$, the vertex that 4.1 sent to $(1,3)$ \ok.}
+
+\subsection*{4.6}
+Use the first model answer of 4.8: object $\to$ world (model: place/scale/rotate), world $\to$ camera (camera: eye at origin looking down $-z$), camera $\to$ canonical $[-1,1]^3$ (projection: squeeze the visible box; perspective also shrinks far things and divides by $w$), canonical $\to$ screen (viewport: stretch to $n_x\times n_y$ pixels, keep depth). Combined into one matrix, applied right to left. Draw the five boxes and four arrows.
+
+\subsection*{4.7}
+\begin{tabularx}{\linewidth}{|p{0.18\linewidth}|X|X|}\hline
+\rowcolor{headbg} & \textbf{Camera transformation} & \textbf{Projection}\\\hline
+Purpose & Where the camera is and where it looks & What the camera sees, and how (ortho / perspective) \\\hline
+Inputs & Eye $\mathbf{e}$, gaze $\mathbf{g}$, up $\mathbf{t}$ & Near, far, left, right, bottom, top (or field of view and aspect) \\\hline
+Effect & Rigid: moves and turns the world, no change of shape or size & Squeezes the visible box into the cube; perspective also makes far things smaller \\\hline
+Output & Camera space & Canonical view volume $[-1,1]^3$ \\\hline
+\end{tabularx}
+Example: walking the camera forward changes only the camera transformation; zooming (smaller field of view) changes only the projection.
+
+\subsection*{4.8}
+(a) Translation adds a constant, which no $2\times2$ matrix can do (it always fixes the origin); with a third coordinate equal to 1, the third column adds the constant. (b) The product is computed once; then each vertex needs one matrix--vector product, instead of one per step. (c) Perspective adds a step that squashes the frustum into a box (copies depth into $w$), and a division by $w$ after the transformation; orthographic needs neither.

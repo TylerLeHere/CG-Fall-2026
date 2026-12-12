@@ -1,0 +1,55 @@
+\documentclass[11pt,openany]{book}
+\newcommand{\docshort}{Ray--Sphere, AABB Trees, Shading}
+\input{preamble}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+
+\newtcolorbox{formulabox}[1][]{enhanced,breakable,colback=yellow!13,colframe=examber,boxrule=1.1pt,arc=2pt,
+  left=9pt,right=9pt,top=6pt,bottom=6pt,before skip=8pt,after skip=10pt,
+  title={\large Formulas you need to know},fonttitle=\sffamily\bfseries,
+  colbacktitle=examber,coltitle=white,#1}
+\newtcolorbox{ideabox}[1][]{base=exblue,colback=bluebg,borderline west={3pt}{0pt}{exblue},title={Main idea},unbreakable,#1}
+\newtcolorbox{qcheck}[1][]{base=exgreen,colback=greenbg,borderline west={3pt}{0pt}{exgreen},title={Quick check},unbreakable,#1}
+\newtcolorbox{exambox}[1][]{base=ink,colback=greybg,boxrule=0.5pt,colframe=black!15,title={How to write it on the exam},#1}
+\newcommand{\step}[2]{\par\smallskip\noindent{\color{exred}\bfseries Step #1\quad}{\bfseries #2}\par\nopagebreak}
+\newcommand{\qrestate}[2]{\begin{questionbox}{#1}#2\end{questionbox}}
+\newcommand{\ans}[1]{\par\noindent{\color{exgreen}\bfseries Answer:\ }#1\par}
+\newcommand{\why}[1]{{\small\color{muted}\emph{Why:} #1}}
+\newcommand{\chap}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}\markboth{#1}{#1}}
+\newcommand{\ok}{\text{\ding{51}}}
+\setcounter{tocdepth}{0}
+\raggedbottom
+
+\begin{document}
+\frontmatter
+\begin{titlepage}
+\color{ink}\sffamily
+\null\vspace{2cm}
+{\small\color{muted}CSC 305 \textperiodcentered\ Introduction to Computer Graphics \textperiodcentered\ UVic \textperiodcentered\ Fall 2026}\\[6mm]
+{\color{exred}\rule{6cm}{2pt}}\\[10mm]
+{\fontsize{30}{36}\selectfont\color{exred}Assignment Topics\\[2mm]for the Final}\\[8mm]
+{\Large\color{muted}Ray--sphere intersection \textperiodcentered\ AABB trees \textperiodcentered\ \texttt{shoot\_ray()} recursion and shading}\\[14mm]
+\begin{minipage}{0.86\linewidth}\large
+The three assignment topics where students lose the most points: ray--sphere (A2, A3), the AABB tree (A4), and \texttt{shoot\_ray()} recursion with shading (A2, A3). The final has no code to write, so every question here is a hand computation, a trace, or an explanation, the way the final asks.
+\end{minipage}\\[12mm]
+{\color{exred}\rule{6cm}{2pt}}\\[8mm]
+\begin{tabular}{@{}l@{\quad}l@{}}
+\textbf{Part I} & Learn: formulas box, then one idea at a time with a quick check\\
+\textbf{Part II} & Practice: exam-style questions with space to work\\
+\textbf{Part III} & Solutions: every practice question, step by step\\
+\end{tabular}
+\vfill
+{\small\color{muted}Typeset with \LaTeX. Companion to the \emph{Final Exam Practice Book} and the \emph{Concept Review}.}
+\end{titlepage}
+\tableofcontents
+\mainmatter
+\input{howto}
+\mypart{Part I \textperiodcentered\ Learn}{Each chapter opens with the formulas, then builds one idea at a time. Try each quick check before reading on; the answers are at the end of the chapter.}
+\input{learn1}
+\input{learn2}
+\input{learn3}
+\mypart{Part II \textperiodcentered\ Practice}{Exam-style questions with space to work. Cover Part III while you do them.}
+\input{practice}
+\mypart{Part III \textperiodcentered\ Solutions}{Every practice question solved step by step, with the trap that costs points.}
+\input{solutions}
+\end{document}

@@ -1,0 +1,123 @@
+\chap{7 \textperiodcentered\ The viewing pipeline: from a world point to the image}
+
+\begin{formulabox}[title={\large Formulas you need to know (names and jobs; the prof said the matrix entries are NOT required)}]
+\begin{itemize}
+\item \textbf{The chain} (09 p.\,10, 51--52): $\ \mathbf{p}_{screen}=M_{vp}\,M_{proj}\,M_{cam}\,M_{model}\,\mathbf{p}_{object}$\quad (rightmost first).
+\item \textbf{Spaces in order:} object $\xrightarrow{M_{model}}$ world $\xrightarrow{M_{cam}}$ camera $\xrightarrow{M_{proj}}$ canonical view volume $[-1,1]^3$ $\xrightarrow{M_{vp}}$ screen (pixels).
+\item \textbf{Camera frame from eye, gaze, up} (09 p.\,32): $\ \mathbf{w}=-\dfrac{\mathbf{g}}{\|\mathbf{g}\|},\quad \mathbf{u}=\dfrac{\mathbf{t}\times\mathbf{w}}{\|\mathbf{t}\times\mathbf{w}\|},\quad \mathbf{v}=\mathbf{w}\times\mathbf{u}$.
+\item \textbf{Change of frame} (09 p.\,11--22): camera coordinates $(p_u,p_v)$ to world: $\ \mathbf{p}=\mathbf{e}+p_u\mathbf{u}+p_v\mathbf{v}$. World to camera: $\ p_u=(\mathbf{p}-\mathbf{e})\cdot\mathbf{u},\ \ p_v=(\mathbf{p}-\mathbf{e})\cdot\mathbf{v}$ (for an orthonormal frame).
+\item \textbf{Perspective in one line} (12 p.\,4): a point at height $y$ and depth $z$ lands on an image plane at distance $d$ at height $\ y_s=\dfrac{d\,y}{z}$: \textbf{divide by depth}.
+\item \textbf{Homogeneous divide} (12 p.\,9--10): $\ (x,y,z,w)\sim\Big(\dfrac{x}{w},\dfrac{y}{w},\dfrac{z}{w}\Big)$. This is how a matrix can ``divide by $z$''.
+\end{itemize}
+\end{formulabox}
+\begin{srcbox}
+Slides: \textbf{09 Viewing Transformations} p.\,4--9 (object, world, camera, screen coordinates), p.\,10 and 51 (the full chain), p.\,11--22 (change of frame, worked example $\mathbf{e}=(3,1)$), p.\,27--33 (camera transformation), p.\,38--43 (orthographic projection to the canonical cube), p.\,46--50 (viewport), p.\,52 (the algorithm); \textbf{12 Perspective Projection} p.\,4--15 (divide by $z$, homogeneous coordinates, frustum to box), p.\,24 (field of view); \textbf{11 Rasterization Implementation} p.\,24--25 (all of this happens in the vertex shader), p.\,56 (aspect ratio).\\
+Assignment: \textbf{A5} Ex.\,1 (camera matrix, orthographic projection, aspect ratio), Ex.\,4 (perspective camera).
+\end{srcbox}
+
+\sect{7.1 The big picture: five spaces, four transformations}
+\begin{center}
+\begin{tikzpicture}[node distance=14mm,box/.style={draw,rounded corners,align=center,font=\small,minimum height=14mm,text width=22mm,fill=greybg},>=Stealth]
+\node[box] (o) {\textbf{object}\\bunny's own\\coordinates};
+\node[box,right=of o] (w) {\textbf{world}\\the scene};
+\node[box,right=of w] (c) {\textbf{camera}\\eye at origin,\\looks down $-z$};
+\node[box,below=12mm of c] (k) {\textbf{canonical}\\\textbf{view volume}\\cube $[-1,1]^3$};
+\node[box,left=of k] (s) {\textbf{screen}\\pixels};
+\draw[->,thick] (o)--node[above,font=\small]{model} (w);
+\draw[->,thick] (w)--node[above,font=\small]{camera} (c);
+\draw[->,thick] (c)--node[right,font=\small]{projection} (k);
+\draw[->,thick] (k)--node[above,font=\small]{viewport} (s);
+\end{tikzpicture}
+\end{center}
+\needspace{9cm}
+\begin{center}
+\begin{tabularx}{\linewidth}{|p{0.2\linewidth}|p{0.2\linewidth}|X|}
+\hline\rowcolor{headbg}\textbf{Transformation} & \textbf{From $\to$ to} & \textbf{What it does, in words}\\\hline
+Model $M_{model}$ & object $\to$ world & Places the object in the scene: its position, orientation and size (a chain of translate, rotate, scale from Chapter 6). Modelling in object space is easier and lets you reuse (instance) one model many times (09 p.\,5).\\\hline
+Camera $M_{cam}$ & world $\to$ camera & Re-describes every point \textbf{as seen from the camera}: the eye moves to the origin and the camera's axes $\mathbf{u},\mathbf{v},\mathbf{w}$ become $x,y,z$, so the camera looks down $-z$. It is the inverse of the camera's frame (move the world instead of the camera, 08 p.\,90).\\\hline
+Projection $M_{orth}$ or $M_{per}$ & camera $\to$ canonical cube & \textbf{Squeezes everything the camera can see into the cube $[-1,1]^3$.} Orthographic: the visible region is a box (left, right, bottom, top, near, far); translate its centre to the origin and scale it to the cube. Perspective: first squash the viewing pyramid (frustum) into a box, so far things shrink, then the same as orthographic. Depth is kept for the depth test.\\\hline
+Viewport $M_{vp}$ & canonical $\to$ screen & \textbf{Stretches the square $[-1,1]^2$ onto the $n_x\times n_y$ pixel grid}: $x=-1$ goes to the left edge of the image and $x=+1$ to the right edge, same for $y$; $z$ is carried along.\\\hline
+\end{tabularx}
+\end{center}
+\begin{qcheck}
+In which space is ``the bunny's nose is 0.1 above the bunny's centre'' easiest to say? In which space is ``the bunny is 2 metres to the left of the table''? In which space does ``this vertex is in pixel (120, 45)'' make sense?
+\end{qcheck}
+
+\sect{7.2 The camera transformation: what ``seen from the camera'' means}
+\begin{ideabox}
+The camera has a position $\mathbf{e}$ and axes $\mathbf{u}$ (right), $\mathbf{v}$ (up), $\mathbf{w}$ (backwards). To build them from what the user gives (eye $\mathbf{e}$, gaze direction $\mathbf{g}$, view-up $\mathbf{t}$; 09 p.\,27--32): $\mathbf{w}$ is the opposite of the gaze; $\mathbf{u}$ is perpendicular to both up and $\mathbf{w}$ (cross product); $\mathbf{v}$ completes the frame. The camera transformation then answers: ``how far to the right, up and back of the camera is this point?''
+\end{ideabox}
+\begin{workedbox}{change of frame (the slide's own example, 09 p.\,13--19)}
+Camera at $\mathbf{e}=(3,1)$ with $\mathbf{u}=(0.8,0.6)$, $\mathbf{v}=(-0.6,0.8)$ (unit length and perpendicular).
+\step{1}{Camera $\to$ world.} A point with camera coordinates $(-1,2)$ is $\mathbf{p}=\mathbf{e}+(-1)\mathbf{u}+2\mathbf{v}=(3,1)+(-0.8,-0.6)+(-1.2,1.6)=(1,2)$.
+\step{2}{World $\to$ camera (what $M_{cam}$ does).} $\mathbf{p}-\mathbf{e}=(-2,1)$. $\ p_u=(-2,1)\cdot(0.8,0.6)=-1.6+0.6=-1$. $\ p_v=(-2,1)\cdot(-0.6,0.8)=1.2+0.8=2$. Back to $(-1,2)$ \ok.
+\end{workedbox}
+\textbf{Why dot products work:} $\mathbf{u}$ and $\mathbf{v}$ are perpendicular unit vectors, so dotting with $\mathbf{u}$ measures ``how much of the offset points along $\mathbf{u}$'', exactly the coordinate.
+\begin{qcheck}
+Same camera. Which world point has camera coordinates $(5,0)$? What are the camera coordinates of the world point $(3,1)$?
+\end{qcheck}
+
+\sect{7.3 Projection: orthographic vs perspective, as transformations}
+\begin{ideabox}
+After the camera transformation the eye is at the origin looking down $-z$. \textbf{Orthographic projection} keeps $x$ and $y$ as they are (just rescaled into $[-1,1]$): far objects keep their size. \textbf{Perspective projection} divides $x$ and $y$ by the depth: $y_s=d\,y/z$ (12 p.\,4). Twice as far, half as big. This is the rasterization version of Chapter 2's ``parallel rays vs rays through the eye''.
+\end{ideabox}
+\begin{center}
+\begin{tikzpicture}[scale=0.85,>=Stealth]
+\fill (0,0) circle(2pt) node[left]{eye};
+\draw[thick] (2,-1.6)--(2,1.6) node[above=6pt,font=\scriptsize]{image plane at $d=2$};
+\draw[exblue,thick] (4,0)--(4,1) node[above,font=\scriptsize]{depth 4};
+\draw[exred,thick] (8,0)--(8,1) node[above,font=\scriptsize]{depth 8 (same height 1)};
+\draw[exblue,dashed] (0,0)--(4,1); \draw[exred,dashed] (0,0)--(8,1);
+\fill[exblue] (2,0.5) circle(1.8pt) node[left,font=\scriptsize]{$0.5$};
+\fill[exred] (2,0.25) circle(1.8pt) node[right,font=\scriptsize]{$0.25$};
+\draw[black!30] (0,0)--(8.5,0);
+\end{tikzpicture}\\{\small\color{muted}$y_s=d\,y/z$: $2\cdot1/4=0.5$ and $2\cdot1/8=0.25$.}
+\end{center}
+\textbf{How can a matrix divide?} A matrix can only multiply and add. The trick (12 p.\,7--14) is the homogeneous coordinate again: let the matrix copy the depth into the last coordinate $w$, and agree that $(x,y,z,w)$ means the point $(x/w,y/w,z/w)$. Example: $(4,2,6,2)$ means $(2,1,3)$. The perspective matrix builds $w=z$, and the division happens when we convert back to ordinary coordinates. Straight lines stay straight, but parallel lines can meet (12 p.\,13): vanishing points.
+\begin{qcheck}
+(a) What ordinary point is $(6,3,9,3)$? (b) With $d=1$, a point at $y=3$, depth $z=6$ projects to what $y_s$? At depth $12$?
+\end{qcheck}
+
+\sect{7.4 The aspect ratio (A5 Ex.\,1)}
+\begin{ideabox}
+The canonical cube is square, and the viewport stretches it onto the image. If the image is $800\times400$ and the camera's visible box is square, the picture is stretched sideways by 2. Fix: make the visible box \textbf{as wide relative to its height as the image}: right $=$ top $\times\frac{\text{width}}{\text{height}}$ (11 p.\,56). Same idea as $a=h\,n_x/n_y$ in Chapter 2.
+\end{ideabox}
+
+\sect{7.5 The whole thing as an algorithm (09 p.\,52)}
+\begin{modelans}{project a world point onto the image (what the vertex shader does)}
+\textbf{Input:} a vertex in object coordinates; the object's placement; the camera (eye, gaze, up); the visible box or field of view; the image size.\quad\textbf{Output:} the vertex's pixel position and depth.
+\begin{enumerate}
+\item \textbf{Viewport matrix} $M_{vp}$: maps $[-1,1]^2$ to the $n_x\times n_y$ pixel grid (built once per image size).
+\item \textbf{Projection matrix} $M_{proj}$: maps the visible region (box for orthographic, frustum for perspective) to $[-1,1]^3$, keeping the aspect ratio of the image.
+\item \textbf{Camera matrix} $M_{cam}$: build $\mathbf{w},\mathbf{u},\mathbf{v}$ from the gaze and up vectors; $M_{cam}$ re-expresses world points relative to the eye and these axes.
+\item \textbf{Combine} once: $M=M_{vp}M_{proj}M_{cam}$.
+\item \textbf{For each object:} build its model matrix $M_{model}$ (translate, rotate, scale) and $M_{final}=M\,M_{model}$.
+\item \textbf{For every vertex} $\mathbf{p}$ (with $w=1$): compute $M_{final}\mathbf{p}$; for perspective, divide by the last coordinate.
+\item The result's $x,y$ is the position on the pixel grid and $z$ the depth used by the depth test; the triangles are then rasterized (Chapter 8).
+\end{enumerate}
+\textbf{Why this order:} each matrix expects its input in the space the previous one produced; matrices are applied right to left. Multiplying them once saves work for every vertex.
+\end{modelans}
+
+\clearpage
+\sect{Practice \textperiodcentered\ Chapter 7}
+\prob{P7.1}Name, in order, the spaces a vertex passes through from the bunny's file to the image, and say in one sentence what each transformation does. (No formulas needed.)
+\workspace{6cm}
+\prob{P7.2}Camera at $\mathbf{e}=(1,1)$ with $\mathbf{u}=(0,1)$, $\mathbf{v}=(-1,0)$. (a) Find the world point with camera coordinates $(2,3)$. (b) Find the camera coordinates of the world point $(4,2)$.
+\workspace{5cm}
+\prob{P7.3}Two equal poles of height 2 stand at depths 5 and 10 in front of a perspective camera with $d=1$. Compute their projected heights. What would an orthographic camera show?
+\workspace{3.5cm}
+\prob{P7.4}(a) Why does A5 build the projection from the framebuffer's width and height? What goes wrong otherwise? (b) Why does A5 say the lighting for the perspective camera must be computed in camera space, not in the canonical cube?
+\workspace{5cm}
+
+\clearpage
+\sect{Solutions \textperiodcentered\ Chapter 7}
+\textbf{Quick checks.}
+\begin{itemize}
+\item \textbf{7.1:} Object space; world space; screen space.
+\item \textbf{7.2:} $(3,1)+5(0.8,0.6)=(7,4)$. The eye itself: $(0,0)$.
+\item \textbf{7.3:} (a) $(2,1,3)$. (b) $3/6=0.5$; at depth 12: $0.25$.
+\end{itemize}
+\sol{P7.1}Object $\to$ world (model: place, orient and size the bunny in the scene) $\to$ camera (camera: express everything relative to the eye, looking down $-z$) $\to$ canonical view volume (projection: squeeze the visible box or frustum into $[-1,1]^3$; perspective also makes far things smaller) $\to$ screen (viewport: stretch $[-1,1]^2$ onto the pixel grid, keep depth).
+\sol{P7.2}(a) $(1,1)+2(0,1)+3(-1,0)=(-2,3)$. (b) $\mathbf{p}-\mathbf{e}=(3,1)$; $p_u=(3,1)\cdot(0,1)=1$; $p_v=(3,1)\cdot(-1,0)=-3$: $(1,-3)$. Check: $(1,1)+1(0,1)-3(-1,0)=(4,2)$ \ok.
+\sol{P7.3}$2/5=0.4$ and $2/10=0.2$: the far pole looks half as tall. Orthographic: both the same height (only rescaled, no division by depth).
+\sol{P7.4}(a) The canonical view volume is a square in $x,y$ and is stretched onto the image; if the camera's box is square but the image is not, objects are stretched. Making the box's width/height equal to the image's width/height keeps round things round when the window is resized. (b) Lighting needs true angles between $\mathbf{n}$, $\mathbf{l}$ and $\mathbf{v}$. In camera space the camera is at the origin, so $\mathbf{v}$ is easy, and angles are not distorted. The perspective transformation distorts shapes (it divides by depth), so normals in the canonical cube are no longer perpendicular to the surface and the shading would be wrong (A5 README, Ex.\,4).

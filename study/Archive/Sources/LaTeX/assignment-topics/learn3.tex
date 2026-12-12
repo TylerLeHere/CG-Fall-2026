@@ -1,0 +1,108 @@
+\chap{3 · Shading and \texttt{shoot\_ray()} recursion (A2, A3)}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{The four unit vectors at hit point $\mathbf{p}$}, all pointing \emph{away} from $\mathbf{p}$:
+\[\mathbf{n}\ \text{(surface normal)},\qquad \mathbf{L}=\frac{\mathbf{l}-\mathbf{p}}{\|\mathbf{l}-\mathbf{p}\|}\ \text{(to the light)},\]\[\mathbf{V}=-\frac{\mathbf{d}}{\|\mathbf{d}\|}\ \text{(to the viewer)},\quad \mathbf{H}=\frac{\mathbf{L}+\mathbf{V}}{\|\mathbf{L}+\mathbf{V}\|}.\]
+\item \textbf{Blinn--Phong} for one light of intensity $I$ at distance $r=\|\mathbf{l}-\mathbf{p}\|$:
+\[\text{colour}=\underbrace{k_a I_a}_{\text{ambient}}+\frac{I}{r^2}\Big(\underbrace{k_d\max(0,\mathbf{n}\cdot\mathbf{L})}_{\text{diffuse}}+\underbrace{k_s\max(0,\mathbf{n}\cdot\mathbf{H})^{p}}_{\text{specular}}\Big).\]
+Ambient is added \textbf{once}; the bracket is added \textbf{per visible light}. (A3 divides by $r^2$; if the exam's formula has no $r^2$, leave it out.) RGB: do each channel separately.
+\item \textbf{Shadow ray:} from $\mathbf{p}+\varepsilon\mathbf{n}$ in direction $\mathbf{D}=\mathbf{l}-\mathbf{p}$. The light sits at $\tau=1$. A hit with $\varepsilon\le\tau<1$ blocks the light (skip its diffuse and specular). A hit with $\tau\ge1$ is behind the light: no shadow.
+\item \textbf{Mirror reflection} of an incoming direction $\mathbf{d}$ about unit $\mathbf{n}$: $\ \mathbf{r}=\mathbf{d}-2(\mathbf{d}\cdot\mathbf{n})\,\mathbf{n}$.
+\item \textbf{Recursion:} $\ \texttt{shoot\_ray}(\mathbf{e},\mathbf{d},b)=\text{local}+k_r\cdot\texttt{shoot\_ray}(\mathbf{p}+\varepsilon\mathbf{n},\,\mathbf{r},\,b-1)$ if $b>0$; just local if $b=0$; background on a miss.
+\end{itemize}
+\end{formulabox}
+
+\section*{3.1 · The four vectors}
+\begin{center}
+\begin{tikzpicture}[scale=1.0,>=Stealth]
+\draw[thick,black!50] (-3.2,0)--(3.2,0); \fill[black!8] (-3.2,0) rectangle (3.2,-0.25);
+\fill (0,0) circle (1.5pt) node[below=3pt,font=\scriptsize]{$\mathbf{p}$};
+\draw[->,thick,dashed,exred] (-2.6,2.25)--(-0.1,0.09); \node[exred,font=\scriptsize,anchor=south] at (-2.6,2.25) {camera: incoming $\mathbf{d}$};
+\draw[->,very thick,exblue] (0,0)--(-1.5,1.3) node[left=4pt,font=\scriptsize]{$\mathbf{V}=-\mathbf{d}$ (to eye)};
+\draw[->,very thick,black] (0,0)--(0,1.8) node[above,font=\scriptsize]{$\mathbf{n}$};
+\draw[->,thick,exgreen] (0,0)--(-0.2,1.98) node[left=1pt,font=\scriptsize]{$\mathbf{H}$};
+\draw[->,very thick,examber] (0,0)--(1.2,1.6) node[left=2pt,font=\scriptsize]{$\mathbf{L}$};
+\fill[examber] (1.5,2.0) circle (3pt) node[right=2pt,font=\scriptsize]{light $\mathbf{l}$};
+\draw[->,thick,dashed,exred!70] (0,0)--(1.8,1.56) node[right,font=\scriptsize]{$\mathbf{r}$ (mirror reflection)};
+\end{tikzpicture}
+\end{center}
+\begin{ideabox}
+Every lighting vector starts at the hit point and points \emph{out}: to the light, to the eye, along the normal. The ray direction $\mathbf{d}$ arrives \emph{into} the point, so $\mathbf{V}=-\mathbf{d}$ (normalised). $\mathbf{H}$ sits halfway between $\mathbf{L}$ and $\mathbf{V}$.
+\end{ideabox}
+Most sign errors in A2 come from $\mathbf{L}=\mathbf{p}-\mathbf{l}$ (pointing from the light) or $\mathbf{V}=\mathbf{d}$. Then $\mathbf{n}\cdot\mathbf{L}$ is negative, $\max(0,\cdot)$ makes it 0, and lit areas render black.
+\begin{qcheck}
+Q3.1. Hit point $(0,0,0)$, light at $(0,6,8)$, camera ray $\mathbf{d}=(0,0,-1)$. Give $\mathbf{L}$ and $\mathbf{V}$.
+\end{qcheck}
+
+\section*{3.2 · Three terms, three ideas: when is each one largest?}
+\begin{center}\small
+\begin{tabular}{@{}p{3.3cm}p{4.1cm}p{2.9cm}p{3.5cm}@{}}\toprule
+Term & Idea & Depends on & Largest when \\\midrule
+Ambient $k_aI_a$ & light bounced around the room, faked as a constant & nothing geometric & always the same \\
+Diffuse\newline $k_d\max(0,\mathbf{n}\cdot\mathbf{L})$ & matte: a beam spreads over more area when it hits at a slant & $\mathbf{n}$, $\mathbf{L}$; \textbf{not} the viewer & light straight above: $\mathbf{L}=\mathbf{n}$ \\
+Specular\newline $k_s\max(0,\mathbf{n}\cdot\mathbf{H})^p$ & shiny highlight: mirror-like bounce toward the eye & $\mathbf{n}$, $\mathbf{L}$, $\mathbf{V}$ & $\mathbf{H}=\mathbf{n}$, i.e.\ eye at the mirror direction of the light \\\bottomrule
+\end{tabular}
+\end{center}
+A larger exponent $p$ gives a \textbf{smaller, sharper} highlight (a number below 1 raised to a bigger power falls faster). Without $\max(0,\cdot)$, a light behind the surface gives negative light and darkens the point: a common deduction.
+
+Trick for powers: if $\mathbf{n}\cdot\mathbf{H}=\sqrt{0.9}$, then $(\mathbf{n}\cdot\mathbf{H})^{10}=0.9^{5}=0.59049$. Square first, then the power halves.
+\begin{qcheck}
+Q3.2. You move only the camera. Which of the three terms can change?
+\end{qcheck}
+
+\section*{3.3 · Distance and colour}
+The light's contribution is divided by $r^2$: twice as far, a quarter as bright. Use the \textbf{unnormalised} $\mathbf{l}-\mathbf{p}$ for $r$ and the normalised $\mathbf{L}$ for the angle. RGB is channel by channel: material $(0.8,0.2,0.1)$, light $(4,2,1)$, $r=2$, $\mathbf{n}\cdot\mathbf{L}=0.5$ gives diffuse\[\big(0.8\cdot4,\ 0.2\cdot2,\ 0.1\cdot1\big)\cdot\frac{0.5}{4}=(0.4,\,0.05,\,0.0125).\]
+
+\section*{3.4 · Shadow rays}
+\begin{ideabox}
+Before adding a light's diffuse and specular, ask: \emph{can this point see the light?} Shoot a ray toward the light and look for any object \textbf{between} the point and the light. It is a yes/no question: shadow rays never shade or recurse.
+\end{ideabox}
+\begin{itemize}
+\item Use $\mathbf{D}=\mathbf{l}-\mathbf{p}$ (not normalised) so the light is at $\tau=1$. Blocked iff some hit has $\varepsilon\le\tau<1$. (With a unit direction, compare $t$ with the distance $r$ instead. Never mix the two.)
+\item Start at $\mathbf{p}+\varepsilon\mathbf{n}$ or ignore $\tau<\varepsilon$; otherwise the surface shadows itself (shadow acne).
+\item In shadow, the point still gets ambient (and any reflection).
+\end{itemize}
+\begin{qcheck}
+Q3.4. Shadow ray with $\mathbf{D}=\mathbf{l}-\mathbf{p}$ hits a sphere at $\tau=1.4$. Shadow or not?
+\end{qcheck}
+
+\section*{3.5 · Reflection direction}
+$\mathbf{r}=\mathbf{d}-2(\mathbf{d}\cdot\mathbf{n})\mathbf{n}$: split $\mathbf{d}$ into the part along $\mathbf{n}$ and the part along the surface; keep the surface part, flip the normal part. Example: $\mathbf{d}=(0.6,-0.8,0)$, $\mathbf{n}=(0,1,0)$: $\mathbf{d}\cdot\mathbf{n}=-0.8$, so $\mathbf{r}=(0.6,-0.8,0)+1.6(0,1,0)=(0.6,0.8,0)$. Check: still length 1, and only $y$ flipped. (The slides' form $\mathbf{r}=2\mathbf{n}(\mathbf{n}\cdot\mathbf{V})-\mathbf{V}$ is the same thing with $\mathbf{V}=-\mathbf{d}$.)
+
+\section*{3.6 · What \texttt{shoot\_ray()} does}
+\begin{ideabox}
+\texttt{shoot\_ray(e, d, b)} answers one question: \emph{what colour do I see along this ray?} $b$ is the number of mirror bounces still allowed (\texttt{max\_bounce} in A3). To answer, it may need the colour seen along the reflected ray, which is the same question, so it calls itself with $b-1$.
+\end{ideabox}
+\begin{enumerate}
+\item Find the nearest hit (\texttt{find\_nearest\_object}). None: return the background colour.
+\item Local colour: ambient once, then for each light, a shadow ray; if visible add diffuse + specular.
+\item If $b>0$: compute $\mathbf{r}$, call \texttt{shoot\_ray}$(\mathbf{p}+\varepsilon\mathbf{n},\mathbf{r},b-1)$, multiply what it returns by the reflection coefficient $k_r$, add it.
+\item Return the total to the caller.
+\end{enumerate}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,node distance=7mm,box/.style={draw,rounded corners,font=\small,align=center,minimum width=5.4cm,inner sep=4pt},every label/.style={font=\footnotesize}]
+\node[box,fill=bluebg] (a) {call 1: \texttt{shoot\_ray(cam, d, 2)}\\ hits A, local $0.10$, $k_r=0.5$};
+\node[box,fill=bluebg,below=of a] (b) {call 2: \texttt{shoot\_ray(pA, rA, 1)}\\ hits B, local $0.20$, $k_r=0.25$};
+\node[box,fill=bluebg,below=of b] (c) {call 3: \texttt{shoot\_ray(pB, rB, 0)}\\ hits C, local $0.40$, $b=0$: stop};
+\draw[->,thick,exblue] (a.west) to[bend right=30] node[left,font=\footnotesize]{calls} (b.west);
+\draw[->,thick,exblue] (b.west) to[bend right=30] node[left,font=\footnotesize]{calls} (c.west);
+\draw[->,thick,exgreen] (c.east) to[bend right=30] node[right,font=\footnotesize]{returns $0.40$} (b.east);
+\draw[->,thick,exgreen] (b.east) to[bend right=30] node[right,font=\footnotesize,align=left]{returns $0.20+0.25(0.40)$\\ $=0.30$} (a.east);
+\node[right=3.2cm of a,font=\small,exgreen,align=left] {call 1 returns\\ $0.10+0.5(0.30)=\mathbf{0.25}$};
+\end{tikzpicture}
+\end{center}
+Calls go \textbf{down} first (each waits for its child), then colours come back \textbf{up}. Expanded: $0.10+0.5(0.20)+0.5\cdot0.25\,(0.40)$: deeper bounces are multiplied by every $k_r$ above them, so they fade.
+\begin{warnbox}{Recursion deductions}
+No bounce limit: two facing mirrors recurse forever (stack overflow). Calling with $b$ instead of $b-1$: same problem. Forgetting $k_r$: reflections as bright as the object. Starting the reflected ray at $\mathbf{p}$ without the offset: it hits its own surface at $t\approx0$. At $b=0$ the surface is still \emph{shaded}; only the reflection is skipped.
+\end{warnbox}
+\begin{qcheck}
+Q3.6. Same chain as the picture, but the first call has $b=1$. What does call 1 return?
+\end{qcheck}
+
+\begin{tipbox}{Quick check answers}
+Q3.1: $\mathbf{l}-\mathbf{p}=(0,6,8)$, length 10, $\mathbf{L}=(0,0.6,0.8)$; $\mathbf{V}=-\mathbf{d}=(0,0,1)$.\quad
+Q3.2: only specular ($\mathbf{V}$ changes $\mathbf{H}$). Ambient and diffuse do not depend on the viewer.\quad
+Q3.4: not in shadow; $\tau\ge1$ means the hit is beyond the light.\quad
+Q3.6: call 2 has $b=0$, returns its local $0.20$; call 1 returns $0.10+0.5(0.20)=0.20$.
+\end{tipbox}

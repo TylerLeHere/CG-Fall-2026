@@ -1,0 +1,107 @@
+\chap{Practice 1 · A1 Point in polygon}
+\markboth{Practice 1 · A1}{Practice 1 · A1}
+
+\begin{practiceitem}\probnum{1.1 (describe an algorithm, 10 marks).} Describe, in words, how A1 decides whether a point $Q$ is inside a polygon. Name the input and output, give numbered steps, explain how two segments are tested for intersection, and say why the method works. You may draw.\end{practiceitem}
+\workspace{8cm}
+
+\begin{practiceitem}\probnum{1.2 (compute).} Do the segments $\mathbf{a}=(1,1)$--$\mathbf{b}=(5,3)$ and $\mathbf{c}=(2,4)$--$\mathbf{d}=(4,0)$ intersect? Show all four orientation values.\end{practiceitem}
+\workspace{5cm}
+
+\begin{practiceitem}\probnum{1.3 (apply the algorithm).} Polygon: the triangle $(0,0)$, $(6,0)$, $(0,6)$. (a) Give its bounding box and an outside point $O$ built from it. (b) For $Q_1=(1,1)$ and $Q_2=(4,4)$, count the crossings of $QO$ with the edges and decide inside/outside. Sketch it.\end{practiceitem}
+\workspace{6cm}
+
+\begin{practiceitem}\probnum{1.4 (explain).} (a) Why does A1 compute the bounding box at all? (b) What goes wrong if the far point is accidentally inside the polygon? (c) Why does counting crossings work for a non-convex polygon, while ``$Q$ is on the left of every edge'' does not?\end{practiceitem}
+\workspace{5.5cm}
+
+\begin{practiceitem}\probnum{1.5 (explain a case).} The segment $QO$ passes exactly through a vertex of the polygon. What can go wrong with the count, and give one way to avoid it.\end{practiceitem}
+\workspace{4cm}
+
+\begin{practiceitem}\probnum{1.6 (describe).} Describe how the polygon is read from the OBJ file and how the result is saved as XYZ. Mention the indexing detail.\end{practiceitem}
+\workspace{4cm}
+
+%-------------------------------------------------------------
+\chap{Practice 2 · A5 Rasterization}
+\markboth{Practice 2 · A5}{Practice 2 · A5}
+
+\begin{practiceitem}\probnum{2.1 (describe an algorithm, 10 marks).} Describe how A5 renders a triangle mesh with per-vertex shading and a depth test. Name the shaders and say what each does, how a triangle becomes pixels, and how hidden surfaces are removed. Include a sketch of the pipeline.\end{practiceitem}
+\workspace{8cm}
+
+\begin{practiceitem}\probnum{2.2 (difference).} Explain the difference between flat shading and per-vertex shading: which normals are used, how the colour inside a triangle is obtained, how each looks. Why does flat shading require duplicating vertices? A mesh has 500 vertices and 1000 triangles: how many vertices are sent for flat shading?\end{practiceitem}
+\workspace{6cm}
+
+\begin{practiceitem}\probnum{2.3 (compute).} Face normal of the triangle $\mathbf{a}=(1,0,0)$, $\mathbf{b}=(0,1,0)$, $\mathbf{c}=(0,0,1)$.\end{practiceitem}
+\workspace{4cm}
+
+\begin{practiceitem}\probnum{2.4 (compute).} A vertex touches three faces with unit normals $(0,1,0)$, $(1,0,0)$, $(0,1,0)$. Compute its vertex normal. What happens to the diffuse term if you forget to normalise?\end{practiceitem}
+\workspace{4cm}
+
+\begin{practiceitem}\probnum{2.5 (trace).} Four fragments land on the same pixel in this order: green at depth 7, red at depth 2, blue at depth 9, yellow at depth 2.5 (smaller is closer; the buffer starts at $\infty$). Fill in the colour and depth after each. What would the pixel show with no depth test?\end{practiceitem}
+\workspace{5cm}
+
+\begin{practiceitem}\probnum{2.6 (compute).} Screen triangle $\mathbf{a}=(0,0)$ red, $\mathbf{b}=(6,0)$ green, $\mathbf{c}=(0,6)$ blue (colours as RGB). (a) Barycentrics of the pixel centre $(2,3)$, covered?, and its interpolated colour. (b) Same for $(4,3)$.\end{practiceitem}
+\workspace{5.5cm}
+
+\begin{practiceitem}\probnum{2.7 (describe + compute).} (a) Describe how A5 makes the object spin about the $y$-axis around its barycenter, as a chain of transformations. (b) A tiny mesh has vertices $(0,0,0)$, $(2,0,0)$, $(0,2,0)$, $(2,2,4)$. Find the barycenter and write $M_{model}$ as a product of three named matrices.\end{practiceitem}
+\workspace{5.5cm}
+
+\begin{practiceitem}\probnum{2.8 (explain).} (a) Why does the A5 README say lighting must be computed in camera space when using a perspective camera? (b) The framebuffer is resized from $500\times500$ to $1000\times500$ and the bunny looks stretched. What was forgotten, and what is the fix?\end{practiceitem}
+\workspace{5cm}
+
+\begin{practiceitem}\probnum{2.9 (describe).} Describe how the wireframe view is produced. How many line segments are drawn for a mesh with 1000 triangles?\end{practiceitem}
+\workspace{3.5cm}
+
+%-------------------------------------------------------------
+\chap{Practice 3 · A2, A3, A4 in words}
+\markboth{Practice 3 · A2--A4}{Practice 3 · A2--A4}
+
+\begin{practiceitem}\probnum{3.1 (describe + draw).} Describe how A2 ray traces an image with a perspective camera, from pixel to colour. Draw how the rays differ for an orthographic camera.\end{practiceitem}
+\workspace{6.5cm}
+
+\begin{practiceitem}\probnum{3.2 (describe).} Describe how to intersect a ray with a parallelogram given by a corner and two side vectors. What conditions make it a hit?\end{practiceitem}
+\workspace{5cm}
+
+\begin{practiceitem}\probnum{3.3 (describe + explain).} Describe the shadow-ray test. Why does the ray start a small $\varepsilon$ away from the surface? What changes in the shading equation for a blocked light?\end{practiceitem}
+\workspace{5cm}
+
+\begin{practiceitem}\probnum{3.4 (describe).} Describe how mirror reflections are added to the ray tracer. Why is a bounce counter needed?\end{practiceitem}
+\workspace{4.5cm}
+
+\begin{practiceitem}\probnum{3.5 (apply the A4 construction).} Six triangles have centroids with $x$-coordinates $0,5,1,9,3,7$ (their $y$ and $z$ barely vary). Following the top-down construction, which triangles go in $S_1$ and $S_2$ at the root? Then split $S_1$ again. Draw the tree.\end{practiceitem}
+\workspace{5.5cm}
+
+\begin{practiceitem}\probnum{3.6 (describe).} Describe how a ray is intersected with a mesh using the AABB tree. Why must both children be visited when the ray hits a node's box?\end{practiceitem}
+\workspace{4.5cm}
+
+\begin{practiceitem}\probnum{3.7 (describe).} Describe depth of field as implemented in the A3 bonus. Why are objects on the focal plane sharp and others blurry?\end{practiceitem}
+\workspace{4.5cm}
+
+\begin{practiceitem}\probnum{3.8 (describe).} Describe the Perlin noise algorithm of A3 for a point $(x,y)$. What does replacing linear by cubic interpolation change?\end{practiceitem}
+\workspace{4.5cm}
+
+%-------------------------------------------------------------
+\chap{Practice 4 · Transformations}
+\markboth{Practice 4 · Transformations}{Practice 4 · Transformations}
+
+\begin{practiceitem}\probnum{4.1 (compute a chain).} Apply, in this order: rotate $90^\circ$ counter-clockwise, scale uniformly by 2, translate by $(1,1)$. (a) Write the product in the right order. (b) Compute the single $3\times3$ matrix $M$. (c) Apply it to the triangle $(0,0)$, $(1,0)$, $(0,1)$. (d) Check one vertex step by step.\end{practiceitem}
+\workspace{7cm}
+
+\begin{practiceitem}\probnum{4.2 (order matters).} $\mathbf{p}=(2,1)$, $S=\operatorname{diag}(3,1)$, $T=T(-1,2)$. Compute $TS\mathbf{p}$ and $ST\mathbf{p}$. Explain in words why they differ.\end{practiceitem}
+\workspace{4.5cm}
+
+\begin{practiceitem}\probnum{4.3 (pivot).} Rotate $(3,2)$ by $90^\circ$ counter-clockwise about $\mathbf{c}=(2,2)$. Build the single matrix, apply it, and check that $\mathbf{c}$ stays fixed.\end{practiceitem}
+\workspace{5.5cm}
+
+\begin{practiceitem}\probnum{4.4 (general angle).} Rotate by $60^\circ$, then translate by $(1,0)$. Give $M$ (decimals to 3 places) and apply it to $(2,0)$.\end{practiceitem}
+\workspace{4.5cm}
+
+\begin{practiceitem}\probnum{4.5 (undo a chain).} For the chain of 4.1, write $M^{-1}$ as a product of three simple matrices in the right order, and use it to send $(1,3)$ back.\end{practiceitem}
+\workspace{4.5cm}
+
+\begin{practiceitem}\probnum{4.6 (describe, 10 marks).} Describe the spaces and transformations that take a 3D point of a model to a position on the image. Say what each transformation does. Draw the chain. (No matrix formulas needed.)\end{practiceitem}
+\workspace{7cm}
+
+\begin{practiceitem}\probnum{4.7 (difference).} Explain the difference between the camera transformation and the projection transformation: purpose, inputs, what they do to the scene, output space. No formulas.\end{practiceitem}
+\workspace{5cm}
+
+\begin{practiceitem}\probnum{4.8 (explain).} (a) Why do we need homogeneous coordinates for 2D translation? (b) Why multiply the whole chain into one matrix before drawing? (c) In the viewing chain, what is different for perspective compared with orthographic?\end{practiceitem}
+\workspace{5cm}

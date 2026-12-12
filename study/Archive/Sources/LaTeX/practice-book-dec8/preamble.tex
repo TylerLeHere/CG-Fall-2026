@@ -1,0 +1,100 @@
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.1cm,top=2.3cm,bottom=2.4cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,bm,mathtools}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{graphicx,tabularx,array,booktabs,enumitem,microtype}
+\usepackage{ltablex}\keepXColumns
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr,titlesec,titletoc}
+\usepackage{newunicodechar,pifont}
+\usepackage[hidelinks]{hyperref}
+\usepackage{parskip}
+
+\definecolor{exred}{HTML}{9B1C1C}
+\definecolor{ink}{HTML}{1D2430}
+\definecolor{muted}{HTML}{5B6575}
+\definecolor{exblue}{HTML}{1D5FA8}
+\definecolor{bluebg}{HTML}{EEF4FC}
+\definecolor{examber}{HTML}{A35A00}
+\definecolor{amberbg}{HTML}{FFF5E6}
+\definecolor{exgreen}{HTML}{1F7A4A}
+\definecolor{greenbg}{HTML}{ECF7F0}
+\definecolor{greybg}{HTML}{F4F5F7}
+\definecolor{headbg}{HTML}{F6EAEA}
+\definecolor{qbg}{HTML}{FBF3F3}
+
+\renewcommand{\familydefault}{\sfdefault}
+\color{ink}
+\setlength{\parskip}{4pt plus 1pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.4em}
+\renewcommand{\arraystretch}{1.25}
+
+% unicode in running text
+\newunicodechar{·}{\ensuremath{\cdot}}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↔}{\ensuremath{\leftrightarrow}}
+\newunicodechar{✓}{\ding{51}}
+\newunicodechar{✗}{\ding{55}}
+\newunicodechar{☐}{\ensuremath{\square}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{β}{\ensuremath{\beta}}
+\newunicodechar{γ}{\ensuremath{\gamma}}
+\newunicodechar{θ}{\ensuremath{\theta}}
+\newunicodechar{ε}{\ensuremath{\varepsilon}}
+\newunicodechar{Δ}{\ensuremath{\Delta}}
+\newunicodechar{∇}{\ensuremath{\nabla}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{≥}{\ensuremath{\ge}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{‖}{\ensuremath{\|}}
+\newunicodechar{…}{\ldots}
+\newunicodechar{Σ}{\ensuremath{\Sigma}}
+\newunicodechar{∂}{\ensuremath{\partial}}
+\newunicodechar{²}{\ensuremath{^2}}
+\newunicodechar{³}{\ensuremath{^3}}
+
+% headings
+\titleformat{\chapter}[display]{\normalfont\sffamily\Huge\color{exred}}{}{0pt}{}[\vspace{2pt}{\color{exred}\titlerule[1.2pt]}]
+\titlespacing*{\chapter}{0pt}{-10pt}{14pt}
+\titleformat{\section}{\sffamily\Large\color{exred}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{4pt}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{10pt}{3pt}
+\titleformat{\paragraph}[runin]{\sffamily\bfseries}{}{0pt}{}
+\titleformat{\part}[display]{\centering\sffamily\Huge\color{exred}}{}{0pt}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}\leftmark}
+\fancyhead[R]{\small\color{muted}CSC 305 \textperiodcentered\ \docshort}
+\fancyfoot[C]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{headbg}\hrule width\headwidth height\headrulewidth}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\color{muted}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% boxes
+\tcbset{base/.style={enhanced,breakable,boxrule=0pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=7pt,after skip=7pt,
+  fonttitle=\sffamily\bfseries\small,coltitle=#1,attach title to upper={\par\smallskip},}}
+\newtcolorbox{intuitionbox}[2][]{base=exblue,colback=bluebg,borderline west={3pt}{0pt}{exblue},title={#2},#1}
+\newtcolorbox{warnbox}[2][]{base=examber,colback=amberbg,borderline west={3pt}{0pt}{examber},title={#2},#1}
+\newtcolorbox{tipbox}[2][]{base=exgreen,colback=greenbg,borderline west={3pt}{0pt}{exgreen},title={#2},#1}
+\newtcolorbox{prepbox}[2][]{base=ink,colback=greybg,boxrule=0.5pt,colframe=black!15,title={#2},#1}
+\newtcolorbox{keybox}[2][]{base=exred,colback=white,colframe=exred,boxrule=1.3pt,title={#2},#1}
+\newtcolorbox{questionbox}[2][]{base=exred,colback=qbg,borderline west={4pt}{0pt}{exred},boxrule=0.4pt,colframe=exred!25,title={#2},#1}
+\newenvironment{practiceitem}{\par\noindent\begin{minipage}{\linewidth}}{\end{minipage}\par}
+\newcommand{\workspace}[1]{\par\nopagebreak\noindent\begin{tcolorbox}[enhanced,colback=white,colframe=black!18,boxrule=0.4pt,arc=1pt,height=#1,
+  before skip=3pt,after skip=10pt,underlay={\begin{tcbclipinterior}\draw[black!7,step=5mm] (interior.south west) grid (interior.north east);\end{tcbclipinterior}}]
+  {\scriptsize\color{black!35}Your work}\end{tcolorbox}}
+\newcommand{\probnum}[1]{{\color{exred}\bfseries #1}}
+\newcommand{\solh}[1]{{\color{exgreen}\bfseries #1}}
+\newcommand{\partintro}[1]{\begin{center}\begin{minipage}{0.75\linewidth}\centering\large\color{muted}#1\end{minipage}\end{center}\clearpage}
+\renewcommand{\vec}[1]{\mathbf{#1}}
+\allowdisplaybreaks
+\setcounter{tocdepth}{0}
+\newcommand{\mypart}[2]{\clearpage\thispagestyle{plain}\phantomsection\addcontentsline{toc}{part}{#1}\null\vfill
+  \begin{center}{\sffamily\Huge\color{exred}#1}\\[6mm]{\color{exred}\rule{6cm}{1.5pt}}\\[8mm]\begin{minipage}{0.72\linewidth}\centering\large\color{muted}#2\end{minipage}\end{center}\vfill\null\clearpage}

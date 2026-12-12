@@ -1,0 +1,103 @@
+\chap{1 · Ray--sphere intersection (A2, A3)}
+
+\begin{formulabox}
+\begin{itemize}
+\item \textbf{Ray:} $\mathbf{p}(t)=\mathbf{e}+t\mathbf{d}$. Forward means $t>0$. Distance travelled is $t\,\|\mathbf{d}\|$ (equal to $t$ only when $\mathbf{d}$ is unit).
+\item \textbf{Sphere} with centre $\mathbf{c}$, radius $R$: $\ \|\mathbf{p}-\mathbf{c}\|^2-R^2=0$.
+\item \textbf{Substitute the ray} (write $\mathbf{m}=\mathbf{e}-\mathbf{c}$, the vector from centre to ray origin):
+\[At^2+Bt+C=0,\qquad A=\mathbf{d}\cdot\mathbf{d},\quad B=2\,\mathbf{d}\cdot\mathbf{m},\quad C=\mathbf{m}\cdot\mathbf{m}-R^2 .\]
+\item \textbf{Discriminant} $\Delta=B^2-4AC$: $\ \Delta<0$ miss, $\ \Delta=0$ grazes (one root), $\ \Delta>0$ two roots
+\[t_{1,2}=\frac{-B\mp\sqrt{\Delta}}{2A}\qquad(t_1\le t_2).\]
+\item \textbf{Which root:} the \textbf{smallest} root that is $\ge\varepsilon$ (a tiny positive number). Both roots $<\varepsilon$: miss (sphere is behind).
+\item \textbf{Hit point and normal:} $\mathbf{p}=\mathbf{e}+t\mathbf{d}$, $\quad\mathbf{n}=\dfrac{\mathbf{p}-\mathbf{c}}{R}$ (unit, points outward).
+\end{itemize}
+\end{formulabox}
+
+\section*{1.1 · The ray is a point that moves}
+\begin{ideabox}
+A ray is a starting point $\mathbf{e}$ plus ``walk $t$ steps of $\mathbf{d}$''. $t=0$ is the start, $t=1$ is one full $\mathbf{d}$ away, negative $t$ is \emph{behind} the start. Intersection means: find the $t$ where the moving point is on the surface.
+\end{ideabox}
+Example: $\mathbf{e}=(0,0,0)$, $\mathbf{d}=(0,0,-2)$. Then $\mathbf{p}(1)=(0,0,-2)$ and $\mathbf{p}(2)=(0,0,-4)$. At $t=2$ you are \textbf{4} units away, not 2, because each step is 2 long.
+
+\begin{qcheck}
+Q1.1. With $\mathbf{e}=(1,0,0)$ and $\mathbf{d}=(0,3,4)$, where is $\mathbf{p}(2)$ and how far is it from $\mathbf{e}$?
+\end{qcheck}
+
+\section*{1.2 · Where the quadratic comes from}
+\begin{ideabox}
+``On the sphere'' means ``distance $R$ from the centre''. Put the moving point into that test and you get one equation in one unknown, $t$. Because the test squares a distance, the equation is a quadratic.
+\end{ideabox}
+\step{1}{Substitute.} $\|\mathbf{e}+t\mathbf{d}-\mathbf{c}\|^2=R^2$. With $\mathbf{m}=\mathbf{e}-\mathbf{c}$ this is $(\mathbf{m}+t\mathbf{d})\cdot(\mathbf{m}+t\mathbf{d})=R^2$.
+\step{2}{Expand the dot product} like $(a+b)^2$:
+\[(\mathbf{d}\cdot\mathbf{d})\,t^2+2(\mathbf{d}\cdot\mathbf{m})\,t+(\mathbf{m}\cdot\mathbf{m})-R^2=0 .\]
+\step{3}{Read off} $A=\mathbf{d}\cdot\mathbf{d}$, $B=2\,\mathbf{d}\cdot\mathbf{m}$, $C=\mathbf{m}\cdot\mathbf{m}-R^2$. If $\mathbf{d}$ is unit, $A=1$.
+
+\begin{warnbox}{Sign trap}
+$\mathbf{m}$ is $\mathbf{e}-\mathbf{c}$ (origin minus centre). If you use $\mathbf{c}-\mathbf{e}$, $B$ flips sign and your roots come out negative: the sphere seems to be behind you.
+\end{warnbox}
+
+\begin{qcheck}
+Q1.2. $\mathbf{e}=(0,0,0)$, $\mathbf{d}=(0,0,-1)$, $\mathbf{c}=(0,0,-5)$, $R=1$. Find $A$, $B$, $C$.
+\end{qcheck}
+
+\section*{1.3 · What the discriminant and the roots mean}
+\begin{center}
+\begin{tikzpicture}[scale=0.62,>=Stealth]
+\foreach \x/\lab in {0/{$\Delta>0$: two hits},5.2/{$\Delta=0$: grazes},10.4/{$\Delta<0$: miss},15.6/{start inside},20.8/{sphere behind}}{
+  \draw[thick,exblue,fill=bluebg] (\x,0) circle (1.3);
+  \node[font=\scriptsize,align=center] at (\x,-2.2) {\lab};}
+% two hits
+\draw[->,thick] (-2.2,0.4) -- (2.2,0.4); \fill[exred] (-1.237,0.4) circle (2.5pt); \fill[exred!50] (1.237,0.4) circle (2.5pt);
+% tangent
+\draw[->,thick] (3.0,1.3) -- (7.4,1.3); \fill[exred] (5.2,1.3) circle (2.5pt);
+% miss
+\draw[->,thick] (8.2,1.9) -- (12.6,1.9);
+% inside
+\fill (15.6,0) circle (2pt); \draw[->,thick] (15.6,0) -- (17.8,0); \fill[exred] (16.9,0) circle (2.5pt);
+\node[font=\tiny] at (15.6,0.4) {$\mathbf{e}$};
+% behind
+\fill (23.0,0) circle (2pt); \node[font=\tiny] at (23.0,0.4) {$\mathbf{e}$}; \draw[->,thick] (23.0,0) -- (24.6,0); \draw[dashed,muted] (23,0) -- (19.3,0);
+\end{tikzpicture}
+\end{center}
+The quadratic is about the whole \emph{line}. The ray is only the forward half. So:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+Roots & Picture & Keep \\\midrule
+$0<t_1<t_2$ & sphere in front & $t_1$ (front surface)\\
+$t_1<0<t_2$ & you start inside the sphere & $t_2$ (the exit)\\
+$t_1<t_2<0$ & sphere behind you & nothing: miss\\
+$\Delta=0$, $t>0$ & grazes the edge & that one root\\
+$\Delta<0$ & line misses & nothing: miss\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{warnbox}{Why ``smallest root $\ge\varepsilon$'' and not ``smallest root''}
+A secondary ray (shadow or reflection) starts \emph{on} the surface, so one root is $t\approx0$, sometimes $-0.0000001$ or $+0.0000001$ from rounding. Accepting it means the surface hits itself: black speckles, called \textbf{shadow acne}. Fix: ignore roots below a small $\varepsilon$, or start the ray at $\mathbf{p}+\varepsilon\mathbf{n}$.
+\end{warnbox}
+\begin{qcheck}
+Q1.3. A test gives roots $t=-2$ and $t=3$. Where is the ray origin, and which root do you keep?
+\end{qcheck}
+
+\section*{1.4 · Hit point and normal}
+\begin{ideabox}
+Plug the chosen $t$ back into the ray to get $\mathbf{p}$. The normal of a sphere points from the \textbf{centre} through $\mathbf{p}$. Divide by $R$ (the length of $\mathbf{p}-\mathbf{c}$) to make it unit.
+\end{ideabox}
+Common deduction: writing $\mathbf{n}=\mathbf{p}/\|\mathbf{p}\|$. That only works for a sphere centred at the origin. Second deduction: not normalising, so $\mathbf{n}\cdot\mathbf{L}$ is scaled by $R$ and the diffuse term is too bright or too dark.
+\begin{qcheck}
+Q1.4. Sphere $\mathbf{c}=(2,0,0)$, $R=2$, hit point $\mathbf{p}=(2,2,0)$. What is $\mathbf{n}$? What does the wrong formula $\mathbf{p}/\|\mathbf{p}\|$ give?
+\end{qcheck}
+
+\section*{1.5 · Where it is used in the assignments}
+\begin{itemize}
+\item \textbf{A2}: every camera ray is tested against the sphere; $\mathbf{n}$ feeds the shading.
+\item \textbf{A3}: \texttt{ray\_sphere\_intersection} returns $t$ (or a miss value) and fills $\mathbf{p}$, $\mathbf{n}$. \texttt{find\_nearest\_object} calls it for every object and keeps the smallest valid $t$ across \emph{all} objects. The same test answers shadow rays and reflected rays.
+\end{itemize}
+\begin{exambox}
+``Substitute the ray $\mathbf{e}+t\mathbf{d}$ into $\|\mathbf{p}-\mathbf{c}\|^2=R^2$ to get $At^2+Bt+C=0$. If $\Delta<0$ there is no hit. Otherwise keep the smallest root with $t\ge\varepsilon$; if none, no hit. The hit point is $\mathbf{e}+t\mathbf{d}$ and the normal is $(\mathbf{p}-\mathbf{c})/R$.'' Then show numbers and one check (is $\|\mathbf{p}-\mathbf{c}\|=R$?).
+\end{exambox}
+
+\begin{tipbox}{Quick check answers}
+Q1.1: $\mathbf{p}(2)=(1,6,8)$; $\|\mathbf{d}\|=5$, so distance $=2\cdot5=10$.\quad
+Q1.2: $\mathbf{m}=(0,0,5)$, $A=1$, $B=2(-5)=-10$, $C=25-1=24$ (roots 4 and 6).\quad
+Q1.3: the origin is \emph{inside} the sphere; keep $t=3$ (the exit).\quad
+Q1.4: $\mathbf{n}=(0,2,0)/2=(0,1,0)$. Wrong formula: $(2,2,0)/\sqrt8=(0.707,0.707,0)$, tilted by $45^\circ$.
+\end{tipbox}

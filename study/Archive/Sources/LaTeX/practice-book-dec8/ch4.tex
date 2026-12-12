@@ -1,0 +1,175 @@
+\chap{4 \textperiodcentered\ \texttt{shoot\_ray}: shading, shadow rays, mirror reflection}
+
+\begin{formulabox}[title={\large Formulas you need to know (here: mostly ideas; the prof said no shading-formula memorisation)}]
+\begin{itemize}
+\item \textbf{The three unit vectors at a hit point $\mathbf{p}$} (05 p.\,55): $\mathbf{n}$ = surface normal; $\mathbf{l}$ = direction \textbf{to the light}; $\mathbf{v}$ = direction \textbf{to the camera}.
+\item \textbf{Diffuse} (Lambert; 05 p.\,56--59): proportional to $\max(0,\mathbf{n}\cdot\mathbf{l})=\max(0,\cos\theta)$, $\theta$ = angle between $\mathbf{n}$ and $\mathbf{l}$. Does \textbf{not} depend on $\mathbf{v}$.
+\item \textbf{Specular} (Blinn--Phong; 05 p.\,61--64): proportional to $\max(0,\mathbf{n}\cdot\mathbf{h})^p$ with $\mathbf{h}=\dfrac{\mathbf{v}+\mathbf{l}}{\|\mathbf{v}+\mathbf{l}\|}$ (halfway vector). Largest when $\mathbf{h}=\mathbf{n}$, i.e.\ $\mathbf{v}$ is the mirror image of $\mathbf{l}$ about $\mathbf{n}$. Bigger $p$ = smaller, sharper highlight.
+\item \textbf{Ambient:} a constant $k_aI_a$ so unlit parts are not pure black; added \textbf{once}, not per light.
+\item \textbf{For reference only} (05 p.\,67): $L=k_aI_a+\sum_{\text{lights}}\big[k_dI\max(0,\mathbf{n}\cdot\mathbf{l})+k_sI\max(0,\mathbf{n}\cdot\mathbf{h})^p\big]$.
+\item \textbf{Shadow ray} (05 p.\,68; 07 p.\,12): from $\mathbf{p}$ toward the light; start at $s=\varepsilon$ (not 0). If it hits something \textbf{before reaching the light}, that light contributes nothing (no diffuse, no specular).
+\item \textbf{Mirror reflection} (05 p.\,70--71): reflected direction $\mathbf{r}=\mathbf{d}-2(\mathbf{d}\cdot\mathbf{n})\mathbf{n}$; colour $=L_{local}+k_m\cdot\texttt{raycolor}(\mathbf{p}+s\mathbf{r}),\ s\in[\varepsilon,\infty)$; \textbf{limit the recursion depth}.
+\end{itemize}
+\end{formulabox}
+\begin{srcbox}
+Slides: \textbf{05 Ray Tracing} p.\,48--67 (shading), p.\,68 (shadows), p.\,69--71 (ideal reflections), p.\,51 (trace from the camera, not from the light); \textbf{07 Spatial Data Structures} p.\,6 (the A3 pipeline \texttt{main}$\to$\texttt{setup\_scene}$\to$\texttt{raytrace\_scene}$\to$\texttt{shoot\_ray}$\to$\texttt{write\_matrix\_to\_png}), p.\,11--13 (A3 Phong, \texttt{is\_light\_visible}, reflection).\\
+Assignments: \textbf{A2} Ex.\,2 (ambient, diffuse, specular, RGB); \textbf{A3} Ex.\,2 (Phong + shadow rays: ``cast a ray from this point to the different light sources... if another object lies in between... this light does not contribute''), Ex.\,3 (reflection: ``don't forget to decrease the counter to limit the maximum number of bounces'').
+\end{srcbox}
+
+\sect{4.1 Why we trace from the camera}
+\begin{ideabox}
+Light really travels from lamps to objects to your eye. But most light rays never reach the camera, so tracing from the light wastes almost all the work. Light paths are \textbf{reversible}, so we trace \textbf{backwards} from the camera: every ray we shoot belongs to a pixel and is useful (05 p.\,51).
+\end{ideabox}
+
+\sect{4.2 Shading as ``how much light reaches this point, and how much bounces to me''}
+\begin{center}
+\begin{tikzpicture}[scale=1,>=Stealth]
+\draw[thick] (-3,0)--(3,0); \fill[black!8] (-3,0) rectangle (3,-0.4);
+\draw[->,thick] (0,0)--(0,1.8) node[above]{$\mathbf{n}$};
+\draw[->,thick,examber] (0,0)--(-1.5,1.3) node[above left]{$\mathbf{l}$ (to light)};
+\draw[->,thick,exblue] (0,0)--(1.5,1.3) node[above right]{$\mathbf{v}$ (to camera)};
+\draw[->,thick,exgreen!60!black,dashed] (0,0)--(0,1.4);
+\node[exgreen!60!black,font=\scriptsize] at (0.55,1.55) {$\mathbf{h}$};
+\fill (0,0) circle(2pt) node[below=3pt]{$\mathbf{p}$};
+\node[examber] at (-2.1,2.0) {\Large$\ast$};
+\end{tikzpicture}\\{\small\color{muted}Here $\mathbf{v}$ is the mirror image of $\mathbf{l}$, so $\mathbf{h}=\mathbf{n}$: the specular highlight is at its brightest for this viewer.}
+\end{center}
+\begin{itemize}
+\item \textbf{Diffuse = matte brightness.} A surface facing the light catches more light per area. Tilt it by $\theta$ and the same beam spreads over a bigger area ($A/\cos\theta$, 05 p.\,56), so brightness goes like $\cos\theta=\mathbf{n}\cdot\mathbf{l}$. A matte surface scatters this equally in all directions, so \textbf{moving the camera does not change it}. If the light is behind the surface, $\mathbf{n}\cdot\mathbf{l}<0$ and the $\max(0,\cdot)$ makes it 0.
+\item \textbf{Specular = the shiny highlight.} A shiny surface bounces light mostly in the mirror direction. You see a highlight only when your eye is near that mirror direction, so it \textbf{moves when the camera moves}. $\mathbf{h}$ halfway between $\mathbf{v}$ and $\mathbf{l}$ measures this: if $\mathbf{h}$ lines up with $\mathbf{n}$, you are exactly in the mirror direction.
+\item \textbf{Ambient = a floor.} Real light bounces around the room, so shadows are not pitch black. We fake it with a constant, added once.
+\end{itemize}
+
+\begin{workedbox}{``move the light'' (the type of question the prof described)}
+A point at the top of a sphere has $\mathbf{n}=(0,1,0)$. Only diffuse, light far away.
+\begin{itemize}
+\item Light straight above, $\mathbf{l}=(0,1,0)$: $\mathbf{n}\cdot\mathbf{l}=1$. \textbf{Maximum} diffuse.
+\item Light $60^\circ$ from vertical, $\mathbf{l}=(\tfrac{\sqrt3}{2},\tfrac12,0)$: $\mathbf{n}\cdot\mathbf{l}=\tfrac12$. \textbf{Half} as bright.
+\item Light at the horizon, $\mathbf{l}=(1,0,0)$: $\mathbf{n}\cdot\mathbf{l}=0$. Diffuse is \textbf{zero} (only ambient left).
+\item Light below, $\mathbf{l}=(0,-1,0)$: $\mathbf{n}\cdot\mathbf{l}=-1$, clamped to \textbf{0}. Not negative light!
+\end{itemize}
+So moving the light from overhead toward the horizon makes the point \textbf{steadily darker}; moving the camera changes nothing in the diffuse part.
+\end{workedbox}
+\begin{center}
+\begin{tabularx}{\linewidth}{|p{0.15\linewidth}|X|X|X|}
+\hline
+\rowcolor{headbg} Term & Maximal when & Zero when & Depends on the camera?\\\hline
+Ambient & always the same & never (unless $k_a=0$) & no\\\hline
+Diffuse & light along the normal ($\mathbf{l}=\mathbf{n}$) & light at or below the horizon ($\mathbf{n}\cdot\mathbf{l}\le0$), or in shadow & \textbf{no}\\\hline
+Specular & viewer exactly in the mirror direction ($\mathbf{h}=\mathbf{n}$) & $\mathbf{n}\cdot\mathbf{h}\le0$, or in shadow; and nearly zero away from the mirror direction when $p$ is large & \textbf{yes}\\\hline
+\end{tabularx}
+\end{center}
+\begin{qcheck}
+(a) You walk around a matte (diffuse only) sphere lit by one lamp. Does the bright spot move? (b) Same with a shiny sphere: what moves? (c) You raise the Phong exponent $p$ from 10 to 1000: what happens to the highlight?
+\end{qcheck}
+
+\sect{4.3 Shadow rays (A3 Ex.\,2, \texttt{is\_light\_visible})}
+\begin{ideabox}
+To know if a light reaches $\mathbf{p}$, \textbf{ask a ray}: shoot a ray from $\mathbf{p}$ toward the light. If it hits any object \textbf{before it gets to the light}, something is in the way: $\mathbf{p}$ is in that light's shadow, so that light adds no diffuse and no specular. Ambient stays.
+\end{ideabox}
+\begin{center}
+\begin{tikzpicture}[scale=0.95,>=Stealth]
+\draw[thick] (-2,0)--(7,0); \fill[black!8] (-2,0) rectangle (7,-0.3);
+\node[examber] at (3.5,4) {\Large$\ast$}; \node[examber,right] at (3.7,4) {light};
+\fill[exgreen!25] (3.5,2) circle(0.6); \draw[exgreen!60!black,thick] (3.5,2) circle(0.6);
+\fill[exblue] (0,0) circle(2.5pt) node[below=3pt]{\small this point: lit};
+\draw[examber,->,thick] (0,0.05)--(3.35,3.85);
+\fill[exred] (3.5,0) circle(2.5pt) node[below=3pt]{\small this point: in shadow};
+\draw[exred,->,thick] (3.5,0.05)--(3.5,1.38); \node[exred,font=\scriptsize,right] at (3.55,0.9) {blocked};
+\end{tikzpicture}
+\end{center}
+\begin{whybox}
+\textbf{Why start at $\varepsilon$, not at 0?} The computed hit point $\mathbf{p}$ is rounded and can sit a tiny bit \emph{below} its own surface. A shadow ray starting exactly there immediately hits its own surface at $s\approx0$ and declares the point shadowed, giving speckled ``shadow acne''. Starting at $s=\varepsilon$ (or at $\mathbf{p}+\varepsilon\mathbf{n}$) lets it escape (07 p.\,12).\\
+\textbf{Why ``before the light''?} An object \emph{behind} the light (farther than the light) does not block it. For a point light at distance $D$, only hits with $\varepsilon\le s<D$ count (with $\mathbf{l}$ unit length).
+\end{whybox}
+\begin{modelans}{shadow rays}
+\textbf{Input:} hit point $\mathbf{p}$ with normal $\mathbf{n}$; the scene; the lights.\quad\textbf{Output:} the colour at $\mathbf{p}$ with shadows.
+\begin{enumerate}
+\item Start the colour with the ambient term (once).
+\item For each light with position $\mathbf{L}$:
+\begin{enumerate}
+\item compute the direction to the light $\mathbf{l}=(\mathbf{L}-\mathbf{p})/\|\mathbf{L}-\mathbf{p}\|$ and the distance $D=\|\mathbf{L}-\mathbf{p}\|$;
+\item build the shadow ray $\mathbf{p}+s\,\mathbf{l}$, starting at $s=\varepsilon$ (a small offset) to avoid hitting the surface $\mathbf{p}$ lies on;
+\item intersect it with all objects (same closest-hit routine as for camera rays, or stop at the first hit);
+\item if some object is hit with $\varepsilon\le s<D$, the light is blocked: skip this light;
+\item otherwise the light is visible: add this light's diffuse and specular contributions.
+\end{enumerate}
+\item Return the colour.
+\end{enumerate}
+\textbf{Sketch:} the picture above. \textbf{Edge case:} without $\varepsilon$ you get shadow acne; without the distance check, objects behind the light cast false shadows.
+\end{modelans}
+\begin{qcheck}
+A scene has 2 lights. A point is blocked from light 1 but not light 2. Which terms does it get?
+\end{qcheck}
+
+\sect{4.4 Mirror reflection (A3 Ex.\,3): a ray that calls itself}
+\begin{ideabox}
+A mirror shows whatever is in the mirror direction. So at a mirror hit point, \textbf{shoot a new ray} in the reflected direction $\mathbf{r}$, find what colour \emph{it} sees (by calling the same function again: recursion), and add that colour, scaled by the mirror's reflectance $k_m$. Because a reflected ray can hit another mirror and reflect again, you \textbf{limit the number of bounces} with a counter (\texttt{max\_bounce}).
+\end{ideabox}
+\begin{center}
+\begin{tikzpicture}[scale=1,>=Stealth]
+\draw[thick] (-3,0)--(3,0); \fill[pattern=north east lines,pattern color=black!30] (-3,0) rectangle (3,-0.3);
+\draw[->,thick] (0,0)--(0,1.7) node[above]{$\mathbf{n}$};
+\draw[->,thick,exred] (-2,1.6)--(0,0); \node[exred] at (-1.3,1.3) {$\mathbf{d}$};
+\draw[->,thick,exblue] (0,0)--(2,1.6); \node[exblue] at (1.3,1.3) {$\mathbf{r}$};
+\fill (0,0) circle(2pt) node[below=3pt]{$\mathbf{p}$};
+\draw[dashed,black!40] (-2,1.6)--(-2,0) node[below,font=\scriptsize,black]{$\mathbf{d}_\perp$ part flips};
+\end{tikzpicture}
+\end{center}
+\textbf{The direction in words:} split $\mathbf{d}$ into the part along the normal and the part along the surface. Reflection keeps the along-the-surface part and \textbf{flips the normal part}. That is $\mathbf{r}=\mathbf{d}-2(\mathbf{d}\cdot\mathbf{n})\mathbf{n}$ (05 p.\,70; no derivation needed on the exam).
+\begin{workedbox}{one reflection}
+$\mathbf{d}=(1,-1,0)$ hits a floor with $\mathbf{n}=(0,1,0)$. $\mathbf{d}\cdot\mathbf{n}=-1$. $\mathbf{r}=(1,-1,0)-2(-1)(0,1,0)=(1,1,0)$. The $x$ part is kept, the $y$ part flips \ok.
+\end{workedbox}
+
+\sect{4.5 The whole \texttt{shoot\_ray} (A2, A3, A4)}
+\begin{center}
+\begin{tikzpicture}[node distance=3.5mm,box/.style={draw,rounded corners,align=center,font=\scriptsize,minimum height=9mm,text width=24mm},>=Stealth]
+\node[box,fill=greybg] (a) {\texttt{raytrace\_scene}:\\for each pixel,\\make the ray};
+\node[box,fill=bluebg,right=of a] (b) {\texttt{shoot\_ray}:\\closest hit};
+\node[box,fill=bluebg,right=of b] (c) {ambient +\\per light: shadow\\ray, diffuse, spec.};
+\node[box,fill=bluebg,right=of c] (d) {mirror? bounces\\left? recurse with\\$\mathbf{r}$, add $k_m\times$};
+\node[box,fill=greybg,right=of d] (e) {write the colour\\to the pixel};
+\draw[->,thick] (a)--(b); \draw[->,thick] (b)--(c); \draw[->,thick] (c)--(d); \draw[->,thick] (d)--(e);
+\draw[->,thick,exred] (d.south) to[bend left=35] node[below,font=\scriptsize]{calls \texttt{shoot\_ray} again (bounces $-1$)} (b.south);
+\end{tikzpicture}
+\end{center}
+\begin{modelans}{\texttt{shoot\_ray} (recursive ray tracing with shadows and reflections)}
+\textbf{Input:} a ray (origin $\mathbf{e}$, direction $\mathbf{d}$) and the number of bounces left $k$.\quad\textbf{Output:} the colour this ray sees.
+\begin{enumerate}
+\item \textbf{Closest hit.} Intersect the ray with every object (or use the AABB tree, Chapter 5) and keep the smallest $t\ge0$. If nothing is hit, return the background colour.
+\item \textbf{Hit data.} Compute the hit point $\mathbf{p}=\mathbf{e}+t\mathbf{d}$, the unit normal $\mathbf{n}$ there, and the direction to the camera $\mathbf{v}=-\mathbf{d}/\|\mathbf{d}\|$.
+\item \textbf{Ambient.} Set the colour to the ambient term of the object's material (counted once).
+\item \textbf{Each light.} For every light: compute $\mathbf{l}$; cast a shadow ray from $\mathbf{p}$ (offset by $\varepsilon$) toward the light; if something blocks it before the light, skip this light; otherwise add the diffuse term (depends on $\mathbf{n}\cdot\mathbf{l}$) and the specular term (depends on $\mathbf{n}\cdot\mathbf{h}$, $\mathbf{h}$ halfway between $\mathbf{v}$ and $\mathbf{l}$).
+\item \textbf{Reflection.} If the material is reflective and $k>0$: compute the mirror direction $\mathbf{r}=\mathbf{d}-2(\mathbf{d}\cdot\mathbf{n})\mathbf{n}$, call \texttt{shoot\_ray} on the ray starting at $\mathbf{p}$ (offset by $\varepsilon$) with direction $\mathbf{r}$ and $k-1$ bounces, and add the result multiplied by the reflectance $k_m$.
+\item Return the colour (clamped to $[0,1]$ per channel).
+\end{enumerate}
+\textbf{Around it} (\texttt{raytrace\_scene}): for every pixel $(i,j)$, generate the camera ray (Chapter 2), call \texttt{shoot\_ray} with the maximum number of bounces, store the colour; then write the image.\\
+\textbf{Why the counter:} two facing mirrors would bounce forever; the counter guarantees the recursion stops. \textbf{Why $\varepsilon$:} same acne problem as shadow rays.
+\end{modelans}
+\begin{qcheck}
+\texttt{max\_bounce} $=0$. Do you see reflections? With \texttt{max\_bounce} $=1$, does a mirror show another mirror's reflection?
+\end{qcheck}
+
+\clearpage
+\sect{Practice \textperiodcentered\ Chapter 4}
+\prob{P4.1 (what-ifs)}A point on a shiny sphere is lit by one point light. For each change, say if the point gets brighter, darker, or stays the same, and which term changes: (a) the light moves from directly along the normal toward the horizon; (b) the camera moves, light fixed (consider a matte and a shiny sphere); (c) a second light is added; (d) an object is placed between the point and the light; (e) the object is moved to behind the light.
+\workspace{6cm}
+\prob{P4.2}$\mathbf{n}=(0,1,0)$. Order these lights from brightest to darkest diffuse: $\mathbf{l}_1=(0,1,0)$, $\mathbf{l}_2=(0.6,0.8,0)$, $\mathbf{l}_3=(0.8,0.6,0)$, $\mathbf{l}_4=(0.6,-0.8,0)$.
+\workspace{3cm}
+\prob{P4.3}Describe the shadow ray procedure as numbered steps, including why the ray starts at $\varepsilon$ and why the distance to the light matters.
+\workspace{6cm}
+\prob{P4.4}(a) Describe in words how \texttt{shoot\_ray} renders mirror reflections. (b) Why must the recursion be limited? (c) Compute $\mathbf{r}$ for $\mathbf{d}=(2,-1,0)$ and $\mathbf{n}=(0,1,0)$.
+\workspace{6cm}
+
+\clearpage
+\sect{Solutions \textperiodcentered\ Chapter 4}
+\textbf{Quick checks.}
+\begin{itemize}
+\item \textbf{4.2:} (a) No: diffuse does not depend on the viewer. (b) The specular highlight moves (it follows the mirror direction of the light as seen from you); the diffuse shading stays. (c) It shrinks and gets sharper (more mirror-like).
+\item \textbf{4.3:} Ambient (once) + diffuse and specular from light 2 only.
+\item \textbf{4.5:} With 0 bounces, no reflection rays are shot, so no reflections. With 1 bounce, a mirror shows the scene once, but the mirror seen \emph{inside} the reflection has no bounces left, so it shows no further reflection.
+\end{itemize}
+\sol{P4.1}(a) Darker: diffuse falls with $\cos\theta$ to 0 at the horizon; specular also changes (the highlight moves). (b) Matte: same (diffuse ignores the viewer). Shiny: the diffuse part is the same but the specular part changes, brightest when the camera is in the mirror direction of the light. (c) Brighter or the same: each visible light adds diffuse and specular; ambient is still added once. (d) Darker: the shadow ray is blocked, so this light's diffuse and specular are removed; ambient remains. (e) Back to lit: the blocker is farther than the light, so the shadow ray reaches the light first.
+\sol{P4.2}$\mathbf{n}\cdot\mathbf{l}$: $1$, $0.8$, $0.6$, $-0.8\to0$. Order: $\mathbf{l}_1>\mathbf{l}_2>\mathbf{l}_3>\mathbf{l}_4$ (zero diffuse, light below the surface).
+\sol{P4.3}Model answer of Section 4.3.
+\sol{P4.4}(a) and (b): model answer of Section 4.5, steps 5 and ``why the counter''. (c) $\mathbf{d}\cdot\mathbf{n}=-1$, $\mathbf{r}=(2,-1,0)+2(0,1,0)=(2,1,0)$.

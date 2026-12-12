@@ -1,0 +1,50 @@
+\documentclass[11pt,openany]{book}
+\newcommand{\docshort}{Concept Review}
+\input{preamble}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,patterns}
+
+% ---- extra boxes for this book ----
+\newtcolorbox{formulabox}[1][]{enhanced,breakable,colback=yellow!13,colframe=examber,boxrule=1.1pt,arc=2pt,
+  left=9pt,right=9pt,top=6pt,bottom=6pt,before skip=8pt,after skip=10pt,
+  title={\large Formulas you need to know \textperiodcentered\ main concepts},fonttitle=\sffamily\bfseries,
+  colbacktitle=examber,coltitle=white,#1}
+\newtcolorbox{ideabox}[1][]{base=exblue,colback=bluebg,borderline west={3pt}{0pt}{exblue},title={Main idea},#1}
+\newtcolorbox{checkbox}[1][]{base=exgreen,colback=greenbg,borderline west={3pt}{0pt}{exgreen},title={Check your answer},#1}
+\newtcolorbox{exambox}[1][]{base=ink,colback=greybg,boxrule=0.5pt,colframe=black!15,title={How to write it on the exam},#1}
+\newcommand{\step}[2]{\par\smallskip\noindent{\color{exred}\bfseries Step #1\quad}{\bfseries #2}\par\nopagebreak}
+\newcommand{\qrestate}[2]{\begin{questionbox}{#1}#2\end{questionbox}}
+\newcommand{\ans}[1]{\par\noindent{\color{exgreen}\bfseries Answer:\ }#1\par}
+\newcommand{\why}[1]{{\small\color{muted}\emph{Why:} #1}}
+\newcommand{\chap}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}\markboth{#1}{#1}}
+\setcounter{tocdepth}{0}
+
+\begin{document}
+\frontmatter
+\begin{titlepage}
+\color{ink}\sffamily
+\null\vspace{2cm}
+{\small\color{muted}CSC 305 \textperiodcentered\ Introduction to Computer Graphics \textperiodcentered\ UVic \textperiodcentered\ Fall 2026}\\[6mm]
+{\color{exred}\rule{6cm}{2pt}}\\[10mm]
+{\fontsize{34}{40}\selectfont\color{exred}Concept Review\\[2mm]and Detailed Solutions}\\[10mm]
+{\Large\color{muted}The exam concepts one at a time, then every practice question solved step by step}\\[14mm]
+\begin{minipage}{0.86\linewidth}\large
+Built around what a past student remembers from this course's final: \textbf{conceptual, no code, short}. The rasterization pipeline, how ray tracing works, perspective vs parallel rays, ray tracing vs rasterization, shadow rays, depth of field, and ambient / diffuse / specular lighting.
+\end{minipage}\\[12mm]
+{\color{exred}\rule{6cm}{2pt}}\\[8mm]
+\begin{tabular}{@{}l@{\quad}l@{}}
+\textbf{Part I} & Concept review: main idea, formulas, picture, practice with space to work\\
+\textbf{Part II} & Answers to the Part I practice, step by step\\
+\textbf{Part III} & Every question of the \emph{Final Exam Practice Book}, re-solved in detail\\
+\end{tabular}
+\vfill
+{\small\color{muted}Typeset with \LaTeX. Companion to \texttt{Final Exam Practice Book.pdf}; question numbers match it.}
+\end{titlepage}
+\tableofcontents
+\mainmatter
+\input{howto}
+\input{partA}
+\input{partB}
+\input{partC1}
+\input{partC2}
+\input{partC3}
+\end{document}
