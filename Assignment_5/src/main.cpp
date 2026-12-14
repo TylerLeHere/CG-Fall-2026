@@ -25,7 +25,7 @@ const double near_plane = 1.5; // AKA focal length
 const double far_plane = near_plane * 100;
 const double field_of_view = 0.7854; // 45 degrees
 const double aspect_ratio = 1.5;
-const bool is_perspective = true;
+const bool is_perspective = false;
 const Vector3d camera_position(0, 0, 3);
 const Vector3d camera_gaze(0, 0, -1);
 const Vector3d camera_top(0, 1, 0);
@@ -100,20 +100,43 @@ void setup_scene()
 void build_uniform(UniformAttributes &uniform)
 {
     // TODO: setup uniform
+    uniform.color << 1, 0 ,0, 1;
 
     // TODO: setup camera, compute w, u, v
+    const Vector3d w = -camera_gaze.normalized();
+    const Vector3d u = camera_top.cross(w).normalized();
+    const Vector3d v = w.cross(u);
 
-    // TODO: compute the camera transformation
+    Matrix4d cam_to_world;
+    cam_to_world << u[0], v[0], w[0], camera_position(0),
+                    u[1], v[1], w[1], camera_position(1),
+                    u[2], v[2], w[2], camera_position(2),
+                    0, 0, 0, 1;
+    uniform.view = cam_to_world.inverse();
 
-    // TODO: setup projection matrix
+    // Viewing box
+    const double n = -near_plane;
+    const double f = -far_plane;
+    const double t = near_plane * tan(field_of_view / 2.0);
+    const double b = -t;
+    const double r = t * aspect_ratio;
+    const double l = -r;
+
+    Matrix4d ortho;
+    ortho << 2 / (r - l), 0, 0, -(r + l) / (r - l),
+             0, 2 / (t - b), 0, -(t + b) / (t - b),
+             0, 0, 2 / (n - f), -(n + f) / (n - f),
+             0, 0, 0, 1;
 
     Matrix4d P;
     if (is_perspective)
     {
         // TODO setup prespective camera
+        uniform.projection = ortho;
     }
     else
     {
+        uniform.projection = ortho;
     }
 }
 
