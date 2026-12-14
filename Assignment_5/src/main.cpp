@@ -192,6 +192,7 @@ Matrix4d compute_rotation(const double alpha)
 
 void wireframe_render(const double alpha, Eigen::Matrix<FrameBufferAttributes, Eigen::Dynamic, Eigen::Dynamic> &frameBuffer)
 {
+    frameBuffer.setConstant(FrameBufferAttributes());
     UniformAttributes uniform;
     build_uniform(uniform);
     Program program;
@@ -200,26 +201,35 @@ void wireframe_render(const double alpha, Eigen::Matrix<FrameBufferAttributes, E
 
     program.VertexShader = [](const VertexAttributes &va, const UniformAttributes &uniform)
     {
-        // TODO: fill the shader
-        return va;
+        VertexAttributes out;
+        out.position = uniform.projection * uniform.view * va.position;
+        return out;
     };
 
     program.FragmentShader = [](const VertexAttributes &va, const UniformAttributes &uniform)
     {
-        // TODO: fill the shader
-        return FragmentAttributes(1, 0, 0);
+        return FragmentAttributes(uniform.color(0), uniform.color(1), uniform.color(2), uniform.color(3));
     };
 
     program.BlendingShader = [](const FragmentAttributes &fa, const FrameBufferAttributes &previous)
     {
-        // TODO: fill the shader
+        
         return FrameBufferAttributes(fa.color[0], fa.color[1], fa.color[2], fa.color[3]);
     };
 
     std::vector<VertexAttributes> vertex_attributes;
 
-    // TODO: generate the vertex attributes for the edges and rasterize the lines
-    // TODO: use the transformation matrix
+
+    for (int i = 0; i < facets.rows(); ++i)
+    {
+        for (int j = 0; j < 3; ++j)
+        {
+            const int id1 = facets(i, j);
+            const int id2 = facets(i, (j + 1) % 3); // Wrap around to the first vertex
+            vertex_attributes.emplace_back(vertices(id1, 0), vertices(id1, 1), vertices(id1, 2));
+            vertex_attributes.emplace_back(vertices(id2, 0), vertices(id2, 1), vertices(id2, 2));
+        }
+    }
 
     rasterize_lines(program, uniform, vertex_attributes, 0.5, frameBuffer);
 }
