@@ -142,6 +142,8 @@ void build_uniform(UniformAttributes &uniform)
 
 void simple_render(Eigen::Matrix<FrameBufferAttributes, Eigen::Dynamic, Eigen::Dynamic> &frameBuffer)
 {
+    // Start from a black image
+    frameBuffer.setConstant(FrameBufferAttributes());
     UniformAttributes uniform;
     build_uniform(uniform);
     Program program;
@@ -149,13 +151,15 @@ void simple_render(Eigen::Matrix<FrameBufferAttributes, Eigen::Dynamic, Eigen::D
     program.VertexShader = [](const VertexAttributes &va, const UniformAttributes &uniform)
     {
         // TODO: fill the shader
-        return va;
+        VertexAttributes out;
+        out.position = uniform.projection * uniform.view * va.position;
+        return out;
     };
 
     program.FragmentShader = [](const VertexAttributes &va, const UniformAttributes &uniform)
     {
         // TODO: fill the shader
-        return FragmentAttributes(1, 0, 0);
+        return FragmentAttributes(uniform.color(0), uniform.color(1), uniform.color(2), uniform.color(3));
     };
 
     program.BlendingShader = [](const FragmentAttributes &fa, const FrameBufferAttributes &previous)
@@ -164,9 +168,17 @@ void simple_render(Eigen::Matrix<FrameBufferAttributes, Eigen::Dynamic, Eigen::D
         return FrameBufferAttributes(fa.color[0], fa.color[1], fa.color[2], fa.color[3]);
     };
 
-    std::vector<VertexAttributes> vertex_attributes;
     // TODO: build the vertex attributes from vertices and facets
+    std::vector<VertexAttributes> vertex_attributes;
+    for (int i = 0; i < facets.rows(); ++i)
+    {
+        for (int j = 0; j < 3; ++j)
+        {
+            const int id = facets(i, j);
+            vertex_attributes.emplace_back(vertices(id, 0), vertices(id, 1), vertices(id, 2));
 
+        }
+    }
     rasterize_triangles(program, uniform, vertex_attributes, frameBuffer);
 }
 

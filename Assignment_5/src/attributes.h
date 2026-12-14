@@ -54,5 +54,5 @@ class UniformAttributes
 public:
     Eigen::Matrix4d view; // world to camera transformation
     Eigen::Matrix4d projection; // camera to canonical view transformation
-    Eigen::Matrix4d color; // color transformation
+    Eigen::Vector4d color; // color transformation
 };
