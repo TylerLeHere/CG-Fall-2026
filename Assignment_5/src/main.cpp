@@ -114,6 +114,20 @@ void build_uniform(UniformAttributes &uniform)
                     0, 0, 0, 1;
     uniform.view = cam_to_world.inverse();
 
+    // Material
+    uniform.diffuse_color = obj_diffuse_color;
+    uniform.specular_color = obj_specular_color;
+    uniform.specular_exponent = obj_specular_exponent;
+
+    // Lights
+    uniform.ambient_light = ambient_light;
+    uniform.light_colors = light_colors;
+    for (const Vector3d &light_pos : light_positions)
+    {
+        const Vector4d light_camera = uniform.view * light_pos.homogeneous();
+        uniform.light_positions.push_back(light_camera.head<3>());
+    }
+
     // Viewing box
     const double n = -near_plane;
     const double f = -far_plane;
@@ -213,7 +227,9 @@ void wireframe_render(const double alpha, Eigen::Matrix<FrameBufferAttributes, E
 
     program.BlendingShader = [](const FragmentAttributes &fa, const FrameBufferAttributes &previous)
     {
-        
+        if(fa.depth <= previous.depth){
+            return previous;
+        }
         return FrameBufferAttributes(fa.color[0], fa.color[1], fa.color[2], fa.color[3]);
     };
 
@@ -238,26 +254,69 @@ void get_shading_program(Program &program)
 {
     program.VertexShader = [](const VertexAttributes &va, const UniformAttributes &uniform)
     {
-        // TODO: transform the position and the normal
-        // TODO: compute the correct lighting
-        return va;
+        // Transofrm position and normal in camera space
+        const Vector4d position = uniform.view * va.position;
+        const Vector3d p = position.head<3>();
+        const Vector3d N = (uniform.view.block<3, 3>(0, 0) * va.normal).normalized();
+        // Direction to the camera
+        Vector3d V(0,0,1);
+        if(is_perspective)
+        {
+            V = -p.normalized();
+        }
+
+        // Same lighting as the ray tracker
+        Vector3d color = uniform.ambient_light;
+        for (size_t i = 0; i < uniform.light_positions.size(); ++i)
+        {
+            const Vector3d D = uniform.light_positions[i] - p;
+            const Vector3d L = D.normalized();
+            const Vector3d H = (L + V).normalized();
+
+            const Vector3d diffuse = uniform.diffuse_color * std::max(L.dot(N), 0.0);
+            const Vector3d specular = uniform.specular_color * std::pow(std::max(N.dot(H), 0.0), uniform.specular_exponent);
+            color += (diffuse + specular).cwiseProduct(uniform.light_colors[i]) / D.squaredNorm();
+        
+        }
+        VertexAttributes out;
+        out.position = uniform.projection * position;
+        out.normal = N;
+        out.color = color;
+        return out;
     };
 
     program.FragmentShader = [](const VertexAttributes &va, const UniformAttributes &uniform)
     {
-        // TODO: create the correct fragment
-        return FragmentAttributes(1, 0, 0);
+        // Must stay between 0 and 1
+        const Vector3d c = va.color.cwiseMin(1.0);
+        FragmentAttributes out(c(0), c(1), c(2));
+        out.depth = va.position(2);
+        return out;
     };
 
     program.BlendingShader = [](const FragmentAttributes &fa, const FrameBufferAttributes &previous)
     {
-        // TODO: implement the depth check
-        return FrameBufferAttributes(fa.color[0], fa.color[1], fa.color[2], fa.color[3]);
+        
+        if(fa.depth <= previous.depth){
+            return previous;
+        }
+        FrameBufferAttributes out(fa.color[0], fa.color[1], fa.color[2], fa.color[3]);
+        out.depth = fa.depth;
+        return out;
+
     };
+}
+
+Vector3d face_normal(const int i){
+    const Vector3d a = vertices.row(facets(i, 0));
+    const Vector3d b = vertices.row(facets(i, 1));
+    const Vector3d c = vertices.row(facets(i, 2));
+    return (b - a).cross(c - a).normalized();
 }
 
 void flat_shading(const double alpha, Eigen::Matrix<FrameBufferAttributes, Eigen::Dynamic, Eigen::Dynamic> &frameBuffer)
 {
+    frameBuffer.setConstant(FrameBufferAttributes());
     UniformAttributes uniform;
     build_uniform(uniform);
     Program program;
@@ -265,14 +324,25 @@ void flat_shading(const double alpha, Eigen::Matrix<FrameBufferAttributes, Eigen
     Eigen::Matrix4d trafo = compute_rotation(alpha);
 
     std::vector<VertexAttributes> vertex_attributes;
-    // TODO: compute the normals
-    // TODO: set material colors
+
+    for(int i = 0; i < facets.rows(); ++i)
+    {
+        const Vector3d N = face_normal(i);
+        for (int j = 0; j < 3; ++j)
+        {
+            const int id = facets(i, j);
+            VertexAttributes va(vertices(id, 0), vertices(id, 1), vertices(id, 2));
+            va.normal = N;
+            vertex_attributes.push_back(va);
+        }
+    }
 
     rasterize_triangles(program, uniform, vertex_attributes, frameBuffer);
 }
 
 void pv_shading(const double alpha, Eigen::Matrix<FrameBufferAttributes, Eigen::Dynamic, Eigen::Dynamic> &frameBuffer)
 {
+    frameBuffer.setConstant(FrameBufferAttributes());
     UniformAttributes uniform;
     build_uniform(uniform);
     Program program;
@@ -280,12 +350,31 @@ void pv_shading(const double alpha, Eigen::Matrix<FrameBufferAttributes, Eigen::
 
     Eigen::Matrix4d trafo = compute_rotation(alpha);
 
-    // TODO: compute the vertex normals as vertex normal average
 
+    // Add each face normat to the 3 vertices, and then normalize
+    MatrixXd vertex_normals = MatrixXd::Zero(vertices.rows(), 3);
+    for (int i = 0; i < facets.rows(); ++i)
+    {
+        const Vector3d N = face_normal(i);
+        for (int j = 0; j < 3; ++j)
+        {
+            vertex_normals.row(facets(i, j)) += N.transpose();
+        }
+    }
+    // Normalize the vertex normals
+    vertex_normals.rowwise().normalize();
     std::vector<VertexAttributes> vertex_attributes;
-    // TODO: create vertex attributes
-    // TODO: set material colors
 
+    for (int i = 0; i < facets.rows(); ++i)
+    {
+        for (int j = 0; j < 3; ++j)
+        {
+            const int id = facets(i, j);
+            VertexAttributes va(vertices(id, 0), vertices(id, 1), vertices(id, 2));
+            va.normal = vertex_normals.row(id).transpose();
+            vertex_attributes.push_back(va);
+        }
+    }
     rasterize_triangles(program, uniform, vertex_attributes, frameBuffer);
 }
 
