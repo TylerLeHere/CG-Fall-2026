@@ -65,6 +65,7 @@ public:
     Eigen::Matrix4d view; // world to camera transformation
     Eigen::Matrix4d projection; // camera to canonical view transformation
     Eigen::Vector4d color; // color transformation
+    Eigen::Matrix4d trafo; // object model transformatioin
 
     // Material
     Eigen::Vector3d diffuse_color;

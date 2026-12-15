@@ -199,9 +199,21 @@ void simple_render(Eigen::Matrix<FrameBufferAttributes, Eigen::Dynamic, Eigen::D
 Matrix4d compute_rotation(const double alpha)
 {
     // TODO: Compute the rotation matrix of angle alpha on the y axis around the object barycenter
-    Matrix4d res;
+    const Vector3d c = vertices.colwise().mean().transpose();
 
-    return res;
+    Matrix4d rot = Matrix4d::Identity();
+    rot(0, 0) = cos(alpha);
+    rot(0, 2) = sin(alpha);
+    rot(2, 0) = -sin(alpha);
+    rot(2, 2) = cos(alpha);
+
+    Matrix4d to_origin = Matrix4d::Identity();
+    to_origin.block<3, 1>(0, 3) = -c;
+
+    Matrix4d back = Matrix4d::Identity();
+    back.block<3, 1>(0, 3) = c;
+
+    return back * rot * to_origin;
 }
 
 void wireframe_render(const double alpha, Eigen::Matrix<FrameBufferAttributes, Eigen::Dynamic, Eigen::Dynamic> &frameBuffer)
@@ -212,11 +224,13 @@ void wireframe_render(const double alpha, Eigen::Matrix<FrameBufferAttributes, E
     Program program;
 
     Matrix4d trafo = compute_rotation(alpha);
+    uniform.trafo = trafo; // Applying the vertex shader
 
     program.VertexShader = [](const VertexAttributes &va, const UniformAttributes &uniform)
     {
         VertexAttributes out;
-        out.position = uniform.projection * uniform.view * va.position;
+            out.position = uniform.projection * uniform.view * uniform.trafo * va.position ;
+
         return out;
     };
 
@@ -255,9 +269,10 @@ void get_shading_program(Program &program)
     program.VertexShader = [](const VertexAttributes &va, const UniformAttributes &uniform)
     {
         // Transofrm position and normal in camera space
-        const Vector4d position = uniform.view * va.position;
+        const Vector4d position = uniform.view * uniform.trafo * va.position ;
         const Vector3d p = position.head<3>();
-        const Vector3d N = (uniform.view.block<3, 3>(0, 0) * va.normal).normalized();
+        // Transform the normal 
+        const Vector3d N = (uniform.view.block<3, 3>(0, 0) * uniform.trafo.block<3, 3>(0, 0) * va.normal).normalized();
         // Direction to the camera
         Vector3d V(0,0,1);
         if(is_perspective)
@@ -322,6 +337,7 @@ void flat_shading(const double alpha, Eigen::Matrix<FrameBufferAttributes, Eigen
     Program program;
     get_shading_program(program);
     Eigen::Matrix4d trafo = compute_rotation(alpha);
+    uniform.trafo = trafo; // Applying the vertex shader
 
     std::vector<VertexAttributes> vertex_attributes;
 
@@ -349,6 +365,7 @@ void pv_shading(const double alpha, Eigen::Matrix<FrameBufferAttributes, Eigen::
     get_shading_program(program);
 
     Eigen::Matrix4d trafo = compute_rotation(alpha);
+    uniform.trafo = trafo; // Applying the vertex shader
 
 
     // Add each face normat to the 3 vertices, and then normalize
@@ -403,6 +420,25 @@ int main(int argc, char *argv[])
     stbi_write_png("pv_shading.png", frameBuffer.rows(), frameBuffer.cols(), 4, image.data(), frameBuffer.rows() * 4);
 
     // TODO: add the animation
+    const int num_frames = 20;
+    const int delay = 25;
+    auto save_gif = [&](const std::string &filename, void(*render)(double, decltype(frameBuffer)&))
+    {
+        GifWriter gif_writer;
+        GifBegin(&gif_writer, filename.c_str(), frameBuffer.rows(), frameBuffer.cols(), delay);
+        for (int i = 0; i < num_frames; ++i)
+        {
+            const double alpha = 2 * M_PI * i / num_frames;
+            render(alpha, frameBuffer);
+            framebuffer_to_uint8(frameBuffer, image);
+            GifWriteFrame(&gif_writer, image.data(), frameBuffer.rows(), frameBuffer.cols(), delay);
+        }
+        GifEnd(&gif_writer);
+    };
+
+    save_gif("wireframe.gif", wireframe_render);
+    save_gif("flat_shading.gif", flat_shading);
+    save_gif("pv_shading.gif", pv_shading);
 
     return 0;
 }
