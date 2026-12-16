@@ -25,7 +25,7 @@ const double near_plane = 1.5; // AKA focal length
 const double far_plane = near_plane * 100;
 const double field_of_view = 0.7854; // 45 degrees
 const double aspect_ratio = 1.5;
-const bool is_perspective = false;
+const bool is_perspective = true;
 const Vector3d camera_position(0, 0, 3);
 const Vector3d camera_gaze(0, 0, -1);
 const Vector3d camera_top(0, 1, 0);
@@ -145,8 +145,11 @@ void build_uniform(UniformAttributes &uniform)
     Matrix4d P;
     if (is_perspective)
     {
-        // TODO setup prespective camera
-        uniform.projection = ortho;
+        P << n, 0, 0, 0,
+             0, n, 0, 0,
+             0, 0, n + f, -n * f,
+             0, 0, 1, 0;
+        uniform.projection = ortho * P;
     }
     else
     {
@@ -167,6 +170,7 @@ void simple_render(Eigen::Matrix<FrameBufferAttributes, Eigen::Dynamic, Eigen::D
         // TODO: fill the shader
         VertexAttributes out;
         out.position = uniform.projection * uniform.view * va.position;
+        out.position /= out.position(3); // Homogeneous division
         return out;
     };
 
@@ -229,7 +233,8 @@ void wireframe_render(const double alpha, Eigen::Matrix<FrameBufferAttributes, E
     program.VertexShader = [](const VertexAttributes &va, const UniformAttributes &uniform)
     {
         VertexAttributes out;
-            out.position = uniform.projection * uniform.view * uniform.trafo * va.position ;
+            out.position = uniform.projection * uniform.view * uniform.trafo * va.position;
+            out.position /= out.position(3); // Homogeneous division
 
         return out;
     };
@@ -295,6 +300,7 @@ void get_shading_program(Program &program)
         }
         VertexAttributes out;
         out.position = uniform.projection * position;
+        out.position /= out.position(3); // Homogeneous division
         out.normal = N;
         out.color = color;
         return out;
